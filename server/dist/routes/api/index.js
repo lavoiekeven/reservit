@@ -1,0 +1,14 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const tslib_1 = require("tslib");
+const express_1 = require("express");
+const Auth_1 = tslib_1.__importDefault(require("./Auth"));
+const Card_1 = tslib_1.__importDefault(require("./Card"));
+const User_1 = tslib_1.__importDefault(require("./User"));
+const Gate_1 = tslib_1.__importDefault(require("./Gate"));
+const router = express_1.Router();
+router.use('/auth', Auth_1.default);
+router.use('/card', Card_1.default);
+router.use('/user', User_1.default);
+router.use('/Gate', Gate_1.default);
+exports.default = router;

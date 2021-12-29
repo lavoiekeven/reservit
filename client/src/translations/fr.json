@@ -1,0 +1,116 @@
+{
+    "PrimaryAppBar": {
+        "appName": "CDL",
+        "logout": "Déconnexion",
+        "manageUser": "Gestion des utilisateurs",
+        "manageAccess": "Accès",
+        "manageGate": "Barrières et portes",
+        "reservations": "Réservations",
+        "createObject": "Créer",
+        "objects": "Objets",
+        "changePassword": "Changer de mot de passe"
+    },
+    "Login": {
+        "login": "Connexion",
+        "username": "Utilisateur",
+        "password": "Mot de passe",
+        "forgotPassword": "Mot de passe oublié?",
+        "msgNoUserOrPassword": "Utilisateur ou mot de passe invalid."
+    },
+    "ChangePassword": {
+        "title": "Changer de mot de passe",
+        "oldPassword": "Ancien mot de passe",
+        "newPassword": "Nouveau mot de passe",
+        "confirmPassword": "Confirmer le mot de passe",
+        "msgPasswordChanged": "Mot de passe changé",
+        "msgFillAllField": "Tous les champs doivent être remplis",
+        "msgPasswordMustBeIdentical": "Les mots de passe ne correspondent pas"
+    },
+    "ManageUserView": {
+        "title": "Gestion des utilisateurs",
+        "firstName": "Prénom",
+        "lastName": "Nom",
+        "displayName": "Nom d'affichage",
+        "email": "Courriel",
+        "role": "Type d'utilisateur",
+        "username": "Utilisateur",
+        "barcode": "Code-barres",
+        "disabled": "Désactivé",
+        "enabled": "Actif",
+        "roleAdmin": "Administrateur",
+        "roleApi": "API",
+        "roleUser": "Utilisateur",
+        "status": "État",
+        "msgConfirmDelete": "Voulez-vous vraiment supprimer cet utilisateur?",
+        "msgUserDeleted": "L'utilisateur a été supprimé",
+        "msgNoUserFound": "Aucune utilisateur n'a été trouvé"
+    },
+    "UserEditor": {
+        "msgUserModified": "L'utilisateur a été modifié",
+        "msgUserCreated": "L'utilisateur a été créé",
+        "titleCreateUser": "Créer un utilisateur",
+        "titleEditUser": "Modifier un utilisateur",
+        "firstName": "Prénom",
+        "lastName": "Nom",
+        "displayName": "Nom d'affichage",
+        "email": "Courriel",
+        "role": "Type d'utilisateur",
+        "username": "Utilisateur",
+        "newPassword": "Mot de passe",
+        "newPasswordConfirm": "Confirmer le mot de passe",
+        "barcode": "Code-barres",
+        "roleAdmin": "Administrateur",
+        "roleApi": "API",
+        "roleUser": "Utilisateur",
+        "status": "Activé",
+        "customFields": "Champs additionnels",
+        "general": "Champs généraux"
+    },
+    "GateEditor": {
+        "title": "Périphériques d'accès",
+        "msgGateModified": "La barrière a été modifié",
+        "msgGateCreated": "La barrière a été créé",
+        "titleCreateGate": "Créer un périphérique d'accès",
+        "titleEditUser": "Modifier un périphérique d'accès",
+        "name": "Nom",
+        "location": "Emplacement",
+        "url": "URL",
+        "msgNoGateFound": "Aucun périphérique d'accès",
+        "msgConfirmDelete": "Voulez-vous vraiment supprimer ce périphérique d'accès?"
+    },
+    "ReservationView": {
+        "title": "Réservations"
+    },
+    "buttons": {
+        "add": "Ajouter",
+        "save": "Enregistrer",
+        "select": "Sélectionner",
+        "search": "Rechercher",
+        "cancel": "Annuler",
+        "reset": "Réinitialiser",
+        "move": "Déplacer",
+        "create": "Créer",
+        "edit": "Modifier",
+        "close": "Fermer",
+        "yes": "Oui",
+        "no": "Non",
+        "enable": "Activer",
+        "disable": "Désactiver",
+        "delete": "Supprimer",
+        "exportCSV": "Exporter",
+        "open": "Ouvrir"
+    },
+    "FilterModal": {
+        "title": "Filtrer"
+    },
+    "Success": {
+        "saved": "Sauvegardé"
+    },
+    "warnings": {
+        "fieldRequired": "Champ requis"
+    },
+    "Errors": {
+        "msgErrorLoadingObjectTypes": "Erreur lors du chargement des types d'objects",
+        "msgErrorLoadingFieldTypes": "Erreur lors du chargement des types de champs"
+    }
+}
