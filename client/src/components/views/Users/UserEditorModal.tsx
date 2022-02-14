@@ -66,7 +66,7 @@ const UserEditorModal = (props: UserEditorModalProps) => {
     const { classes } = useStyles();
     const notify = useNotify();
     const emptyFormData: IFormData = {
-        _id: '', email: '', username: '', newPassword: '', newPasswordConfirm: '', firstName: 'user', lastName: 'enabled'
+        _id: '', email: '', username: '', newPassword: '', newPasswordConfirm: '', firstName: '', lastName: ''
 
     }
 
@@ -197,33 +197,33 @@ const UserEditorModal = (props: UserEditorModalProps) => {
             <DialogTitle id="form-dialog-title">{isEdition ? <Trans i18nKey='UserEditor.titleEditUser' /> : <Trans i18nKey='UserEditor.titleCreateUser' />}</DialogTitle>
             <DialogContent className={classes.root}>
                 <Grid component="form" container spacing={1} alignItems='flex-start' justifyContent="center">
-                    <Grid container item xs={6}>
+                    <Grid container item xs={8}>
                         <Grid item xs={12}>
                             <Typography className={classes.groupHeader} variant='overline' color='primary'><Trans i18nKey='UserEditor.general' /></Typography>
                             <Grid container spacing={1} className={classes.generalFields}>
                                 <Grid item xs={12}>
                                     <TextField id="firstName" fullWidth label={i18next.t('UserEditor.firstName')} size='small'
-                                        value={formData.firstName} onChange={handleChange} variant="outlined" required error={isError('firstName', true)} />
+                                        value={formData.firstName} onChange={handleChange} variant="filled" required error={isError('firstName', true)} />
                                 </Grid>
                                 <Grid item xs={12}>
                                     <TextField id="lastName" fullWidth label={i18next.t('UserEditor.lastName')} size='small'
-                                        value={formData.lastName} onChange={handleChange} variant="outlined" required error={isError('lastName', true)} />
+                                        value={formData.lastName} onChange={handleChange} variant="filled" required error={isError('lastName', true)} />
                                 </Grid>
                                 <Grid item xs={12}>
                                     <TextField id="username" fullWidth label={i18next.t('UserEditor.username')} size='small'
-                                        value={formData.username} onChange={handleChange} variant="outlined" required error={isError('username', true)} />
+                                        value={formData.username} onChange={handleChange} variant="filled" required />
                                 </Grid>
                                 <Grid item xs={6}>
                                     <TextField id="newPassword" type='password' fullWidth label={i18next.t('UserEditor.newPassword')} size='small'
-                                        value={formData.newPassword} onChange={handleChange} variant="outlined" required={props.editUser ? false : true} error={isError('newPassword', true)} />
+                                        value={formData.newPassword} onChange={handleChange} variant="filled" required={props.editUser ? false : true} error={isError('newPassword', true)} />
                                 </Grid>
                                 <Grid item xs={6}>
                                     <TextField id="newPasswordConfirm" type='password' fullWidth label={i18next.t('UserEditor.newPasswordConfirm')} size='small'
-                                        value={formData.newPasswordConfirm} onChange={handleChange} variant="outlined" required={props.editUser ? false : true} error={isError('newPasswordConfirm', true)} />
+                                        value={formData.newPasswordConfirm} onChange={handleChange} variant="filled" required={props.editUser ? false : true} error={isError('newPasswordConfirm', true)} />
                                 </Grid>
                                 <Grid item xs={12}>
                                     <TextField id="email" fullWidth label={i18next.t('UserEditor.email')} size='small'
-                                        value={formData.email} onChange={handleChange} variant="outlined" required error={isError('email', true)} />
+                                        value={formData.email} onChange={handleChange} variant="filled" required error={isError('email', true)} />
                                 </Grid>
                             </Grid>
                         </Grid>
@@ -236,7 +236,6 @@ const UserEditorModal = (props: UserEditorModalProps) => {
             </DialogActions>
         </Dialog >
     )
-
 }
 
 export default UserEditorModal

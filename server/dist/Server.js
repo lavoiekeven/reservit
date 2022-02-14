@@ -9,7 +9,7 @@ const cors_1 = tslib_1.__importDefault(require("cors"));
 const express_1 = tslib_1.__importDefault(require("express"));
 require("express-async-errors");
 const routes_1 = tslib_1.__importDefault(require("./routes"));
-const Logger_1 = tslib_1.__importDefault(require("./shared/Logger"));
+const Logger_1 = tslib_1.__importDefault(require("./tools/Logger"));
 const http_status_codes_1 = tslib_1.__importDefault(require("http-status-codes"));
 const app = express_1.default();
 app.use(cors_1.default());

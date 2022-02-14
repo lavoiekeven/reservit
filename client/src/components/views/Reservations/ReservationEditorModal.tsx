@@ -6,7 +6,6 @@ import i18next from 'i18next';
 import { Trans } from 'react-i18next';
 import { useNotify } from '../../Notify/NotifyProvider';
 import { useEffect } from 'react';
-import { IUser } from '../../../data/IUser';
 import { IGate } from '../../../data/IGate';
 import { IReservation } from '../../../data/IReservation';
 import { makeStyles } from '../../hooks/makeStyles';

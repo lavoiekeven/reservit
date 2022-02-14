@@ -98,7 +98,106 @@
         "disable": "Désactiver",
         "delete": "Supprimer",
         "exportCSV": "Exporter",
-        "open": "Ouvrir"
+        "open": "Ouvrir",
+        "addAttribute": "Ajouter un attribut",
+        "assignSellingModel": "Assigner un modèle"
+    },
+    "Navigator": {
+        "mysite": "Mon site",
+        "reservations": "Réservations",
+        "calendar": "Calendrier",
+        "resources": "Ressources",
+        "resourcetypes": "Types de ressource",
+        "access": "Accès",
+        "cards": "Cartes",
+        "users": "Utilisateurs",
+        "gate": "Portes et barrières",
+        "admin": "Administration",
+        "configurations": "Configurations",
+        "history": "Historique",
+        "help": "Aide",
+        "about": "À propos",
+        "myaccount": "Mon compte",
+        "profile": "Profil",
+        "disconnect": "Se déconnecter",
+        "SellingModel": "Modèle de vente"
+    },
+    "ManageResourceView": {
+        "title": "Ressources",
+        "name": "Nom",
+        "description": "Description",
+        "allocationType": "Fréquence de location",
+        "resourceType": "Type",
+        "active": "Statut",
+        "sellingModel": "Modèles de vente",
+        "msgNoSellingModelSelected": "Aucun modèle n'est sélectionné",
+        "sellingModels": "Modèle de vente"
+    },
+    "ManageResourceTypeView": {
+        "title": "Types de ressource",
+        "name": "Nom",
+        "description": "Description",
+        "active": "Statut",
+        "msgCantDelete": "Il n'est pas possible de supprimer un type de ressource utilisé par une ressource.",
+        "msgConfirmDelete": "Voulez-vous vraiment supprimer ce type de ressource?"
+    },
+    "SellingModelView": {
+        "title": "Modèles de vente",
+        "name": "Nom",
+        "description": "Description",
+        "activeDates": "Date d'activation",
+        "msgCantDelete": "Il n'est pas possible de supprimer ce modèle car utilisé par une ressource.",
+        "msgConfirmDelete": "Voulez-vous vraiment supprimer ce modèle ce vente?",
+        "to": "au"
+    },
+    "ResourceEditor": {
+        "titleCreateResource": "Ajout d'une ressource",
+        "titleEditResource": "Modification d'une ressource",
+        "general": "Informations",
+        "specification": "Spécifications",
+        "size": "Grandeurs",
+        "limitations": "Limitations",
+        "name": "Nom",
+        "description": "Description",
+        "msgNoSpecification": "Aucune spécification nécessaire"
+    },
+    "ResourceTypeEditor": {
+        "titleCreateResource": "Ajout d'un type de ressource",
+        "titleEditResource": "Modification d'un type de ressource",
+        "general": "Informations",
+        "attributes": "Attributs supplémentaires",
+        "name": "Nom",
+        "description": "Description",
+        "defaultUnit": "Unité de mesure par défaut",
+        "dataAttributeType": "Type de composant",
+        "possibleValues": "Valeurs possibles"
+    },
+    "SellingModelEditor": {
+        "titleCreate": "Ajout d'un modèle de vente",
+        "titleEdit": "Modification d'un modèle de vente",
+        "general": "Informations",
+        "name": "Nom",
+        "description": "Description",
+        "sellingSchedule": "Cédule de vente",
+        "startDate": "À partir du",
+        "day": "Jour",
+        "month": "Mois",
+        "prices": "Prix",
+        "price": "Coût",
+        "msgAddPrice": "Veuillez ajouter un ou plusieurs prix ...",
+        "sellingScheduleType": "Type",
+        "exceptions": "Dates non-disponibles",
+        "variablePrices": "Prix variable",
+        "basePrice": "Prix de base"
+    },
+    "SellingSchedule": {
+        "daily": "Journalier",
+        "weekly": "Herbdomadaire",
+        "houly": "À l'heure",
+        "Seasonal": "Saisonnier",
+        "startDate": "Date de début",
+        "endDate": "Date de fin",
+        "startTime": "Heure de début"
     },
     "FilterModal": {
         "title": "Filtrer"
@@ -111,6 +210,70 @@
     },
     "Errors": {
         "msgErrorLoadingObjectTypes": "Erreur lors du chargement des types d'objects",
-        "msgErrorLoadingFieldTypes": "Erreur lors du chargement des types de champs"
+        "msgErrorLoadingFieldTypes": "Erreur lors du chargement des types de champs",
+        "msgEndDateSmallerThanStartDate": "Vous ne pouvez pas sélectionner une date de fin inférieure à la date de début"
+    },
+    "ObjectType": {
+        "all": "Tous",
+        "campsite": "Terrain de camping"
+    },
+    "AllocationType": {
+        "hourly": "À l'heure",
+        "daily": "Journalier",
+        "seasonal": "Saisonnier"
+    },
+    "UnitType": {
+        "unit": "unité",
+        "ft": "pied(s)",
+        "m": "mètre(s)",
+        "length": "Longueur",
+        "width": "Largeur",
+        "height": "Profondeur"
+    },
+    "RvTypes": {
+        "tent": "Tente",
+        "tent_trailer": "Tente-roulotte",
+        "trailer": "Roulotte",
+        "camping_car": "Campeur",
+        "camping_ready": "Prêt à camper",
+        "chalet": "Chalet"
+    },
+    "PaymentStatus": {
+        "paid": "payé",
+        "unpaid_with_deposit": "dépot",
+        "unpaid": "impayé",
+        "reimbursed": "remboursé"
+    },
+    "OtherOptions": {
+        "yes": "oui",
+        "no": "non"
+    },
+    "Months": {
+        "1": "janvier",
+        "2": "février",
+        "3": "mars",
+        "4": "avril",
+        "5": "mai",
+        "6": "juin",
+        "7": "juillet",
+        "8": "août",
+        "9": "septembre",
+        "10": "octobre",
+        "11": "november",
+        "12": "décembre"
+    },
+    "DataType": {
+        "boolean": "Booléen",
+        "string": "Texte",
+        "number": "Nombre",
+        "length": "Longeur",
+        "surface": "Surface",
+        "volume": "Volume",
+        "combobox": "Liste déroulante",
+        "combobox_multiple": "Liste à choix multiple"
+    },
+    "MultipleDateRangePicker": {
+        "from": "Du",
+        "to": "Au (Optionnel))"
     }
 }

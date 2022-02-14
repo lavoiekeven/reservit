@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
-import config from '../../config';
+import config from '../config';
 import jwt from 'jsonwebtoken';
-import { IUser } from '../../data/IUser';
+import { IUser } from '../data/IUser';
 
 export const authenticateJWT = (req: Request, res: Response, next: NextFunction) => {
     const authHeader = req.headers.authorization;

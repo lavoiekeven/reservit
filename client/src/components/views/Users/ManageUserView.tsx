@@ -1,4 +1,4 @@
-import { Button, Grid, IconButton, Paper, TextField, Tooltip } from '@mui/material'
+import { Box, Button, Grid, IconButton, Paper, TextField, Tooltip, useTheme } from '@mui/material'
 
 import React from 'react'
 import Header from '../../Header';
@@ -24,34 +24,9 @@ const maxViewWidth = 1200;
 var doit: any;
 
 const useStyles = makeStyles()({
-    root: {
-        margin: 'auto',
-        marginTop: '0px'
-    },
     headerButtons: {
         marginLeft: '4px',
         marginRight: '4px'
-    },
-    view: {
-        position: 'absolute',
-        paddingTop: 150,
-        left: '50%',
-        transform: 'translate(-50%, 0)',
-        height: '100%',
-        backgroundColor: 'red'
-    },
-    header: {
-        position: 'fixed'
-    },
-    searchGrid: {
-        width: maxViewWidth,
-        padding: 10
-    },
-    search: {
-        display: 'flex',
-        paddingTop: '8px',
-        paddingBottom: '8px',
-        justifyContent: 'flex-end'
     },
 });
 
@@ -69,6 +44,7 @@ interface ManageUserViewProps {
 
 function ManageUserView(props: ManageUserViewProps) {
     const { classes } = useStyles();
+    const theme = useTheme();
     const notify = useNotify();
     const confirm = useConfirm();
     const parentRef = useRef<HTMLDivElement>(null);
@@ -110,6 +86,11 @@ function ManageUserView(props: ManageUserViewProps) {
         forceRender();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [parentRef]);
+
+    useEffect(() => {
+        handleSearch();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
 
     //Force redraw on browser size change
     window.onresize = function () {
@@ -179,78 +160,69 @@ function ManageUserView(props: ManageUserViewProps) {
         { name: 'status', header: i18next.t('ManageUserView.status'), defaultWidth: 80 }
     ];
 
-    const handleSelectionChange = useCallback(({ selected }: TypeOnSelectionChangeArg) => {
-        setSelectedUserId(selected)
+    const handleSelectionChange = useCallback(({ data, selected }: TypeOnSelectionChangeArg) => {
+        setSelectedUserId(data);
     }, [])
 
     const onDoubleRowClick = useCallback((rowProps, event) => {
-        if (rowProps.data && rowProps.data?.user) {
-            setEditUser(rowProps.data.user);
+        if (rowProps.data) {
+            setEditUser(rowProps.data);
             setOpenUserEditor(true);
         }
     }, [])
 
-
-    const handleExport = () => {
-        handleExportToCsv(gridRef, 'exportUsers.csv');
-    }
-
     return (
-        <div style={{ display: 'flex', height: '100%', width: '100%', flexFlow: 'column' }}>
-            <Header title={i18next.t("ManageUserView.title")} className={classes.header} >
+        <Box style={{ display: 'flex', height: '100%', width: '100%', flexFlow: 'column' }}>
+            <Header title={i18next.t("ManageUserView.title")} >
                 <Button className={classes.headerButtons} variant='contained' color='primary' onClick={handleAdd}><Trans i18nKey='buttons.add' /></Button>
             </Header>
-            <div style={{ paddingTop: 150, width: '100%' }}>
-                <div style={{ margin: 'auto', width: maxViewWidth, height: '100%' }}>
-                    <Paper className={classes.searchGrid}>
-                        <Grid container spacing={1}>
-                            <Grid item xs={4}>
-                                <TextField id="firstName" fullWidth label={i18next.t('ManageUserView.firstName')} size='small'
-                                    value={filter.firstName} onChange={handleChange} variant="outlined" onKeyDown={handleKeyPress} />
-                            </Grid>
-                            <Grid item xs={4}>
-                                <TextField id="lastName" fullWidth label={i18next.t('ManageUserView.lastName')} size='small'
-                                    value={filter.lastName} onChange={handleChange} variant="outlined" onKeyDown={handleKeyPress} />
-                            </Grid>
-                            <Grid item xs={4}>
-                                <TextField id="username" fullWidth label={i18next.t('ManageUserView.username')} size='small'
-                                    value={filter.username} onChange={handleChange} variant="outlined" onKeyDown={handleKeyPress} />
-                            </Grid>
-                            <Grid item xs={4}>
-                                <TextField id="email" fullWidth label={i18next.t('ManageUserView.email')} size='small'
-                                    value={filter.email} onChange={handleChange} variant="outlined" onKeyDown={handleKeyPress} />
-                            </Grid>
-
-                            <Grid item xs={12} className={classes.search}>
-                                <Button variant='contained' onClick={handleSearch}><Trans i18nKey='buttons.search' /></Button>
-                                <Button style={{ marginLeft: '8px' }} variant='outlined' onClick={handleReset}><Trans i18nKey='buttons.reset' /></Button>
-                            </Grid>
+            <Box sx={{ px: 2, pt: 2, pb: 1, width: '100%' }}>
+                <Paper sx={{ p: 1, width: '100%' }} elevation={3}>
+                    <Grid container spacing={1}>
+                        <Grid item xs={4}>
+                            <TextField id="firstName" fullWidth label={i18next.t('ManageUserView.firstName')} size='small'
+                                value={filter.firstName} onChange={handleChange} variant="filled" onKeyDown={handleKeyPress} />
                         </Grid>
-                    </Paper>
-                </div>
-            </div>
-            <div style={{ flexGrow: 1, width: '100%', overflow: 'hidden', padding: 10, textAlign: 'center' }}>
-                <div style={{ margin: 'auto', width: maxViewWidth, height: '100%' }} ref={parentRef}>
-                    <StyledReactDataGrid
-                        handle={setGridRef}
-                        idProperty="id"
-                        columns={columns}
-                        style={{ height: parentHeight - 40 }}
-                        dataSource={userRows}
-                        enableSelection
-                        onSelectionChange={handleSelectionChange}
-                        onDoubleRowClick={onDoubleRowClick}
-                        selected={selectedUserId}
-                    />
-                    <div className={classes.search}>
-                        <div style={{ flexGrow: 1 }} />
-                        <Button disabled={selectedUserId ? false : true} style={{ marginLeft: '8px' }} variant='contained' onClick={handleDelete}><Trans i18nKey='buttons.delete' /></Button>
-                        <Button disabled={selectedUserId ? false : true} style={{ marginLeft: '8px' }} variant='contained' onClick={handleEdit}><Trans i18nKey='buttons.edit' /></Button>
-                    </div>
-                </div>
-            </div>
+                        <Grid item xs={4}>
+                            <TextField id="lastName" fullWidth label={i18next.t('ManageUserView.lastName')} size='small'
+                                value={filter.lastName} onChange={handleChange} variant="filled" onKeyDown={handleKeyPress} />
+                        </Grid>
+                        <Grid item xs={4}>
+                            <TextField id="username" fullWidth label={i18next.t('ManageUserView.username')} size='small'
+                                value={filter.username} onChange={handleChange} variant="filled" onKeyDown={handleKeyPress} />
+                        </Grid>
+                        <Grid item xs={4}>
+                            <TextField id="email" fullWidth label={i18next.t('ManageUserView.email')} size='small'
+                                value={filter.email} onChange={handleChange} variant="filled" onKeyDown={handleKeyPress} />
+                        </Grid>
+
+                        <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+                            <Button variant='contained' onClick={handleSearch}><Trans i18nKey='buttons.search' /></Button>
+                            <Button style={{ marginLeft: '8px' }} variant='outlined' onClick={handleReset}><Trans i18nKey='buttons.reset' /></Button>
+                        </Grid>
+                    </Grid>
+                </Paper>
+            </Box>
+            <Box sx={{ flexGrow: 1, width: '100%', height: '100%', px: 2 }} ref={parentRef}>
+                <StyledReactDataGrid
+                    handle={setGridRef}
+                    idProperty="id"
+                    columns={columns}
+                    style={{ height: parentHeight - 5 }}
+                    dataSource={userRows}
+                    enableSelection
+                    onSelectionChange={handleSelectionChange}
+                    onDoubleRowClick={onDoubleRowClick}
+                    selected={selectedUserId}
+                />
+            </Box>
+            <Box sx={{ display: 'flex', pb: 1, justifyContent: 'flex-end' }}>
+                <Box style={{ flexGrow: 1 }} />
+                <Button disabled={selectedUserId ? false : true} sx={{ ml: '8px' }} variant='contained' onClick={handleDelete}><Trans i18nKey='buttons.delete' /></Button>
+                <Button disabled={selectedUserId ? false : true} sx={{ ml: '8px' }} variant='contained' onClick={handleEdit}><Trans i18nKey='buttons.edit' /></Button>
+            </Box>
             <UserEditorModal open={openUserEditor} editUser={editUsers} onAbort={() => { setOpenUserEditor(false); }} onSave={() => { setOpenUserEditor(false); handleSearch(); }} />
-        </div>
+        </Box >
     )
 }
 

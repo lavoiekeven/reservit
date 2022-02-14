@@ -1,9 +1,6 @@
-export type TElectricity = "50" | "30" | "20" | "15" | "no"
-export type TWater = "yes" | "no"
-export type TSewer = "yes" | "no"
-export type TUnit = "m" | "ft"
-export type TPaymentStatus = "paid" | "unpaid_with_deposit" | "unpaid"
-export type TRvType = "tent" | "tent_trailer" | "trailer" | "camping_car" | "camping_ready" | "chalet"
+export type TPaymentStatus = "paid" | "unpaid_with_deposit" | "unpaid" | "reimbursed";
+export type TPaymentMode = "cash" | "credit" | "paypal" | "other";
+export type IReservationStatus = 'planning' | 'ordered' | 'in_use' | 'completed'
 
 export interface IAddress {
     _id?: string,
@@ -17,24 +14,35 @@ export interface IAddress {
     phone: string
 }
 
-export interface IResource {
-    _id?: string,
+export interface IPayment {
+    date: Date,
+    mode: TPaymentMode,
+    cardNumber?: string,
+    amount: number;
+}
+
+export interface ITaxes {
     name: string,
-    Description: string,
-    price: number,
-    electricity?: TElectricity,
-    water?: TElectricity
-    sewer?: TSewer
-    rvType?: TRvType[]
-    rvMaxlength?: number
-    size?: { width: number, height: number, unit: TUnit }
+    addValue?: number,
+    ratioValue?: number
 }
 
 export interface IReservation {
-    _id?: string,
+    _id?: any,
     from: Date,
     duration: number,
-    resource: IResource,
+    resource_id: string,
     billingAddress: IAddress,
-    paimentStatus: TPaymentStatus
+    paymentHistory: IPayment[],
+    paymentStatus: TPaymentStatus,
+    cardIds: string[],
+    note: string,
+    totalPriceBeforeTaxes: number,
+    totalPrice: number,
+    appliedTaxes: ITaxes[],
+    status: IReservationStatus,
+    planningDate?: Date,
+    orderedDate?: Date,
+    useStartDate?: Date,
+    useEndDate?: Date,
 }

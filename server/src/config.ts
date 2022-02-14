@@ -10,5 +10,8 @@ export default {
     },
     devices: {
         password: process.env.SU_PASSWORD || 'C@mping2315'
+    },
+    db: {
+        url: process.env.DB_URL || 'mongodb://root:example@localhost:27017'
     }
 };

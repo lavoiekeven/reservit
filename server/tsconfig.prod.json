@@ -10,7 +10,13 @@
     "sourceMap": false,
     "strict": true,
     "target": "es6",
-    "moduleResolution": "node"
+    "moduleResolution": "node",
+    "baseUrl": ".",
+    "paths": {
+      "@shared/*": [
+        "../shared/*"
+      ]
+    }
   },
   "compileOnSave": true,
   "exclude": [

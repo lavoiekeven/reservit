@@ -5,8 +5,7 @@ import iconvLite from 'iconv-lite'
 
 import ReactDataGrid from '@inovua/reactdatagrid-community'
 import '@inovua/reactdatagrid-community/base.css'
-import './custom-dark.css'
-import '@inovua/reactdatagrid-community/theme/default-dark.css'
+import '@inovua/reactdatagrid-community/theme/blue-light.css'
 import { TypeComputedProps, TypeDataGridProps, TypeRowProps } from "@inovua/reactdatagrid-community/types";
 
 var timerId: any = null;
@@ -44,7 +43,7 @@ const StyledReactDataGrid = (props: TypeDataGridProps | StyledReactDataGridProps
 
     return (
         <ReactDataGrid
-            theme={getThemeType() === 'dark' ? 'custom-dark' : 'default-dark'}
+            theme={'blue-light'}
             onRowClick={handleRowClick}
             scrollProps={scrollProps}
             {...other} />

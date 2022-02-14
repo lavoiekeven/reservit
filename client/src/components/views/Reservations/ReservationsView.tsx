@@ -12,41 +12,21 @@ import moment, { Moment } from 'moment'
 import { Trans } from 'react-i18next';
 import ReservationEditorModal from './ReservationEditorModal';
 import { makeStyles } from '../../hooks/makeStyles';
+import { useNotify } from '../../Notify/NotifyProvider';
 
 const maxViewWidth = 1200;
 var doit: any;
 
 const useStyles = makeStyles()((theme) => ({
-    root: {
-        margin: 'auto',
-        marginTop: '0px'
-    },
+
     headerButtons: {
         marginLeft: '4px',
         marginRight: '4px'
     },
-    view: {
-        position: 'absolute',
-        paddingTop: 150,
-        left: '50%',
-        transform: 'translate(-50%, 0)',
-        height: '100%',
-        backgroundColor: 'red'
-    },
-    header: {
-        position: 'fixed'
-    },
-    searchGrid: {
-        width: maxViewWidth,
-        padding: 10
-    },
-    search: {
-        display: 'flex',
-        paddingTop: '8px',
-        paddingBottom: '8px',
-        justifyContent: 'flex-end'
-    },
 }));
+
+interface ReservationViewProps {
+}
 
 interface ReservationViewProps {
 }
@@ -54,6 +34,7 @@ interface ReservationViewProps {
 function ReservationView(props: ReservationViewProps) {
     const { classes } = useStyles();
     const theme = useTheme();
+    const notify = useNotify();
 
     const [openReservationEditor, setOpenReservationEditor] = useState(false);
     const [editReservation, setEditReservation] = useState<IReservation | null>(null);
@@ -62,14 +43,15 @@ function ReservationView(props: ReservationViewProps) {
     const [filter, setFilter] = useState<any>(initialFilter);
     const [visibleTime, setVisibleTime] = useState<{ start: Moment, end: Moment }>({ start: moment().startOf("month"), end: moment().endOf("month") });
 
-    const groups = [{ id: 1, title: 'group 1' }, { id: 2, title: 'group 2' }]
+    const [timeLineData, setTimeLineData] = useState<{ items: any[], groups: any[] }>({ items: [], groups: [] });
+
+    /*const groups = [{ id: 1, title: 'group 1' }, { id: 2, title: 'group 2' }]
 
     const items = [
         {
             id: 1,
             group: 1,
             title: 'item 1',
-            canResize: false,
             start_time: moment(),
             end_time: moment().add(1, 'hour')
         },
@@ -77,7 +59,6 @@ function ReservationView(props: ReservationViewProps) {
             id: 2,
             group: 2,
             title: 'item 2',
-            canResize: false,
             start_time: moment().add(-0.5, 'hour'),
             end_time: moment().add(0.5, 'hour')
         },
@@ -88,9 +69,9 @@ function ReservationView(props: ReservationViewProps) {
             start_time: moment().add(2, 'hour'),
             end_time: moment().add(3, 'hour')
         }
-    ]
+    ]*/
 
-    /*const handleSearch = () => {
+    const handleSearch = () => {
 
         let params = { ...filter };
 
@@ -99,22 +80,24 @@ function ReservationView(props: ReservationViewProps) {
                 delete params[key];
         }
 
-        request().get('/user', { params: params }).then((res) => {
-            setUserRows(res.data);
+        request().get('/reservation', { params: params }).then((res) => {
+            //res.data;
         }).catch((err) => {
-            if (err.response && err.response.status === 404)
-                setUserRows([]);
+            if (err.response && err.response.status === 404) {
+                setTimeLineData({ items: [], groups: [] });
+            }
             else
                 notify.error(i18next.t('ObjectDialogs.msgNoObjectFound'));
         });
-    }*/
+    }
+
+    const handleFindReservation = () => {
+
+    }
+
     const handleAddReservation = () => {
         setEditReservation(null);
         setOpenReservationEditor(true);
-    }
-
-    const handleSearch = () => {
-
     }
 
     const handleThisMonth = () => {
@@ -140,37 +123,21 @@ function ReservationView(props: ReservationViewProps) {
 
     return (
         <Box sx={{ display: 'flex', height: '100%', width: '100%', flexFlow: 'column' }}>
-            <Header title={i18next.t("ReservationView.title")} className={classes.header} >
-                <Button className={classes.headerButtons} variant='contained' color='primary' onClick={handleAddReservation}><Trans i18nKey='buttons.add' /></Button>
+            <Header title={i18next.t("ReservationView.title")} >
+                <Button sx={{ mr: 1 }} variant='contained' color='primary' onClick={handleFindReservation}><Trans i18nKey='buttons.search' /></Button>
+                <Button variant='outlined' color='primary' onClick={handleAddReservation}><Trans i18nKey='buttons.add' /></Button>
             </Header>
-            <Box sx={{ pt: '150px', p: 1, width: '100%' }}>
+            <Box sx={{ p: 1 }}>
                 <Box sx={{ p: 1 }}>
                     <Button variant='outlined' color='secondary' onClick={handlePreviousMonth}>{"< Précédent"}</Button>
                     <Button variant='outlined' color='secondary' onClick={handleThisMonth}>{"Aujourd'hui"}</Button>
                     <Button variant='outlined' color='secondary' onClick={handleNextMonth}>{"Suivant >"}</Button>
                 </Box>
 
-                <Timeline
-                    visibleTimeStart={visibleTime.start}
-                    visibleTimeEnd={visibleTime.end}
-                    canMove={false}
-                    canResize={false}
-                    stackItems
-                    itemTouchSendsClick={false}
-                    onTimeChange={handleTimeChange}
-                    timeSteps={{
-                        second: 10,
-                        minute: 0,
-                        hour: 0,
-                        day: 1,
-                        month: 1,
-                        year: 1
-                    }}
-                    groups={groups}
-                    items={items}
-                    minZoom={24 * 60 * 60 * 1000}
-                    maxZoom={60 * 24 * 60 * 60 * 1000}
-
+                <Timeline visibleTimeStart={visibleTime.start} visibleTimeEnd={visibleTime.end}
+                    canMove={false} canResize={false} stackItems itemTouchSendsClick={false} onTimeChange={handleTimeChange}
+                    groups={timeLineData.groups} items={timeLineData.items}
+                    minZoom={24 * 60 * 60 * 1000} maxZoom={60 * 24 * 60 * 60 * 1000}
                 >
                     <TimelineHeaders style={{ backgroundColor: theme.palette.primary.main }}>
                         <DateHeader style={{ ...theme.typography.h1 }} unit="primaryHeader" />

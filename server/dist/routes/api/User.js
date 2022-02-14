@@ -3,26 +3,27 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const tslib_1 = require("tslib");
 const express_1 = require("express");
 const http_status_codes_1 = require("http-status-codes");
-const jwtTool_1 = require("./jwtTool");
+const jwtTool_1 = require("../../tools/jwtTool");
 const router = express_1.Router();
 const db_1 = tslib_1.__importDefault(require("../../service/db"));
-const PasswordTool_1 = require("../../shared/PasswordTool");
+const PasswordTool_1 = require("../../tools/PasswordTool");
+const mongodb_1 = require("mongodb");
 router.get('/:id(*)', jwtTool_1.authenticateJWT, (req, res) => tslib_1.__awaiter(void 0, void 0, void 0, function* () {
     try {
         const id = req.params.id;
         if (id) {
-            db_1.default.users.findOne({ _id: id }, (err, user) => {
+            db_1.default.users().findOne({ _id: new mongodb_1.ObjectId(id) }, (err, user) => {
                 if (err)
                     return res.status(http_status_codes_1.StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
                 return res.json(user);
             });
         }
         else {
-            db_1.default.users.find(req.query, {}, (err, users) => {
-                if (err)
-                    return res.status(http_status_codes_1.StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
-                res.json(users);
-            });
+            let cursor = db_1.default.users().find(req.query);
+            let users = [];
+            while (yield cursor.hasNext())
+                users.push(yield cursor.next());
+            res.json(users);
         }
     }
     catch (err) {
@@ -34,7 +35,7 @@ router.post('/changepassword', jwtTool_1.authenticateJWT, (req, res) => tslib_1.
     try {
         if (id) {
             if (oldPassword) {
-                db_1.default.users.findOne({ _id: id }, (err, user) => {
+                db_1.default.users().findOne({ _id: new mongodb_1.ObjectId(id) }, (err, user) => {
                     if (err)
                         return res.status(http_status_codes_1.StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
                     if (user) {
@@ -62,7 +63,7 @@ router.post('/changepassword', jwtTool_1.authenticateJWT, (req, res) => tslib_1.
     }
 }));
 router.post('/', jwtTool_1.authenticateJWT, (req, res) => tslib_1.__awaiter(void 0, void 0, void 0, function* () {
-    let { user } = req.body;
+    let user = req.body.user;
     try {
         if (user._id) {
             if (user.newPassword) {
@@ -70,7 +71,8 @@ router.post('/', jwtTool_1.authenticateJWT, (req, res) => tslib_1.__awaiter(void
                 user.password = cryptedPassword;
                 delete user.newPassword;
             }
-            db_1.default.users.update({ _id: user._id }, user, {}, (err, numReplaced) => {
+            user._id = new mongodb_1.ObjectId(user._id);
+            db_1.default.users().updateOne({ _id: user._id }, { $set: user }, {}, (err, sqlRes) => {
                 if (err)
                     return res.status(http_status_codes_1.StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
                 res.json(user);
@@ -79,10 +81,11 @@ router.post('/', jwtTool_1.authenticateJWT, (req, res) => tslib_1.__awaiter(void
         else {
             if (user._id !== undefined)
                 delete user._id;
-            db_1.default.users.insert(user, (err, doc) => {
+            db_1.default.users().insertOne(user, (err, sqlRes) => {
                 if (err)
                     return res.status(http_status_codes_1.StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
-                res.json(doc);
+                user._id = sqlRes.insertedId;
+                res.json(user);
             });
         }
     }
@@ -94,7 +97,7 @@ router.delete('/:id(*)', jwtTool_1.authenticateJWT, (req, res) => tslib_1.__awai
     const { id } = req.params;
     try {
         if (id) {
-            db_1.default.users.remove({ _id: id }, {}, function (err, numRemoved) {
+            db_1.default.users().deleteOne({ _id: new mongodb_1.ObjectId(id) }, {}, function (err, sqlRes) {
                 if (err)
                     return res.status(http_status_codes_1.StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
                 res.status(http_status_codes_1.StatusCodes.OK).send('Done');

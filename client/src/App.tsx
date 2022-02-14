@@ -1,7 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import './App.css';
-import PrimaryAppBar from "./components/PrimaryAppBar"
+import Navigator from './components/Navigator';
 import { setUserSession, isUserLoggedIn, setThemeType } from './helpers/session'
 
 import Login from "./components/views/Login"
@@ -9,6 +9,7 @@ import ManageUserView from "./components/views/Users/ManageUserView"
 import ManageGateView from "./components/views/Gates/ManageGateView"
 import ManageCardView from "./components/views/Cards/ManageCardView"
 import ReservationView from "./components/views/Reservations/ReservationsView"
+import SellingModelView from "./components/views/SellingModel/ManageSellingModelView"
 import { IUser } from './data/IUser';
 import { createTheme, ThemeProvider, CssBaseline, Button, Container, useScrollTrigger, Toolbar, Box } from '@mui/material';
 
@@ -16,6 +17,8 @@ import { NotifyProvider } from './components/Notify/NotifyProvider'
 import { Navigate } from 'react-router-dom';
 
 import { ConfirmProvider } from './components/modals/ConfirmModal';
+import ManageResourceView from './components/views/Resources/ManageResourceView';
+import ManageResourceTypeView from './components/views/ResourceTypes/ManageResourceTypeView';
 
 interface Props {
   /**
@@ -41,193 +44,164 @@ function ElevationScroll(props: any) {
   });
 }
 
+let theme = createTheme({
+  palette: {
+    mode: 'dark',
+    primary: {
+      main: '#21A651',
+    },
+    secondary: {
+      main: '#0679FF',
+    },
+    background: {
+      default: '#263340',
+      paper: '#1D2833'
+    }
+
+  },
+  typography: {
+    button: {
+      fontWeight: 500,
+      fontSize: 14,
+    },
+    h5: {
+      fontWeight: 500,
+      fontSize: 26,
+      letterSpacing: 0.5,
+    },
+  },
+  shape: {
+    borderRadius: 8,
+  },
+  components: {
+    MuiTab: {
+      defaultProps: {
+        disableRipple: true,
+      },
+    },
+  },
+  mixins: {
+    toolbar: {
+      minHeight: 48,
+    },
+  },
+});
+
+theme = {
+  ...theme,
+  components: {
+    MuiDrawer: {
+      styleOverrides: {
+        paper: {
+          backgroundColor: '#2F3D4C',
+        },
+      },
+    },
+    MuiButton: {
+      styleOverrides: {
+        root: {
+          size: 'small',
+          textTransform: 'none',
+        },
+        contained: {
+          boxShadow: 'none',
+          '&:active': {
+            boxShadow: 'none',
+          },
+        },
+      },
+    },
+    MuiTabs: {
+      styleOverrides: {
+        root: {
+          marginLeft: theme.spacing(1),
+        },
+        indicator: {
+          height: 3,
+          borderTopLeftRadius: 3,
+          borderTopRightRadius: 3,
+          backgroundColor: theme.palette.common.white,
+        },
+      },
+    },
+    MuiTab: {
+      styleOverrides: {
+        root: {
+          textTransform: 'none',
+          margin: '0 16px',
+          minWidth: 0,
+          padding: 0,
+          [theme.breakpoints.up('md')]: {
+            padding: 0,
+            minWidth: 0,
+          },
+        },
+      },
+    },
+    MuiIconButton: {
+      styleOverrides: {
+        root: {
+          padding: theme.spacing(1),
+        },
+      },
+    },
+    MuiTooltip: {
+      styleOverrides: {
+        tooltip: {
+          borderRadius: 4,
+        },
+      },
+    },
+    MuiDivider: {
+      styleOverrides: {
+        root: {
+          backgroundColor: 'rgb(255,255,255,0.15)',
+        },
+      },
+    },
+    MuiListItemButton: {
+      styleOverrides: {
+        root: {
+          '&.Mui-selected': {
+            color: '#21A651',
+          },
+        },
+      },
+    },
+    MuiListItemText: {
+      styleOverrides: {
+        primary: {
+          fontSize: 14,
+          fontWeight: theme.typography.fontWeightMedium,
+        },
+      },
+    },
+    MuiListItemIcon: {
+      styleOverrides: {
+        root: {
+          color: 'inherit',
+          minWidth: 'auto',
+          marginRight: theme.spacing(2),
+          '& svg': {
+            fontSize: 20,
+          },
+        },
+      },
+    },
+    MuiAvatar: {
+      styleOverrides: {
+        root: {
+          width: 32,
+          height: 32,
+        },
+      },
+    },
+  },
+};
+
 const App = (props: Props) => {
 
-  const theme = createTheme({
-    palette: {
-      mode: 'dark',
-      primary: {
-        main: '#368bf7',
-      },
-      secondary: {
-        main: '#f19f1c',
-      },
-      background: {
-        default: '#0C0E11',
-        paper: '#191b20',
-      },
-    },
-    typography: {
-      h1: {
-        fontWeight: 600,
-        fontSize: 22,
-      },
-      h2: {
-        fontSize: 20,
-        fontWeight: 600,
-      },
-      h4: {
-        fontSize: 16,
-        fontWeight: 600,
-        letterSpacing: '0.05em',
-      },
-      h3: {
-        fontSize: 18,
-        fontWeight: 600,
-      },
-      h5: {
-        fontSize: 14,
-        letterSpacing: '0.06em',
-        fontWeight: 600,
-      },
-      h6: {
-        fontSize: 12,
-        fontWeight: 600,
-      },
-      subtitle1: {
-        fontSize: 12,
-        fontWeight: 600,
-        textDecoration: 'underline',
-      },
-      subtitle2: {
-        fontSize: 10,
-        fontWeight: 600,
-        textDecoration: 'underline',
-      },
-      body1: {
-        fontSize: 12,
-      },
-      body2: {
-        fontSize: 10,
-      },
-      button: {
-        fontWeight: 500,
-        fontSize: 14,
-      },
-      caption: {
-      },
-      overline: {
-        fontSize: 12,
-        fontWeight: 400,
-      },
-    },
-    components: {
-      MuiAppBar: {
-        styleOverrides: {
-          root: {
-            color: 'transparent'
-          }
-        }
-      },
-      MuiList: {
-        styleOverrides: {
-          root: {
-            dense: true,
-          }
-        }
-      },
-      MuiMenuItem: {
-        styleOverrides: {
-          root: {
-            dense: true,
-          }
-        }
-      },
-      MuiTable: {
-        styleOverrides: {
-          root: {
-            size: 'small',
-          }
-        }
-      },
-      MuiButton: {
-        styleOverrides: {
-          root: {
-            size: 'small',
-          }
-        }
-      },
-      MuiButtonGroup: {
-        styleOverrides: {
-          root: {
-            size: 'small',
-          }
-        }
-      },
-      MuiCheckbox: {
-        styleOverrides: {
-          root: {
-            size: 'small',
-          }
-        }
-      },
-      MuiFab: {
-        styleOverrides: {
-          root: {
-            size: 'small',
-          }
-        }
-      },
-      MuiFormControl: {
-        styleOverrides: {
-          root: {
-            margin: 'dense',
-            size: 'small',
-          }
-        }
-      },
-      MuiFormHelperText: {
-        styleOverrides: {
-          root: {
-            margin: 'dense',
-          }
-        }
-      },
-      MuiIconButton: {
-        styleOverrides: {
-          root: {
-            size: 'small',
-          }
-        }
-      },
-      MuiInputBase: {
-        styleOverrides: {
-          root: {
-            margin: 'dense',
-          }
-        }
-      },
-      MuiInputLabel: {
-        styleOverrides: {
-          root: {
-            margin: 'dense',
-          }
-        }
-      },
-      MuiRadio: {
-        styleOverrides: {
-          root: {
-            size: 'small',
-          }
-        }
-      },
-      MuiSwitch: {
-        styleOverrides: {
-          root: {
-            size: 'small',
-          }
-        }
-      },
-      MuiTextField: {
-        styleOverrides: {
-          root: {
-            margin: 'dense',
-            size: 'small',
-          }
-        }
-      },
-    },
-  });
+  const drawerWidth = 256;
 
   //Force render on login/logout
   const [, forceUpdate] = React.useReducer(x => x + 1, 0);
@@ -259,26 +233,37 @@ const App = (props: Props) => {
 
   return (
     <ThemeProvider theme={theme}>
-      <CssBaseline />
-      <ConfirmProvider>
-        <BrowserRouter >
-          <NotifyProvider>
-            <PrimaryAppBar onLogout={onLogout} onThemeTypeChange={handleThemeChange} />
-            <Toolbar />
-            <Box>
-              <Routes>
-                <Route path="/login" element={<Login onLogin={onLogin} />} />
-                <Route path="/users" element={<PrivateRoute><ManageUserView /></PrivateRoute>} />
-                <Route path="/cards" element={<PrivateRoute><ManageCardView /></PrivateRoute>} />
-                <Route path="/gates" element={<PrivateRoute><ManageGateView /></PrivateRoute>} />
-                <Route path="/reservations" element={<PrivateRoute><ReservationView /></PrivateRoute>} />
-                <Route path="/" element={<HomeRoute />} />
-              </Routes>
-            </Box>
-          </NotifyProvider>
-        </BrowserRouter >
-      </ConfirmProvider>
-    </ThemeProvider>
+      <Box sx={{ display: 'flex', minHeight: '100vh' }}>
+        <CssBaseline />
+        <ConfirmProvider>
+          <BrowserRouter >
+            <NotifyProvider>
+
+              <Box component="nav" sx={{ width: { sm: drawerWidth }, flexShrink: { sm: 0 } }}>
+                <Navigator PaperProps={{ style: { width: drawerWidth } }}
+                  sx={{ display: { sm: 'block', xs: 'none' } }} />
+              </Box>
+              <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', width: { sm: `calc(100% - ${drawerWidth}px)` } }}>
+                <Box component="main" sx={{ flex: 1 }}>
+                  <Routes>
+                    <Route path="/login" element={<Login onLogin={onLogin} />} />
+                    <Route path="/users" element={<PrivateRoute><ManageUserView /></PrivateRoute>} />
+                    <Route path="/cards" element={<PrivateRoute><ManageCardView /></PrivateRoute>} />
+                    <Route path="/gates" element={<PrivateRoute><ManageGateView /></PrivateRoute>} />
+                    <Route path="/resources" element={<PrivateRoute><ManageResourceView /></PrivateRoute>} />
+                    <Route path="/reservations" element={<PrivateRoute><ReservationView /></PrivateRoute>} />
+                    <Route path="/SellingModel" element={<PrivateRoute><SellingModelView /></PrivateRoute>} />
+                    <Route path="/resourcetypes" element={<PrivateRoute><ManageResourceTypeView /></PrivateRoute>} />
+                    <Route path="/" element={<HomeRoute />} />
+                  </Routes>
+                </Box>
+              </Box>
+
+            </NotifyProvider>
+          </BrowserRouter >
+        </ConfirmProvider>
+      </Box>
+    </ThemeProvider >
 
   );
 }

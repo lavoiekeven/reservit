@@ -82,29 +82,27 @@ const Login = (props: LoginProps) => {
         <div className={classes.view}>
             <div className={classes.padding}>
                 <Paper className={classes.margin}>
-                    <Grid container spacing={8} alignItems="flex-end">
-                        <Grid item>
+                    <Grid container spacing={1}>
+                        <Grid item sm={3}>
                             <Person />
                         </Grid>
-                        <Grid item md={true} sm={true} xs={true}>
-                            <TextField id="username" label={i18next.t('Login.username')} type="text" fullWidth autoFocus required value={username}
+                        <Grid item sm={9}>
+                            <TextField id="username" label={i18next.t('Login.username')} type="text" size='small' fullWidth autoFocus required value={username}
                                 onChange={e => setUsername(e.target.value)} inputRef={input => usernameInput = input} />
                         </Grid>
-                    </Grid>
-                    <Grid container spacing={8} alignItems="flex-end">
-                        <Grid item>
+                        <Grid item sm={3}>
                             <Lock />
                         </Grid>
-                        <Grid item md={true} sm={true} xs={true}>
-                            <TextField id="password" label={i18next.t('Login.password')} type="password" fullWidth required value={password}
+                        <Grid item sm={9}>
+                            <TextField id="password" label={i18next.t('Login.password')} type="password" size='small' fullWidth required value={password}
                                 onChange={e => setPassword(e.target.value)} onKeyDown={handleKeyPress} />
                         </Grid>
-                    </Grid>
-                    <Grid container justifyContent="center" style={{ marginTop: '10px' }}>
-                        <Typography variant='caption' color='error'>{errorMsg}</Typography>
-                    </Grid>
-                    <Grid container justifyContent="center" style={{ marginTop: '10px' }}>
-                        <Button variant="contained" color="primary" style={{ textTransform: "none" }} onClick={handleLogin} ><Trans i18nKey='Login.login' /></Button>
+                        <Grid style={{ marginTop: '10px' }} item sm={12}>
+                            <Typography variant='caption' color='error' >{errorMsg}</Typography>
+                        </Grid>
+                        <Grid style={{ marginTop: '10px' }} item sm={12}>
+                            <Button variant="contained" color="primary" style={{ textTransform: "none" }} onClick={handleLogin} ><Trans i18nKey='Login.login' /></Button>
+                        </Grid>
                     </Grid>
                 </Paper>
             </div >

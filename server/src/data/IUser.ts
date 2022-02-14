@@ -1,9 +1,10 @@
 export interface IUser {
-    _id?: string,
+    _id?: any,
     firstName: string,
     lastName: string,
-    username: string,
+    username?: string,
     email: string,
     password?: string,
-    newPassword?: string
+    newPassword?: string,
+    landNumber?: string,
 }

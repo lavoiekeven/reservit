@@ -1,9 +1,10 @@
 import { ICard } from '../../data/ICard';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
-import { authenticateJWT } from './jwtTool'
+import { authenticateJWT } from '../../tools/jwtTool'
 const router = Router();
 import db from '../../service/db';
+import { ObjectId } from 'mongodb';
 
 
 router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
@@ -12,22 +13,21 @@ router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
         const token = req.query.token;
 
         if (id) {
-            db.cards.findOne({ _id: id }, (err, card) => {
+            db.cards().findOne({ _id: new ObjectId(id) }, (err, card) => {
                 if (err)
                     return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
-
                 return res.json(card);
             });
         }
         else {
 
+            let cards = [];
+            let cursor = db.cards().find();
+            while (await cursor.hasNext()) {
+                cards.push(await cursor.next());
+            }
 
-            db.cards.find({}, {}, (err, cards) => {
-                if (err)
-                    return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
-
-                res.json(cards);
-            });
+            res.json(cards);
         }
 
     } catch (err: any) {
@@ -40,8 +40,8 @@ router.post('/', authenticateJWT, async (req: Request, res: Response) => {
 
     try {
         if (card._id) {
-
-            db.cards.update({ _id: card._id }, card, {}, (err: Error | null, numReplaced: number) => {
+            card._id = new ObjectId(card._id);
+            db.cards().updateOne({ _id: card._id }, { $set: card }, {}, (err, sqlRes) => {
                 if (err)
                     return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
 
@@ -51,11 +51,11 @@ router.post('/', authenticateJWT, async (req: Request, res: Response) => {
         else {
             if (card._id !== undefined)
                 delete card._id;
-            db.cards.insert(card, (err, doc) => {
+            db.cards().insertOne(card, (err, sqlRes) => {
                 if (err)
                     return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
-
-                res.json(doc);
+                card._id = sqlRes.insertedId;
+                res.json(card);
             });
         }
 
@@ -69,7 +69,7 @@ router.delete('/:id(*)', authenticateJWT, async (req: Request, res: Response) =>
     try {
 
         if (id) {
-            db.cards.remove({ _id: id }, {}, function (err, numRemoved) {
+            db.cards().deleteOne({ _id: new ObjectId(id) }, {}, function (err, sqlRes) {
                 if (err)
                     return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
 

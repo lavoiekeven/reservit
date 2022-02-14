@@ -6,8 +6,8 @@ const http_status_codes_1 = require("http-status-codes");
 const config_1 = tslib_1.__importDefault(require("../../config"));
 const db_1 = tslib_1.__importDefault(require("../../service/db"));
 const jsonwebtoken_1 = tslib_1.__importDefault(require("jsonwebtoken"));
-const PasswordTool_1 = require("../../shared/PasswordTool");
-const Logger_1 = tslib_1.__importDefault(require("../../shared/Logger"));
+const PasswordTool_1 = require("../../tools/PasswordTool");
+const Logger_1 = tslib_1.__importDefault(require("../../tools/Logger"));
 const router = express_1.Router();
 router.post('/', (req, res) => tslib_1.__awaiter(void 0, void 0, void 0, function* () {
     const { username, password } = req.body;
@@ -28,7 +28,7 @@ router.post('/', (req, res) => tslib_1.__awaiter(void 0, void 0, void 0, functio
         });
     }
     else {
-        db_1.default.users.findOne({}, (err, user) => {
+        db_1.default.users().findOne({}, (err, user) => {
             if (err)
                 res.status(http_status_codes_1.StatusCodes.INTERNAL_SERVER_ERROR).json({ message: err.message });
             if (user && PasswordTool_1.comparePassword(password, user.password)) {

@@ -1,10 +1,11 @@
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
-import { authenticateJWT } from './jwtTool'
+import { authenticateJWT } from '../../tools/jwtTool'
 const router = Router();
 import db from '../../service/db';
-import { cryptPassword, comparePassword } from '../../shared/PasswordTool';
+import { cryptPassword, comparePassword } from '../../tools/PasswordTool';
 import { IUser } from '../../data/IUser';
+import { ObjectId } from 'mongodb';
 
 
 router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
@@ -12,7 +13,7 @@ router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
         const id = req.params.id;
 
         if (id) {
-            db.users.findOne({ _id: id }, (err, user) => {
+            db.users().findOne({ _id: new ObjectId(id) }, (err, user) => {
                 if (err)
                     return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
 
@@ -21,15 +22,15 @@ router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
         }
         else {
 
-            db.users.find(req.query, {}, (err, users) => {
-                if (err)
-                    return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+            let cursor = db.users().find(req.query);
+            let users = [];
+            while (await cursor.hasNext())
+                users.push(await cursor.next());
 
-                res.json(users);
-            });
+            res.json(users);
         }
 
-    } catch (err) {
+    } catch (err: any) {
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
     }
 });
@@ -40,7 +41,7 @@ router.post('/changepassword', authenticateJWT, async (req: Request, res: Respon
     try {
         if (id) {
             if (oldPassword) {
-                db.users.findOne({ _id: id }, (err, user) => {
+                db.users().findOne({ _id: new ObjectId(id) }, (err, user) => {
                     if (err)
                         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
                     if (user) {
@@ -64,13 +65,13 @@ router.post('/changepassword', authenticateJWT, async (req: Request, res: Respon
         }
         else
             return res.status(StatusCodes.BAD_REQUEST).json({ error: 'Missing id in body.' });
-    } catch (err) {
+    } catch (err: any) {
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
     }
 });
 
 router.post('/', authenticateJWT, async (req: Request, res: Response) => {
-    let { user } = req.body;
+    let user: IUser = req.body.user;
 
     try {
         if (user._id) {
@@ -79,8 +80,8 @@ router.post('/', authenticateJWT, async (req: Request, res: Response) => {
                 user.password = cryptedPassword;
                 delete user.newPassword;
             }
-
-            db.users.update({ _id: user._id }, user, {}, (err: Error | null, numReplaced: number) => {
+            user._id = new ObjectId(user._id);
+            db.users().updateOne({ _id: user._id }, { $set: user }, {}, (err, sqlRes) => {
                 if (err)
                     return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
 
@@ -90,15 +91,15 @@ router.post('/', authenticateJWT, async (req: Request, res: Response) => {
         else {
             if (user._id !== undefined)
                 delete user._id;
-            db.users.insert(user, (err, doc) => {
+            db.users().insertOne(user, (err, sqlRes) => {
                 if (err)
                     return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
-
-                res.json(doc);
+                user._id = sqlRes.insertedId;
+                res.json(user);
             });
         }
 
-    } catch (err) {
+    } catch (err: any) {
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
     }
 });
@@ -108,7 +109,7 @@ router.delete('/:id(*)', authenticateJWT, async (req: Request, res: Response) =>
     try {
 
         if (id) {
-            db.users.remove({ _id: id }, {}, function (err, numRemoved) {
+            db.users().deleteOne({ _id: new ObjectId(id) }, {}, function (err, sqlRes) {
                 if (err)
                     return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
 
@@ -116,7 +117,7 @@ router.delete('/:id(*)', authenticateJWT, async (req: Request, res: Response) =>
             });
         }
     }
-    catch (err) {
+    catch (err: any) {
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
     }
 });

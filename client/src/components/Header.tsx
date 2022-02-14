@@ -1,11 +1,11 @@
-import { Grid, Typography } from "@mui/material";
+import { Box, Grid, Typography } from "@mui/material";
 import React from "react";
 import { getThemeType } from '../helpers/session'
 import { makeStyles } from "./hooks/makeStyles";
+import { useTheme } from "@mui/material/styles";
 
 const useStyle = makeStyles()(theme => ({
     wrapper: {
-        zIndex: theme.zIndex.drawer + 1,
         backgroundColor: getThemeType() === "dark" ? "#252525" : theme.palette.primary.dark,
         borderBottom: '1px solid gray',
     },
@@ -28,16 +28,14 @@ interface HeaderProps {
 
 export default function Header(props: HeaderProps) {
     const { classes } = useStyle();
+    const theme = useTheme();
     return (
-        <Grid container item xs={12} className={`${classes.wrapper} ${props.className}`} alignItems={"center"} justifyContent={"space-between"}>
-            <Grid item>
-                <Typography className={classes.header} variant='h4'>{props.title}</Typography>
-            </Grid>
-            <Grid item>
-                <div className={classes.actions}>
-                    {props.children}
-                </div>
-            </Grid>
-        </Grid>
+        <Box sx={{ bgcolor: '#2F3D4C', height: '55px', display: 'flex', flexDirection: 'row' }}>
+            <Typography className={classes.header} variant='h4'>{props.title}</Typography>
+            <Box sx={{ flex: 1 }} />
+            <Box className={classes.actions}>
+                {props.children}
+            </Box>
+        </Box>
     );
 }

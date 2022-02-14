@@ -9,7 +9,7 @@ import express, { Request, Response, NextFunction } from 'express';
 import 'express-async-errors';
 
 import BaseRouter from './routes';
-import logger from './shared/Logger';
+import logger from './tools/Logger';
 import { IUser } from './data/IUser';
 import StatusCodes from 'http-status-codes';
 

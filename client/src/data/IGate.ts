@@ -1,7 +1,7 @@
 export type IGateStatus = 'OPENED' | 'CLOSED' | 'UNKNOWN';
 
 export interface IGate {
-    _id?: string,
+    _id?: any,
     name: string,
     location: string,
     url?: string,

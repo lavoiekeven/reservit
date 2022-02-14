@@ -1,12 +1,13 @@
-import { IGate } from './../../data/IGate';
+import { IGate } from '../../data/IGate';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
-import { authenticateJWT } from './jwtTool'
+import { authenticateJWT } from '../../tools/jwtTool'
 const router = Router();
 import db from '../../service/db';
 
 import axios from "axios"
 import config from '../../config';
+import { ObjectId } from 'mongodb';
 
 
 router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
@@ -15,7 +16,7 @@ router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
         const token = req.query.token;
 
         if (id) {
-            db.gates.findOne({ _id: id }, (err, gate) => {
+            db.gates().findOne({ _id: new ObjectId(id) }, (err, gate) => {
                 if (err)
                     return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
 
@@ -23,24 +24,21 @@ router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
             });
         }
         else {
-            db.gates.find({}, {}, async (err, gates) => {
-                if (err)
-                    return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
-
-                for (let gate of gates) {
-                    if (gate.url) {
-                        try {
-                            let res = await axios.post(gate.url + '/api/gate', { action: 'STATUS', password: config.devices.password });
-                            gate.status = res.data.status;
-                        } catch (err) {
-                            gate.status = 'N/D';
-                        }
-
+            let gates: IGate[] = [];
+            let cursor = db.gates().find();
+            while (await cursor.hasNext()) {
+                let gate = await cursor.next();
+                if (gate.url) {
+                    try {
+                        let res = await axios.post(gate.url + '/api/gate', { action: 'STATUS', password: config.devices.password });
+                        gate.status = res.data.status;
+                    } catch (err) {
+                        gate.status = 'N/D';
                     }
                 }
+            }
 
-                res.json(gates);
-            });
+            res.json(gates);
         }
 
     } catch (err: any) {
@@ -55,7 +53,7 @@ router.post('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
 
     try {
         if (id && (action === 'OPEN' || action === 'CLOSE')) {
-            db.gates.findOne({ _id: id }, (err, gate: IGate) => {
+            db.gates().findOne({ _id: new ObjectId(id) }, (err, gate: IGate) => {
                 if (err)
                     return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
 
@@ -74,7 +72,6 @@ router.post('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
                             return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
                         })
                     }
-
                 }
                 else
                     return res.sendStatus(StatusCodes.NOT_FOUND);
@@ -83,7 +80,8 @@ router.post('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
         }
         else if (gate._id) {
 
-            db.gates.update({ _id: gate._id }, gate, {}, (err: Error | null, numReplaced: number) => {
+            gate._id = new ObjectId(gate._id);
+            db.gates().updateOne({ _id: gate._id }, { $set: gate }, {}, (err, sqlRes) => {
                 if (err)
                     return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
 
@@ -93,11 +91,11 @@ router.post('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
         else {
             if (gate._id !== undefined)
                 delete gate._id;
-            db.gates.insert(gate, (err, doc) => {
+            db.gates().insertOne(gate, (err, sqlRes) => {
                 if (err)
                     return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
-
-                res.json(doc);
+                gate._id = sqlRes.insertedId;
+                res.json(gate);
             });
         }
 
@@ -111,7 +109,7 @@ router.delete('/:id(*)', authenticateJWT, async (req: Request, res: Response) =>
     try {
 
         if (id) {
-            db.gates.remove({ _id: id }, {}, function (err, numRemoved) {
+            db.gates().deleteOne({ _id: new ObjectId(id) }, {}, function (err, sqlRes) {
                 if (err)
                     return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
 

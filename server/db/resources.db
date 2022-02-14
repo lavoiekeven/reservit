@@ -1,0 +1,1 @@
+{"name":"102","description":"","allocationType":"daily","startTime":"12:00","billingType":{"allocationType":"daily","readyTime":"13:00","dailyPrices":[]},"objectType":"campsite","electricity":"no","water":"yes","sewer":"yes","rvType":[],"rvMaxSize":{"length":0,"unit":"ft"},"size":{"width":0,"height":0,"unit":"ft"},"active":true,"_id":"h8BxHe1jd3yohtM9"}

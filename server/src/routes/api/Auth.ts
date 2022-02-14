@@ -3,8 +3,8 @@ import { StatusCodes } from 'http-status-codes';
 import config from '../../config';
 import db from '../../service/db';
 import jwt from 'jsonwebtoken';
-import { comparePassword } from '../../shared/PasswordTool';
-import logger from '../../shared/Logger';
+import { comparePassword } from '../../tools/PasswordTool';
+import logger from '../../tools/Logger';
 
 import { IUser } from '../../data/IUser';
 
@@ -33,7 +33,7 @@ router.post('/', async (req: Request, res: Response) => {
             });
     }
     else {
-        db.users.findOne({}, (err, user) => {
+        db.users().findOne({}, (err, user) => {
             if (err)
                 res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ message: err.message });
 
