@@ -1,3 +1,4 @@
+import { stringIdToObjectId } from './../../tools/mongoTool';
 import { ICard } from '../../data/ICard';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
@@ -9,11 +10,9 @@ import { ObjectId } from 'mongodb';
 
 router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
     try {
-        const id = req.params.id;
-        const token = req.query.token;
-
-        if (id) {
-            db.cards().findOne({ _id: new ObjectId(id) }, (err, card) => {
+        if (req.params.id) {
+            const _id = new ObjectId(req.params.id);
+            db.cards().findOne({ _id }, (err, card) => {
                 if (err)
                     return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
                 return res.json(card);
@@ -37,10 +36,9 @@ router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
 
 router.post('/', authenticateJWT, async (req: Request, res: Response) => {
     let card: ICard = req.body.card;
-
+    stringIdToObjectId(card);
     try {
         if (card._id) {
-            card._id = new ObjectId(card._id);
             db.cards().updateOne({ _id: card._id }, { $set: card }, {}, (err, sqlRes) => {
                 if (err)
                     return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
@@ -65,11 +63,10 @@ router.post('/', authenticateJWT, async (req: Request, res: Response) => {
 });
 
 router.delete('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
-    const { id } = req.params;
     try {
-
-        if (id) {
-            db.cards().deleteOne({ _id: new ObjectId(id) }, {}, function (err, sqlRes) {
+        if (req.params.id) {
+            const _id = new ObjectId(req.params.id);
+            db.cards().deleteOne({ _id }, {}, function (err, sqlRes) {
                 if (err)
                     return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
 

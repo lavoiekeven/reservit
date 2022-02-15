@@ -41,8 +41,7 @@ export interface IReservation {
     totalPrice: number,
     appliedTaxes: ITaxes[],
     status: IReservationStatus,
-    planningDate?: Date,
     orderedDate?: Date,
-    useStartDate?: Date,
-    useEndDate?: Date,
+    scheduledDate?: Date,
+    releaseDate?: Date,
 }

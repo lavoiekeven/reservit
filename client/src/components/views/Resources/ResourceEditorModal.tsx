@@ -183,35 +183,35 @@ const ResourcesEditorModal = (props: ResourcesEditorModalProps) => {
                 switch (item.type) {
                     case "boolean":
                         const bdata: IBooleanData = { type: item.type, value: false };
-                        newFormData.datas[item._id] = bdata as IData;
+                        newFormData.datas[item.uuid] = bdata as IData;
                         break;
                     case "string":
                         const sdata: IStringData = { type: item.type, value: "" };
-                        newFormData.datas[item._id] = sdata as IData;
+                        newFormData.datas[item.uuid] = sdata as IData;
                         break;
                     case "number":
                         const ndata: INumberData = { type: item.type, value: "" };
-                        newFormData.datas[item._id] = ndata as IData;
+                        newFormData.datas[item.uuid] = ndata as IData;
                         break;
                     case "length":
                         const ledata: ILengthData = { type: item.type, value: "", unit: item.defaultUnit ? item.defaultUnit : 'm' };
-                        newFormData.datas[item._id] = ledata as IData;
+                        newFormData.datas[item.uuid] = ledata as IData;
                         break;
                     case "surface":
                         const sudata: ISurfaceData = { type: item.type, width: "", length: '', unit: item.defaultUnit ? item.defaultUnit : 'm' };
-                        newFormData.datas[item._id] = sudata as IData;
+                        newFormData.datas[item.uuid] = sudata as IData;
                         break;
                     case "volume":
                         const vdata: IVolumeData = { type: item.type, width: "", length: '', height: '', unit: item.defaultUnit ? item.defaultUnit : 'm' };
-                        newFormData.datas[item._id] = vdata as IData;
+                        newFormData.datas[item.uuid] = vdata as IData;
                         break;
                     case "combobox":
                         const cdata: IComboBoxData = { type: item.type, value: "" };
-                        newFormData.datas[item._id] = cdata as IData;
+                        newFormData.datas[item.uuid] = cdata as IData;
                         break;
                     case "combobox_multiple":
                         const cmdata: IComboBoxMultipleData = { type: item.type, value: [] };
-                        newFormData.datas[item._id] = cmdata as IData;
+                        newFormData.datas[item.uuid] = cmdata as IData;
                         break;
                 }
             });
@@ -236,13 +236,13 @@ const ResourcesEditorModal = (props: ResourcesEditorModalProps) => {
 
     }
 
-    const getDataModel = (_id: string): IDataModel => {
+    const getDataModel = (uuid: string): IDataModel => {
         if (selectedResourceType) {
-            const dataModel = selectedResourceType.dataModels.find(item => item._id === _id);
+            const dataModel = selectedResourceType.dataModels.find(item => item.uuid === uuid);
             if (dataModel)
                 return dataModel;
         }
-        return { _id: '', order: -1, name: '', type: 'string' }
+        return { uuid: '', order: -1, name: '', type: 'string' }
     }
 
     const isError = (componentId: string, isRequired: boolean) => {
@@ -252,10 +252,9 @@ const ResourcesEditorModal = (props: ResourcesEditorModalProps) => {
     }
 
     const formatSecondaryText = (sellingModel: ISellingModel) => {
-        if (sellingModel.sellingSchedule.type === 'daily') {
-            return moment(sellingModel.sellingSchedule.startDate).format('YYYY-MM-DD') + ' ' + i18next.t('SellingModelView.to') + ' ' +
-                moment(sellingModel.sellingSchedule.endDate).format('YYYY-MM-DD')
-        }
+        return moment(sellingModel.startDate).format('YYYY-MM-DD') + ' ' + i18next.t('SellingModelView.to') + ' ' +
+            moment(sellingModel.endDate).format('YYYY-MM-DD')
+
         return '';
     }
 

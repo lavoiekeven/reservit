@@ -63,7 +63,7 @@ export interface IResource {
 }
 
 export interface IDataModel {
-    _id: string,
+    uuid: string,
     order: number,
     name: string,
     type: IDataTypes,

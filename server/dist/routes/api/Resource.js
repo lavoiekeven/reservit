@@ -8,6 +8,7 @@ const router = express_1.Router();
 const db_1 = tslib_1.__importDefault(require("../../service/db"));
 const mongodb_1 = require("mongodb");
 const compare_1 = require("../../tools/compare");
+const ScheduleManager = tslib_1.__importStar(require("../../service/ScheduleManager"));
 router.get('/:id(*)', jwtTool_1.authenticateJWT, (req, res) => tslib_1.__awaiter(void 0, void 0, void 0, function* () {
     try {
         const id = req.params.id;
@@ -37,11 +38,11 @@ router.post('/', jwtTool_1.authenticateJWT, (req, res) => tslib_1.__awaiter(void
             resource._id = new mongodb_1.ObjectId(resource._id);
             let oldResource = yield db_1.default.resources().findOne({ _id: resource._id });
             let cmpArr = compare_1.compareStringArray(resource.sellingModel_ids, oldResource.sellingModel_ids);
-            if (cmpArr.changed) {
-            }
             db_1.default.resources().updateOne({ _id: resource._id }, { $set: resource }, { upsert: true }, (err, sqlRes) => {
                 if (err)
                     return res.status(http_status_codes_1.StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+                if (cmpArr.changed)
+                    ScheduleManager.createOrUpdateSchedules(resource._id);
                 res.json(resource);
             });
         }

@@ -1,3 +1,5 @@
+import { ISchedule } from './../../data/ISchedule';
+import { stringIdToObjectId } from './../../tools/mongoTool';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { authenticateJWT } from '../../tools/jwtTool'
@@ -8,25 +10,24 @@ import { IResource } from '../../data/IResource';
 
 router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
     try {
-        const id = req.params.id;
-
-        if (id) {
-            db.resources().findOne({ _id: new ObjectId(id) }, (err, resource) => {
+        if (req.params.id) {
+            const _id = new ObjectId(req.params.id);
+            db.schedules().findOne({ _id }, (err, schedule) => {
                 if (err)
                     return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
 
-                return res.json(resource);
+                return res.json(schedule);
             });
         }
         else {
 
-            let cursor = db.resources().find(req.query);
-            let resources = [];
+            let cursor = db.schedules().find(req.query);
+            let schedules = [];
 
             while (await cursor.hasNext())
-                resources.push(await cursor.next());
+                schedules.push(await cursor.next());
 
-            res.json(resources);
+            res.json(schedules);
         }
 
     } catch (err: any) {
@@ -35,26 +36,26 @@ router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
 });
 
 router.post('/', authenticateJWT, async (req: Request, res: Response) => {
-    let resource: IResource = req.body.resource;
+    let schedule: ISchedule = req.body.schedule;
+    stringIdToObjectId(schedule);
 
     try {
-        if (resource._id) {
-            resource._id = new ObjectId(resource._id);
-            db.resources().updateOne({ _id: resource._id }, { $set: resource }, { upsert: true }, (err, sqlRes) => {
+        if (schedule._id) {
+            db.schedules().updateOne({ _id: schedule._id }, { $set: schedule }, { upsert: true }, (err, sqlRes) => {
                 if (err)
                     return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
 
-                res.json(resource);
+                res.json(schedule);
             });
         }
         else {
-            if (resource._id !== undefined)
-                delete resource._id;
-            db.resources().insertOne(resource, (err, sqlRes) => {
+            if (schedule._id !== undefined)
+                delete schedule._id;
+            db.schedules().insertOne(schedule, (err, sqlRes) => {
                 if (err)
                     return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
-                resource._id = sqlRes.insertedId;
-                res.json(resource);
+                schedule._id = sqlRes.insertedId;
+                res.json(schedule);
             });
         }
 
@@ -64,11 +65,11 @@ router.post('/', authenticateJWT, async (req: Request, res: Response) => {
 });
 
 router.delete('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
-    const { id } = req.params;
     try {
 
-        if (id) {
-            db.resources().deleteOne({ _id: new ObjectId(id) }, {}, (err, sqlRes) => {
+        if (req.params.id) {
+            const _id = new ObjectId(req.params.id);
+            db.schedules().deleteOne({ _id }, {}, (err, sqlRes) => {
                 if (err)
                     return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
 

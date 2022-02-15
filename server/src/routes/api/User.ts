@@ -1,3 +1,4 @@
+import { stringIdToObjectId } from './../../tools/mongoTool';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { authenticateJWT } from '../../tools/jwtTool'
@@ -10,10 +11,9 @@ import { ObjectId } from 'mongodb';
 
 router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
     try {
-        const id = req.params.id;
-
-        if (id) {
-            db.users().findOne({ _id: new ObjectId(id) }, (err, user) => {
+        if (req.params.id) {
+            const _id = new ObjectId(req.params.id);
+            db.users().findOne({ _id }, (err, user) => {
                 if (err)
                     return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
 
@@ -72,6 +72,7 @@ router.post('/changepassword', authenticateJWT, async (req: Request, res: Respon
 
 router.post('/', authenticateJWT, async (req: Request, res: Response) => {
     let user: IUser = req.body.user;
+    stringIdToObjectId(user);
 
     try {
         if (user._id) {
@@ -80,7 +81,6 @@ router.post('/', authenticateJWT, async (req: Request, res: Response) => {
                 user.password = cryptedPassword;
                 delete user.newPassword;
             }
-            user._id = new ObjectId(user._id);
             db.users().updateOne({ _id: user._id }, { $set: user }, {}, (err, sqlRes) => {
                 if (err)
                     return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
@@ -105,11 +105,11 @@ router.post('/', authenticateJWT, async (req: Request, res: Response) => {
 });
 
 router.delete('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
-    const { id } = req.params;
     try {
 
-        if (id) {
-            db.users().deleteOne({ _id: new ObjectId(id) }, {}, function (err, sqlRes) {
+        if (req.params.id) {
+            const _id = new ObjectId(req.params.id);
+            db.users().deleteOne({ _id }, {}, function (err, sqlRes) {
                 if (err)
                     return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
 

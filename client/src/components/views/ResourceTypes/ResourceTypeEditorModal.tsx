@@ -95,8 +95,8 @@ const ResourceTypeEditorModal = (props: ResourceTypeEditorModalProps) => {
         if (resourceType) {
             const formData: IFormData = { ...emptyFormData, ...resourceType };
             formData.dataModels.forEach(item => {
-                if (!item._id)
-                    item._id = uuidv4();
+                if (!item.uuid)
+                    item.uuid = uuidv4();
             });
             setFormData(formData);
         }
@@ -123,7 +123,7 @@ const ResourceTypeEditorModal = (props: ResourceTypeEditorModalProps) => {
 
     const handleAddDataAttribute = () => {
         const newFormData: IFormData = { ...formData };
-        newFormData.dataModels.push({ _id: uuidv4(), order: newFormData.dataModels.length, name: "", type: "string", });
+        newFormData.dataModels.push({ uuid: uuidv4(), order: newFormData.dataModels.length, name: "", type: "string", });
         setFormData(newFormData);
     }
 

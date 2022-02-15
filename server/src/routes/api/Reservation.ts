@@ -1,3 +1,4 @@
+import { stringIdToObjectId } from './../../tools/mongoTool';
 import { ICard } from '../../data/ICard';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
@@ -10,11 +11,9 @@ import { ObjectId } from 'mongodb';
 
 router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
     try {
-        const id = req.params.id;
-        const token = req.query.token;
-
-        if (id) {
-            db.reservations().findOne({ _id: new ObjectId(id) }, (err, reservation) => {
+        if (req.params.id) {
+            const _id = new ObjectId(req.params.id);
+            db.reservations().findOne({ _id }, (err, reservation) => {
                 if (err)
                     return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
 
@@ -37,11 +36,9 @@ router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
 
 router.post('/', authenticateJWT, async (req: Request, res: Response) => {
     let reservation: IReservation = req.body.reservation;
-
+    stringIdToObjectId(reservation);
     try {
         if (reservation._id) {
-
-            reservation._id = new ObjectId(reservation._id);
             db.reservations().updateOne({ _id: reservation._id }, { $set: reservation }, {}, (err, sqlRes) => {
                 if (err)
                     return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
@@ -66,11 +63,11 @@ router.post('/', authenticateJWT, async (req: Request, res: Response) => {
 });
 
 router.delete('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
-    const { id } = req.params;
     try {
 
-        if (id) {
-            db.reservations().deleteOne({ _id: new ObjectId(id) }, {}, function (err, sqlRes) {
+        if (req.params.id) {
+            const _id = new ObjectId(req.params.id);
+            db.reservations().deleteOne({ _id }, {}, function (err, sqlRes) {
                 if (err)
                     return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
 

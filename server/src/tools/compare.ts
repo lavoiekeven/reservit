@@ -1,6 +1,6 @@
 type IStringArrayChanges = { changed: boolean, added: string[], removed: string[] };
 
-export const compareStringArray = (oldArr: string[], newArr: string[]): IStringArrayChanges => {
+export const cmpStringArray = (oldArr: string[], newArr: string[]): IStringArrayChanges => {
     let result: IStringArrayChanges = { changed: false, added: [], removed: [] };
 
     oldArr.sort();

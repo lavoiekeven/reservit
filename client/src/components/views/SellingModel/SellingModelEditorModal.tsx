@@ -77,15 +77,13 @@ const SellingModelEditorModal = (props: Props) => {
         _id: '',
         name: '',
         description: '',
-        sellingSchedule: {
-            type: "daily",
-            startDate: moment().toDate(),
-            endDate: moment().add(1, 'day').toDate(),
-            startTime: moment().toDate(),
-            unavailableDates: [],
-            basePrice: 0,
-            dailyPrices: []
-        },
+        type: "daily",
+        startDate: moment().toDate(),
+        endDate: moment().add(1, 'day').toDate(),
+        startTime: moment().startOf('day').toDate(),
+        unavailableDates: [],
+        basePrice: 0,
+        dailyPrices: [],
         allowOnlineReservation: true
     }
 
@@ -168,15 +166,15 @@ const SellingModelEditorModal = (props: Props) => {
         setFormData(newFormData);
     }
 
-    const handleSellingScheduleChange = (field: string, value: any) => {
+    const handleTypedDataChange = (field: string, value: any) => {
         const newFormData: any = { ...formData };
-        newFormData.sellingSchedule[field] = value;
+
+        if (field === 'startDate' && value && value > newFormData.endDate)
+            newFormData.endDate = moment(value).add(1, 'days');
+
+        newFormData[field] = value;
         setFormData(newFormData);
     }
-
-
-
-
 
     const isError = (componentId: string) => {
         return errors.includes(componentId);
@@ -198,7 +196,7 @@ const SellingModelEditorModal = (props: Props) => {
                         </Grid>
                         <Grid item xs={6}>
                             <TextField name="type" fullWidth label={i18next.t('SellingModelEditor.sellingScheduleType')} size='small'
-                                value={formData.sellingSchedule.type} onChange={(e) => handleSellingScheduleChange('type', e.target.value)} select variant='filled'>
+                                value={formData.type} onChange={handleChange} select variant='filled'>
                                 <MenuItem key='daily' value='daily'>{i18next.t('SellingSchedule.daily')}</MenuItem>
                             </TextField>
                         </Grid>
@@ -212,35 +210,30 @@ const SellingModelEditorModal = (props: Props) => {
                             <Grid item xs={12}>
                                 <Typography sx={{ pt: 1 }} variant='overline' color='primary'><Trans i18nKey='SellingModelEditor.sellingSchedule' /></Typography>
                             </Grid>
-                            {
-                                formData.sellingSchedule.type === "daily" ?
-                                    [<Grid item xs={6}>
-                                        <DatePicker label={i18next.t('SellingSchedule.startDate')} value={formData.sellingSchedule.startDate}
-                                            onChange={(newValue) => handleSellingScheduleChange('startDate', newValue)} inputFormat='yyyy-MM-dd'
-                                            renderInput={(params) => <TextField {...params} helperText={null} size='small' variant="filled" />}
-                                        />
-                                    </Grid>,
-                                    <Grid item xs={6}>
-                                        <DatePicker label={i18next.t('SellingSchedule.endDate')} value={formData.sellingSchedule.endDate}
-                                            onChange={(newValue) => handleSellingScheduleChange('endDate', newValue)} inputFormat='yyyy-MM-dd'
-                                            renderInput={(params) => <TextField {...params} helperText={null} size='small' variant="filled" />}
-                                        />
-                                    </Grid>,
-                                    <Grid item xs={6}>
-                                        <TimePicker
-                                            label={i18next.t('SellingSchedule.startTime')}
-                                            value={formData.sellingSchedule.startTime}
-                                            onChange={(newValue) => handleSellingScheduleChange("startTime", newValue)}
-                                            renderInput={(params) => <TextField {...params} size='small' variant="filled" />}
-                                        />
-                                    </Grid>,
-                                    <Grid item xs={6} />,
-                                    <Grid item xs={12}>
-                                        <MultipleDateRangePicker dates={formData.sellingSchedule.unavailableDates} onChange={(newDates) => handleSellingScheduleChange('unavailableDates', newDates)} />
-                                    </Grid>
-                                    ]
-                                    : null
-                            }
+                            <Grid item xs={6}>
+                                <DatePicker openTo="year" views={['year', 'month', 'day']} label={i18next.t('SellingSchedule.startDate')} value={formData.startDate}
+                                    onChange={(newValue) => handleTypedDataChange('startDate', newValue)} inputFormat='yyyy-MM-dd'
+                                    renderInput={(params) => <TextField {...params} helperText={null} size='small' variant="filled" />}
+                                />
+                            </Grid>
+                            <Grid item xs={6}>
+                                <DatePicker openTo="year" views={['year', 'month', 'day']} label={i18next.t('SellingSchedule.endDate')} value={formData.endDate}
+                                    onChange={(newValue) => handleTypedDataChange('endDate', newValue)} inputFormat='yyyy-MM-dd'
+                                    renderInput={(params) => <TextField {...params} helperText={null} size='small' variant="filled" />}
+                                />
+                            </Grid>
+                            <Grid item xs={6}>
+                                <TimePicker
+                                    label={i18next.t('SellingSchedule.startTime')}
+                                    value={formData.startTime}
+                                    onChange={(newValue) => handleTypedDataChange("startTime", newValue)}
+                                    renderInput={(params) => <TextField {...params} size='small' variant="filled" />}
+                                />
+                            </Grid>
+                            <Grid item xs={6} />
+                            <Grid item xs={12}>
+                                <MultipleDateRangePicker dates={formData.unavailableDates} onChange={(newDates) => handleTypedDataChange('unavailableDates', newDates)} />
+                            </Grid>
 
                         </Grid>
 
@@ -248,17 +241,13 @@ const SellingModelEditorModal = (props: Props) => {
                             <Grid item xs={12}>
                                 <Typography sx={{ pt: 1 }} variant='overline' color='primary'><Trans i18nKey='SellingModelEditor.prices' /></Typography>
                             </Grid>
-                            {
-                                formData.sellingSchedule.type === "daily" ?
-                                    [<Grid item xs={12}>
-                                        <TextField id="basePrice" fullWidth label={i18next.t('SellingModelEditor.basePrice')} size='small'
-                                            value={formData.sellingSchedule.basePrice} onChange={(e) => handleSellingScheduleChange("basePrice", e.target.value)} variant="filled" />
-                                    </Grid>,
-                                    <Grid item xs={12}>
-                                        <VariablePricePicker prices={formData.sellingSchedule.dailyPrices} onChange={(newPrices) => handleSellingScheduleChange('dailyPrices', newPrices)} />
-                                    </Grid>]
-                                    : null
-                            }
+                            <Grid item xs={12}>
+                                <TextField id="basePrice" fullWidth label={i18next.t('SellingModelEditor.basePrice')} size='small'
+                                    value={formData.basePrice} onChange={handleChange} variant="filled" />
+                            </Grid>
+                            <Grid item xs={12}>
+                                <VariablePricePicker prices={formData.dailyPrices} onChange={(newPrices) => handleTypedDataChange('dailyPrices', newPrices)} />
+                            </Grid>
                         </Grid>
                     </Grid>
                 </LocalizationProvider>

@@ -2,20 +2,21 @@ import mongodb, { ObjectId } from 'mongodb';
 import config from '../../config'
 import logger from '../../tools/Logger';
 
-const MongoClient: any = mongodb.MongoClient;
-let db: mongodb.Db | undefined;
-let usersDb: mongodb.Collection | undefined;
-let cardsDb: mongodb.Collection | undefined;
-let gatesDb: mongodb.Collection | undefined;
-let reservationsDb: mongodb.Collection | undefined;
-let resourcesDb: mongodb.Collection | undefined;
-let resourceTypesDb: mongodb.Collection | undefined;
-let schedulesDb: mongodb.Collection | undefined;
-let sellingModelDb: mongodb.Collection | undefined;
+const mongoClient = mongodb.MongoClient;
+let client: mongodb.MongoClient | null = null;
+let db: mongodb.Db | null = null;
+let usersDb: mongodb.Collection | null = null;
+let cardsDb: mongodb.Collection | null = null;
+let gatesDb: mongodb.Collection | null = null;
+let reservationsDb: mongodb.Collection | null = null;
+let resourcesDb: mongodb.Collection | null = null;
+let resourceTypesDb: mongodb.Collection | null = null;
+let schedulesDb: mongodb.Collection | null = null;
+let sellingModelDb: mongodb.Collection | null = null;
 
 export const init = (callback: () => void) => {
     // Initialize connection once
-    MongoClient.connect(config.db.url, {
+    mongoClient.connect(config.db.url, {
         poolSize: 10,
         useUnifiedTopology: true
         // other options can go here
@@ -23,6 +24,7 @@ export const init = (callback: () => void) => {
         if (err)
             throw err;
 
+        client = database;
         db = database.db('provisio');
 
         usersDb = db.collection('users');
@@ -38,9 +40,16 @@ export const init = (callback: () => void) => {
     });
 }
 
-const getCollection = (collection: mongodb.Collection | undefined): mongodb.Collection => {
+const getCollection = (collection: mongodb.Collection | null): mongodb.Collection => {
     if (collection)
         return collection;
+
+    throw new Error('Not connected to Mongo!');
+};
+
+const getSession = (): mongodb.ClientSession => {
+    if (client)
+        return client.startSession();
 
     throw new Error('Not connected to Mongo!');
 };
@@ -54,7 +63,8 @@ const datas = {
     resources: () => getCollection(resourcesDb),
     resourceTypes: () => getCollection(resourceTypesDb),
     schedules: () => getCollection(schedulesDb),
-    sellingModels: () => getCollection(sellingModelDb)
+    sellingModels: () => getCollection(sellingModelDb),
+    startSession: () => getSession(),
 }
 
 export default datas;

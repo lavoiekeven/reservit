@@ -1,3 +1,4 @@
+import { stringIdToObjectId } from './../../tools/mongoTool';
 import { IGate } from '../../data/IGate';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
@@ -12,11 +13,9 @@ import { ObjectId } from 'mongodb';
 
 router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
     try {
-        const id = req.params.id;
-        const token = req.query.token;
-
-        if (id) {
-            db.gates().findOne({ _id: new ObjectId(id) }, (err, gate) => {
+        if (req.params.id) {
+            const _id = new ObjectId(req.params.id);
+            db.gates().findOne({ _id }, (err, gate) => {
                 if (err)
                     return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
 
@@ -49,6 +48,7 @@ router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
 router.post('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
     const { id } = req.params;
     let gate: IGate = req.body.gate;
+    stringIdToObjectId(gate);
     let action: String | null = req.body.action;
 
     try {
@@ -79,8 +79,6 @@ router.post('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
             });
         }
         else if (gate._id) {
-
-            gate._id = new ObjectId(gate._id);
             db.gates().updateOne({ _id: gate._id }, { $set: gate }, {}, (err, sqlRes) => {
                 if (err)
                     return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
@@ -105,11 +103,10 @@ router.post('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
 });
 
 router.delete('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
-    const { id } = req.params;
     try {
-
-        if (id) {
-            db.gates().deleteOne({ _id: new ObjectId(id) }, {}, function (err, sqlRes) {
+        if (req.params.id) {
+            const _id = new ObjectId(req.params.id);
+            db.gates().deleteOne({ _id }, {}, function (err, sqlRes) {
                 if (err)
                     return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
 

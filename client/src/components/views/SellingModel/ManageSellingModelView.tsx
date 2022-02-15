@@ -143,8 +143,8 @@ function SellingModelView(props: ManageResourceTypesViewProps) {
         {
             name: 'activeDates', defaultFlex: 1, header: i18next.t('SellingModelView.activeDates'),
             render: ({ data }: any) => {
-                return moment(data.sellingSchedule.startDate).format('YYYY-MM-DD') + ' ' + i18next.t('SellingModelView.to') + ' ' +
-                    moment(data.sellingSchedule.endDate).format('YYYY-MM-DD');
+                return moment(data.startDate).format('YYYY-MM-DD') + ' ' + i18next.t('SellingModelView.to') + ' ' +
+                    moment(data.endDate).format('YYYY-MM-DD');
             }
         }
     ];

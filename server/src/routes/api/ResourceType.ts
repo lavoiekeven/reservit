@@ -1,3 +1,4 @@
+import { stringIdToObjectId } from './../../tools/mongoTool';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { authenticateJWT } from '../../tools/jwtTool'
@@ -8,10 +9,9 @@ import { IResource } from '../../data/IResource';
 
 router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
     try {
-        const id = req.params.id;
-
-        if (id) {
-            db.resourceTypes().findOne({ _id: new ObjectId(id) }, (err, resourceType) => {
+        if (req.params.id) {
+            const _id = new ObjectId(req.params.id);
+            db.resourceTypes().findOne({ _id }, (err, resourceType) => {
                 if (err)
                     return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
 
@@ -36,10 +36,9 @@ router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
 
 router.post('/', authenticateJWT, async (req: Request, res: Response) => {
     let resourceType: IResource = req.body.resourceType;
-
+    stringIdToObjectId(resourceType);
     try {
         if (resourceType._id) {
-            resourceType._id = new ObjectId(resourceType._id);
             db.resourceTypes().updateOne({ _id: resourceType._id }, { $set: resourceType }, { upsert: true }, (err, sqlRes) => {
                 if (err)
                     return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
@@ -64,11 +63,10 @@ router.post('/', authenticateJWT, async (req: Request, res: Response) => {
 });
 
 router.delete('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
-    let id: any = req.params.id;
     try {
-        if (id) {
-            id = new ObjectId(id);
-            let resourceType = await db.resourceTypes().findOne({ _id: id });
+        if (req.params.id) {
+            const _id = new ObjectId(req.params.id);
+            let resourceType = await db.resourceTypes().findOne({ _id });
             if (resourceType) {
                 let resource = await db.resources().findOne({ resourceType })
                 if (resource) {
@@ -76,7 +74,7 @@ router.delete('/:id(*)', authenticateJWT, async (req: Request, res: Response) =>
                 }
                 else {
 
-                    db.resourceTypes().deleteOne({ _id: new ObjectId(id) }, {}, (err, sqlRes) => {
+                    db.resourceTypes().deleteOne({ _id }, {}, (err, sqlRes) => {
                         if (err)
                             return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
 
