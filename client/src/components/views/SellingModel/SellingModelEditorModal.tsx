@@ -15,6 +15,7 @@ import { DatePicker, LocalizationProvider, TimePicker } from '@mui/lab';
 import AdapterDateFns from '@mui/lab/AdapterDateFns';
 import MultipleDateRangePicker from './MultipleDateRangePicker';
 import VariablePricePicker from './VariablePricePicker';
+import ListPicker from '../Resources/ListPicker';
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -67,7 +68,8 @@ export interface Props {
     open?: boolean,
     onSave?: (object: ISellingModel) => void,
     onAbort?: () => void,
-    editSellingModel?: ISellingModel | null
+    editSellingModel?: ISellingModel | null,
+    resourceTypes: IResourceType[]
 }
 
 const SellingModelEditorModal = (props: Props) => {
@@ -84,7 +86,8 @@ const SellingModelEditorModal = (props: Props) => {
         unavailableDates: [],
         basePrice: 0,
         dailyPrices: [],
-        allowOnlineReservation: true
+        allowOnlineReservation: true,
+        appliedOnResourceType_ids: [],
     }
 
 
@@ -191,20 +194,31 @@ const SellingModelEditorModal = (props: Props) => {
                             <Typography sx={{}} variant='overline' color='primary'><Trans i18nKey='SellingModelEditor.general' /></Typography>
                         </Grid>
                         <Grid item xs={6}>
-                            <TextField id="name" fullWidth label={i18next.t('SellingModelEditor.name')} size='small'
-                                value={formData.name} onChange={handleChange} variant="filled" required error={isError('name')} />
+                            <Grid container spacing={1}>
+                                <Grid item xs={12}>
+                                    <TextField id="name" fullWidth label={i18next.t('SellingModelEditor.name')} size='small'
+                                        value={formData.name} onChange={handleChange} variant="filled" required error={isError('name')} />
+                                </Grid>
+                                <Grid item xs={12}>
+                                    <TextField name="type" fullWidth label={i18next.t('SellingModelEditor.sellingScheduleType')} size='small'
+                                        value={formData.type} onChange={handleChange} select variant='filled'>
+                                        <MenuItem key='daily' value='daily'>{i18next.t('SellingSchedule.daily')}</MenuItem>
+                                    </TextField>
+                                </Grid>
+                                <Grid item xs={12}>
+                                    <TextField id="description" fullWidth label={i18next.t('SellingModelEditor.description')} size='small' multiline
+                                        rows={2} value={formData.description} onChange={handleChange} variant="filled" />
+                                </Grid>
+                            </Grid>
                         </Grid>
+
                         <Grid item xs={6}>
-                            <TextField name="type" fullWidth label={i18next.t('SellingModelEditor.sellingScheduleType')} size='small'
-                                value={formData.type} onChange={handleChange} select variant='filled'>
-                                <MenuItem key='daily' value='daily'>{i18next.t('SellingSchedule.daily')}</MenuItem>
-                            </TextField>
+                            <ListPicker itemKey={'_id'} items={props.resourceTypes} selectedItemIds={formData.appliedOnResourceType_ids} minListHeight={110}
+                                noItemLabel='' label={i18next.t('SellingModelEditor.resourceType')}
+                                onChange={(selectedIds) => setFormData({ ...formData, appliedOnResourceType_ids: selectedIds })}
+                                renderListItem={(item: IResourceType) => { return { primaryLabel: item.name } }}
+                                renderComboItem={(item: IResourceType) => { return item.name; }} />
                         </Grid>
-                        <Grid item xs={6}>
-                            <TextField id="description" fullWidth label={i18next.t('SellingModelEditor.description')} size='small' multiline
-                                rows={2} value={formData.description} onChange={handleChange} variant="filled" />
-                        </Grid>
-                        <Grid item xs={6} />
 
                         <Grid item container spacing={1} xs={6}>
                             <Grid item xs={12}>

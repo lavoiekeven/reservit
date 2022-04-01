@@ -1,4 +1,4 @@
-import { stringIdToObjectId } from './../../tools/mongoTool';
+import { objectIdAndDateReviver } from './../../tools/mongoTool';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { authenticateJWT } from '../../tools/jwtTool'
@@ -72,7 +72,7 @@ router.post('/changepassword', authenticateJWT, async (req: Request, res: Respon
 
 router.post('/', authenticateJWT, async (req: Request, res: Response) => {
     let user: IUser = req.body.user;
-    stringIdToObjectId(user);
+    objectIdAndDateReviver(user);
 
     try {
         if (user._id) {

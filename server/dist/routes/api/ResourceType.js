@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const tslib_1 = require("tslib");
+const mongoTool_1 = require("./../../tools/mongoTool");
 const express_1 = require("express");
 const http_status_codes_1 = require("http-status-codes");
 const jwtTool_1 = require("../../tools/jwtTool");
@@ -9,9 +10,9 @@ const db_1 = tslib_1.__importDefault(require("../../service/db"));
 const mongodb_1 = require("mongodb");
 router.get('/:id(*)', jwtTool_1.authenticateJWT, (req, res) => tslib_1.__awaiter(void 0, void 0, void 0, function* () {
     try {
-        const id = req.params.id;
-        if (id) {
-            db_1.default.resourceTypes().findOne({ _id: new mongodb_1.ObjectId(id) }, (err, resourceType) => {
+        if (req.params.id) {
+            const _id = new mongodb_1.ObjectId(req.params.id);
+            db_1.default.resourceTypes().findOne({ _id }, (err, resourceType) => {
                 if (err)
                     return res.status(http_status_codes_1.StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
                 return res.json(resourceType);
@@ -31,9 +32,9 @@ router.get('/:id(*)', jwtTool_1.authenticateJWT, (req, res) => tslib_1.__awaiter
 }));
 router.post('/', jwtTool_1.authenticateJWT, (req, res) => tslib_1.__awaiter(void 0, void 0, void 0, function* () {
     let resourceType = req.body.resourceType;
+    mongoTool_1.objectIdAndDateReviver(resourceType);
     try {
         if (resourceType._id) {
-            resourceType._id = new mongodb_1.ObjectId(resourceType._id);
             db_1.default.resourceTypes().updateOne({ _id: resourceType._id }, { $set: resourceType }, { upsert: true }, (err, sqlRes) => {
                 if (err)
                     return res.status(http_status_codes_1.StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
@@ -56,18 +57,17 @@ router.post('/', jwtTool_1.authenticateJWT, (req, res) => tslib_1.__awaiter(void
     }
 }));
 router.delete('/:id(*)', jwtTool_1.authenticateJWT, (req, res) => tslib_1.__awaiter(void 0, void 0, void 0, function* () {
-    let id = req.params.id;
     try {
-        if (id) {
-            id = new mongodb_1.ObjectId(id);
-            let resourceType = yield db_1.default.resourceTypes().findOne({ _id: id });
+        if (req.params.id) {
+            const _id = new mongodb_1.ObjectId(req.params.id);
+            let resourceType = yield db_1.default.resourceTypes().findOne({ _id });
             if (resourceType) {
                 let resource = yield db_1.default.resources().findOne({ resourceType });
                 if (resource) {
                     res.status(http_status_codes_1.StatusCodes.CONFLICT).send('Resource with this type existing');
                 }
                 else {
-                    db_1.default.resourceTypes().deleteOne({ _id: new mongodb_1.ObjectId(id) }, {}, (err, sqlRes) => {
+                    db_1.default.resourceTypes().deleteOne({ _id }, {}, (err, sqlRes) => {
                         if (err)
                             return res.status(http_status_codes_1.StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
                         res.status(http_status_codes_1.StatusCodes.OK).send('Done');

@@ -173,21 +173,6 @@ function ManageResourceView(props: ManageResourceViewProps) {
             name: 'resourceType_id', defaultFlex: 1, header: i18next.t('ManageResourceView.resourceType'),
             render: ({ value }: any) => resourceTypes.find(item => item._id === value)?.name
         },
-        {
-            name: 'sellingModel_ids', defaultFlex: 1, header: i18next.t('ManageResourceView.sellingModels'),
-            render: ({ value }: any) => {
-                let label = '';
-                value.forEach((item: string) => {
-                    const sellingModel = sellingModels.find(sm => sm._id === item)
-                    if (sellingModels) {
-                        if (label)
-                            label += ', ';
-                        label += sellingModel?.name
-                    }
-                });
-                return label;
-            }
-        },
         { name: 'active', header: i18next.t('ManageResourceView.active'), defaultWidth: 100 }
     ];
 

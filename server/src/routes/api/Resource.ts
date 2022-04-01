@@ -5,9 +5,8 @@ const router = Router();
 import db from '../../service/db';
 import { ObjectId } from 'mongodb';
 import { IResource } from '../../data/IResource';
-import { cmpStringArray } from '../../tools/compare';
 import * as ScheduleManager from '../../service/ScheduleManager'
-import { stringIdToObjectId } from '../../tools/mongoTool';
+import { objectIdAndDateReviver } from '../../tools/mongoTool';
 
 router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
     try {
@@ -21,6 +20,7 @@ router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
             });
         }
         else {
+            objectIdAndDateReviver(req.query);
             let cursor = db.resources().find(req.query);
             let resources = [];
 
@@ -37,19 +37,15 @@ router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
 
 router.post('/', authenticateJWT, async (req: Request, res: Response) => {
     let resource: IResource = req.body.resource;
-    stringIdToObjectId(resource);
+    objectIdAndDateReviver(resource);
 
     try {
         if (resource._id) {
-            let oldResource: IResource = await db.resources().findOne({ _id: resource._id });
-            let cmpArr = cmpStringArray(oldResource.sellingModel_ids, resource.sellingModel_ids);
-
             db.resources().updateOne({ _id: resource._id }, { $set: resource }, { upsert: true }, async (err, sqlRes) => {
                 if (err)
                     return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
 
-                if (cmpArr.changed)
-                    await ScheduleManager.createOrUpdateSchedules(resource._id);
+                await ScheduleManager.createOrUpdateSchedules(resource._id);
 
                 res.json(resource);
             });
@@ -57,10 +53,13 @@ router.post('/', authenticateJWT, async (req: Request, res: Response) => {
         else {
             if (resource._id !== undefined)
                 delete resource._id;
-            db.resources().insertOne(resource, (err, sqlRes) => {
+            db.resources().insertOne(resource, async (err, sqlRes) => {
                 if (err)
                     return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
                 resource._id = sqlRes.insertedId;
+
+                await ScheduleManager.createOrUpdateSchedules(resource._id);
+
                 res.json(resource);
             });
         }

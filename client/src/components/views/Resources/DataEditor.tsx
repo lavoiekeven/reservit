@@ -22,7 +22,7 @@ const BooleanDataEditor = (props: Props) => {
     return (
         <Grid item xs={6}>
             <Paper sx={{ padding: 1 }}>
-                <FormControlLabel control={<Checkbox value={data.value} onChange={handleChange} size='small' />} label={props.dataModel.name} />
+                <FormControlLabel control={<Checkbox checked={data.value ? true : false} onChange={handleChange} size='small' />} label={props.dataModel.name} />
             </Paper>
         </Grid>
     )

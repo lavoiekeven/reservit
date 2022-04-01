@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const tslib_1 = require("tslib");
+const mongoTool_1 = require("./../../tools/mongoTool");
 const express_1 = require("express");
 const http_status_codes_1 = require("http-status-codes");
 const jwtTool_1 = require("../../tools/jwtTool");
@@ -9,20 +10,20 @@ const db_1 = tslib_1.__importDefault(require("../../service/db"));
 const mongodb_1 = require("mongodb");
 router.get('/:id(*)', jwtTool_1.authenticateJWT, (req, res) => tslib_1.__awaiter(void 0, void 0, void 0, function* () {
     try {
-        const id = req.params.id;
-        if (id) {
-            db_1.default.resources().findOne({ _id: new mongodb_1.ObjectId(id) }, (err, resource) => {
+        if (req.params.id) {
+            const _id = new mongodb_1.ObjectId(req.params.id);
+            db_1.default.schedules().findOne({ _id }, (err, schedule) => {
                 if (err)
                     return res.status(http_status_codes_1.StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
-                return res.json(resource);
+                return res.json(schedule);
             });
         }
         else {
-            let cursor = db_1.default.resources().find(req.query);
-            let resources = [];
+            let cursor = db_1.default.schedules().find(req.query);
+            let schedules = [];
             while (yield cursor.hasNext())
-                resources.push(yield cursor.next());
-            res.json(resources);
+                schedules.push(yield cursor.next());
+            res.json(schedules);
         }
     }
     catch (err) {
@@ -30,24 +31,24 @@ router.get('/:id(*)', jwtTool_1.authenticateJWT, (req, res) => tslib_1.__awaiter
     }
 }));
 router.post('/', jwtTool_1.authenticateJWT, (req, res) => tslib_1.__awaiter(void 0, void 0, void 0, function* () {
-    let resource = req.body.resource;
+    let schedule = req.body.schedule;
+    mongoTool_1.objectIdAndDateReviver(schedule);
     try {
-        if (resource._id) {
-            resource._id = new mongodb_1.ObjectId(resource._id);
-            db_1.default.resources().updateOne({ _id: resource._id }, { $set: resource }, { upsert: true }, (err, sqlRes) => {
+        if (schedule._id) {
+            db_1.default.schedules().updateOne({ _id: schedule._id }, { $set: schedule }, { upsert: true }, (err, sqlRes) => {
                 if (err)
                     return res.status(http_status_codes_1.StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
-                res.json(resource);
+                res.json(schedule);
             });
         }
         else {
-            if (resource._id !== undefined)
-                delete resource._id;
-            db_1.default.resources().insertOne(resource, (err, sqlRes) => {
+            if (schedule._id !== undefined)
+                delete schedule._id;
+            db_1.default.schedules().insertOne(schedule, (err, sqlRes) => {
                 if (err)
                     return res.status(http_status_codes_1.StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
-                resource._id = sqlRes.insertedId;
-                res.json(resource);
+                schedule._id = sqlRes.insertedId;
+                res.json(schedule);
             });
         }
     }
@@ -56,10 +57,10 @@ router.post('/', jwtTool_1.authenticateJWT, (req, res) => tslib_1.__awaiter(void
     }
 }));
 router.delete('/:id(*)', jwtTool_1.authenticateJWT, (req, res) => tslib_1.__awaiter(void 0, void 0, void 0, function* () {
-    const { id } = req.params;
     try {
-        if (id) {
-            db_1.default.resources().deleteOne({ _id: new mongodb_1.ObjectId(id) }, {}, (err, sqlRes) => {
+        if (req.params.id) {
+            const _id = new mongodb_1.ObjectId(req.params.id);
+            db_1.default.schedules().deleteOne({ _id }, {}, (err, sqlRes) => {
                 if (err)
                     return res.status(http_status_codes_1.StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
                 res.status(http_status_codes_1.StatusCodes.OK).send('Done');

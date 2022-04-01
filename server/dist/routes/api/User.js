@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const tslib_1 = require("tslib");
+const mongoTool_1 = require("./../../tools/mongoTool");
 const express_1 = require("express");
 const http_status_codes_1 = require("http-status-codes");
 const jwtTool_1 = require("../../tools/jwtTool");
@@ -10,9 +11,9 @@ const PasswordTool_1 = require("../../tools/PasswordTool");
 const mongodb_1 = require("mongodb");
 router.get('/:id(*)', jwtTool_1.authenticateJWT, (req, res) => tslib_1.__awaiter(void 0, void 0, void 0, function* () {
     try {
-        const id = req.params.id;
-        if (id) {
-            db_1.default.users().findOne({ _id: new mongodb_1.ObjectId(id) }, (err, user) => {
+        if (req.params.id) {
+            const _id = new mongodb_1.ObjectId(req.params.id);
+            db_1.default.users().findOne({ _id }, (err, user) => {
                 if (err)
                     return res.status(http_status_codes_1.StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
                 return res.json(user);
@@ -64,6 +65,7 @@ router.post('/changepassword', jwtTool_1.authenticateJWT, (req, res) => tslib_1.
 }));
 router.post('/', jwtTool_1.authenticateJWT, (req, res) => tslib_1.__awaiter(void 0, void 0, void 0, function* () {
     let user = req.body.user;
+    mongoTool_1.objectIdAndDateReviver(user);
     try {
         if (user._id) {
             if (user.newPassword) {
@@ -71,7 +73,6 @@ router.post('/', jwtTool_1.authenticateJWT, (req, res) => tslib_1.__awaiter(void
                 user.password = cryptedPassword;
                 delete user.newPassword;
             }
-            user._id = new mongodb_1.ObjectId(user._id);
             db_1.default.users().updateOne({ _id: user._id }, { $set: user }, {}, (err, sqlRes) => {
                 if (err)
                     return res.status(http_status_codes_1.StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
@@ -94,10 +95,10 @@ router.post('/', jwtTool_1.authenticateJWT, (req, res) => tslib_1.__awaiter(void
     }
 }));
 router.delete('/:id(*)', jwtTool_1.authenticateJWT, (req, res) => tslib_1.__awaiter(void 0, void 0, void 0, function* () {
-    const { id } = req.params;
     try {
-        if (id) {
-            db_1.default.users().deleteOne({ _id: new mongodb_1.ObjectId(id) }, {}, function (err, sqlRes) {
+        if (req.params.id) {
+            const _id = new mongodb_1.ObjectId(req.params.id);
+            db_1.default.users().deleteOne({ _id }, {}, function (err, sqlRes) {
                 if (err)
                     return res.status(http_status_codes_1.StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
                 res.status(http_status_codes_1.StatusCodes.OK).send('Done');

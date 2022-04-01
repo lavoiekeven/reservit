@@ -15,6 +15,7 @@ import { DataEditor } from './DataEditor';
 import ListPicker from './ListPicker';
 import { ISellingModel } from '../../../data/ISellingModel';
 import moment from 'moment';
+import { makeResourceDatas } from '../../../helpers/ResourceMaker';
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -82,8 +83,7 @@ const ResourcesEditorModal = (props: ResourcesEditorModalProps) => {
         description: '',
         resourceType_id: '',
         active: true,
-        datas: {},
-        sellingModel_ids: []
+        datas: {}
     }
 
     const [errors, setErrors] = useState<string[]>([]);
@@ -95,7 +95,19 @@ const ResourcesEditorModal = (props: ResourcesEditorModalProps) => {
 
     const loadResource = (resource: IResource) => {
         if (resource._id) {
+            const resourceType = props.resourceTypes.find(item => item._id === resource.resourceType_id);
+            const datas = makeResourceDatas(resourceType);
             const formData = { ...emptyFormData, ...resource };
+            //Adding possibly missing resource specification or remove deprecated ones.
+            formData.datas = {};
+            Object.keys(datas).forEach(key => {
+                if (resource.datas[key])
+                    formData.datas[key] = resource.datas[key];
+                else
+                    formData.datas[key] = datas[key];
+            })
+
+            setSelectedResourceType(resourceType ? resourceType : null);
             setFormData(formData);
         }
     }
@@ -177,48 +189,7 @@ const ResourcesEditorModal = (props: ResourcesEditorModalProps) => {
 
         let resourceType = props.resourceTypes.find(item => item._id === event.target.value);
         setSelectedResourceType(resourceType ? resourceType : null);
-        newFormData.datas = {};
-        if (resourceType) {
-            resourceType.dataModels.forEach(item => {
-                switch (item.type) {
-                    case "boolean":
-                        const bdata: IBooleanData = { type: item.type, value: false };
-                        newFormData.datas[item.uuid] = bdata as IData;
-                        break;
-                    case "string":
-                        const sdata: IStringData = { type: item.type, value: "" };
-                        newFormData.datas[item.uuid] = sdata as IData;
-                        break;
-                    case "number":
-                        const ndata: INumberData = { type: item.type, value: "" };
-                        newFormData.datas[item.uuid] = ndata as IData;
-                        break;
-                    case "length":
-                        const ledata: ILengthData = { type: item.type, value: "", unit: item.defaultUnit ? item.defaultUnit : 'm' };
-                        newFormData.datas[item.uuid] = ledata as IData;
-                        break;
-                    case "surface":
-                        const sudata: ISurfaceData = { type: item.type, width: "", length: '', unit: item.defaultUnit ? item.defaultUnit : 'm' };
-                        newFormData.datas[item.uuid] = sudata as IData;
-                        break;
-                    case "volume":
-                        const vdata: IVolumeData = { type: item.type, width: "", length: '', height: '', unit: item.defaultUnit ? item.defaultUnit : 'm' };
-                        newFormData.datas[item.uuid] = vdata as IData;
-                        break;
-                    case "combobox":
-                        const cdata: IComboBoxData = { type: item.type, value: "" };
-                        newFormData.datas[item.uuid] = cdata as IData;
-                        break;
-                    case "combobox_multiple":
-                        const cmdata: IComboBoxMultipleData = { type: item.type, value: [] };
-                        newFormData.datas[item.uuid] = cmdata as IData;
-                        break;
-                }
-            });
-        }
-
-        //Add Type member
-
+        newFormData.datas = makeResourceDatas(resourceType);
 
         setFormData(newFormData);
     }
@@ -282,13 +253,6 @@ const ResourcesEditorModal = (props: ResourcesEditorModalProps) => {
                                 {props.resourceTypes.map(item => { return <MenuItem value={item._id}>{item.name}</MenuItem> })}
                             </TextField>
                         </Grid>
-                    </Grid>
-                    <Grid item xs={6}>
-                        <ListPicker itemKey={'_id'} items={props.sellingModels} selectedItemIds={formData.sellingModel_ids} minListHeight={155}
-                            noItemLabel={i18next.t('ManageResourceView.msgNoSellingModelSelected')} label={i18next.t('ManageResourceView.sellingModel')}
-                            onChange={(selectedIds) => setFormData({ ...formData, sellingModel_ids: selectedIds })}
-                            renderListItem={(item: ISellingModel) => { return { primaryLabel: item.name, secondaryLabel: formatSecondaryText(item) } }}
-                            renderComboItem={(item: ISellingModel) => { return item.name; }} />
                     </Grid>
                     <Grid item xs={12}>
                         <Typography variant='overline' color='primary'><Trans i18nKey='ResourceEditor.specification' /></Typography>

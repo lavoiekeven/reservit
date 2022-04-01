@@ -7,33 +7,20 @@ import db from '../service/db';
 import logger from '../tools/Logger';
 import moment from 'moment';
 
-export const createOrUpdateSchedules = async (resource_id: string): Promise<boolean> => {
+export const createOrUpdateSchedules = async (resource_id: ObjectId): Promise<boolean> => {
 
     try {
         // We reset schedule
-        await db.sellingModels().deleteMany({ resource_id: resource_id.toString() });
+        await db.schedules().deleteMany({ resource_id: resource_id });
 
-        let resource: IResource = await db.resources().findOne({ _id: new ObjectId(resource_id) });
-        let reservations: IReservation[] = await db.reservations().find({ resource_id: resource_id.toString(), scheduledDate: { $gte: moment().startOf('day').toDate() } })
+        let resource: IResource = await db.resources().findOne({ _id: resource_id });
+        let reservations: IReservation[] = await db.reservations().find({ resource_id: resource_id, scheduledDate: { $gte: moment().startOf('day').toDate() } })
             .sort({ scheduledDate: 1 }).toArray();
 
-        let updateResource = false;
-        for (let i = resource.sellingModel_ids.length - 1; i >= 0; i--) {
-            let sellingModel_id = resource.sellingModel_ids[i];
-            let sellingModel: ISellingModel = await db.sellingModels().findOne({ _id: new ObjectId(sellingModel_id) });
+        let sellingModel: ISellingModel = await db.sellingModels().findOne({ appliedOnResourceType_ids: resource.resourceType_id });
 
-            if (sellingModel) {
-                if (moment().startOf('day') < moment(sellingModel.endDate))
-                    createSchedule(sellingModel, resource, reservations);
-            }
-            else {
-                resource.sellingModel_ids.splice(i, 1);
-                updateResource = true;
-            }
-        }
-
-        if (updateResource)
-            await db.resources().updateOne({ _id: resource._id }, { $set: resource });
+        if (sellingModel)
+            createSchedule(sellingModel, resource, reservations);
 
         return true;
     } catch (err) {
@@ -67,6 +54,7 @@ const createSchedule = async (sellingModel: ISellingModel, resource: IResource, 
                 prevSellingModel_id: null,
                 nextSellingModel_id: null,
                 resource_id: resource._id,
+                resourceType_id: resource.resourceType_id,
                 sellingModel_id: sellingModel._id
             };
 
@@ -85,11 +73,16 @@ const createSchedule = async (sellingModel: ISellingModel, resource: IResource, 
                         prevSellingModel_id: null,
                         nextSellingModel_id: null,
                         resource_id: resource._id,
+                        resourceType_id: resource.resourceType_id,
                         sellingModel_id: sellingModel._id
                     };
 
                     await addScheduleEvent(resource._id, scheduleEvent);
                 }
+            });
+
+            await reservations.forEach(async (item) => {
+                await addReservation(item, sellingModel, resource);
             });
         }
     } catch (err) {
@@ -101,7 +94,7 @@ const createSchedule = async (sellingModel: ISellingModel, resource: IResource, 
 
 const addScheduleEvent = async (resource_id: string, scheduleEvent: ISchedule) => {
     try {
-        let cursor = db.schedules().find({ resource_id: resource_id.toString() }).sort({ startDateTime: 1 });
+        let cursor = db.schedules().find({ resource_id: resource_id }).sort({ startDateTime: 1 });
         while (await cursor.hasNext()) {
             let schedule: ISchedule = await cursor.next();
             //Event bigger than schedule
@@ -129,7 +122,7 @@ const addScheduleEvent = async (resource_id: string, scheduleEvent: ISchedule) =
                 schedule.endDateTime = moment(scheduleEvent.startDateTime).subtract(1, 'hours').endOf('hour').toDate();
 
                 scheduleEvent.prevSellingModel_id = schedule._id;
-                scheduleEvent.nextSellingModel_id = endSchedule._id.toString();
+                scheduleEvent.nextSellingModel_id = endSchedule._id;
 
                 endSchedule.prevSellingModel_id = scheduleEvent._id;
                 endSchedule.startDateTime = moment(scheduleEvent.endDateTime).startOf('hour').add(1, 'hours').toDate();
@@ -152,13 +145,50 @@ const addScheduleEvent = async (resource_id: string, scheduleEvent: ISchedule) =
     } catch (err) {
         logger.error(err);
     }
-
     return false;
+}
+
+export const updateReservation = async (reservation: IReservation) => {
+    removeReservation(reservation);
+    addReservation(reservation, null, null);
+}
+
+export const addReservation = async (reservation: IReservation, sellingModel: ISellingModel | null, resource: IResource | null) => {
+
+    let sellingModel_ = sellingModel;
+    if (!sellingModel_)
+        sellingModel_ = await db.sellingModels().findOne({ appliedOnResourceType_ids: reservation.resourceType_id });
+
+    let resource_ = resource;
+    if (!resource_)
+        resource_ = await db.resources().findOne({ _id: reservation.resource_id });
+
+    if (sellingModel_ && sellingModel_.type === 'daily') {
+        let startDate = reservation.scheduledDate;
+        let endDate = moment(startDate).add(reservation.duration, 'days').toDate();
+        if (startDate && endDate) {
+
+            let scheduleEvent: ISchedule = {
+                _id: new ObjectId(),
+                startDateTime: startDate,
+                endDateTime: endDate,
+                allowOnlineReservation: false,
+                reservation_id: reservation._id,
+                prevSellingModel_id: null,
+                nextSellingModel_id: null,
+                resource_id: reservation.resource_id,
+                resourceType_id: resource_?.resourceType_id,
+                sellingModel_id: sellingModel_._id
+            };
+
+            await addScheduleEvent(reservation.resource_id, scheduleEvent);
+        }
+    }
 }
 
 export const removeReservation = async (reservation: IReservation): Promise<boolean> => {
     try {
-        let cursor = db.schedules().find({ reservation_id: reservation._id.toString() });
+        let cursor = db.schedules().find({ reservation_id: reservation._id });
         while (await cursor.hasNext()) {
             let schedule: ISchedule = await cursor.next();
 

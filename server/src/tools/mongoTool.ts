@@ -1,11 +1,13 @@
 import { ObjectId } from "mongodb"
 
-export const stringIdToObjectId = (obj: any) => {
+const dateFormat = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2}(?:\.\d*)?)((-(\d{2}):(\d{2})|Z)?)$/;
+
+export const objectIdAndDateReviver = (obj: any) => {
 
     if (obj && typeof obj === 'object') {
         if (Array.isArray(obj)) {
             for (let item of obj) {
-                stringIdToObjectId(item);
+                objectIdAndDateReviver(item);
             }
         }
         else {
@@ -16,9 +18,12 @@ export const stringIdToObjectId = (obj: any) => {
                     else if (key.endsWith('_id'))
                         obj[key] = new ObjectId(obj[key]);
                     else if (typeof obj[key] === 'object')
-                        stringIdToObjectId(obj[key])
+                        objectIdAndDateReviver(obj[key])
+                    else if (typeof obj[key] === 'string' && dateFormat.test(obj[key]))
+                        obj[key] = new Date(obj[key]);
                 }
             }
         }
     }
 }
+

@@ -100,7 +100,8 @@
         "exportCSV": "Exporter",
         "open": "Ouvrir",
         "addAttribute": "Ajouter un attribut",
-        "assignSellingModel": "Assigner un modèle"
+        "assignSellingModel": "Assigner un modèle",
+        "reserve": "Réserver"
     },
     "Navigator": {
         "mysite": "Mon site",
@@ -188,7 +189,8 @@
         "sellingScheduleType": "Type",
         "exceptions": "Dates non-disponibles",
         "variablePrices": "Prix variable",
-        "basePrice": "Prix de base"
+        "basePrice": "Prix de base",
+        "resourceType": "Ressources touchées"
     },
     "SellingSchedule": {
         "daily": "Journalier",
@@ -246,7 +248,8 @@
     },
     "OtherOptions": {
         "yes": "oui",
-        "no": "non"
+        "no": "non",
+        "any": "Tous"
     },
     "Months": {
         "1": "janvier",
@@ -275,5 +278,43 @@
     "MultipleDateRangePicker": {
         "from": "Du",
         "to": "Au (Optionnel))"
+    },
+    "ResourceFinderModal": {
+        "title": "Recherche d'une ressource",
+        "when": "Quand ?",
+        "options": "Options",
+        "availableResources": "Ressources disponibles",
+        "msgNoResourceFound": "Aucune ressource n'est disponible"
+    },
+    "ReservationEditorModal": {
+        "titleCreate": "Ajout d'une réservation",
+        "titleEdit": "Modification d'une réservation",
+        "resourceType": "Type",
+        "when": "Cédule",
+        "what": "Ressource",
+        "startDate": "Date de début",
+        "duration": "Durée",
+        "price": "Coût",
+        "who": "Détails",
+        "total": "Grand total",
+        "listItem": "Description",
+        "count": "Quantité",
+        "itemPrice": "Prix",
+        "sumPrice": "Total",
+        "msgCreated": "Réservation créée",
+        "msgModified": "Réservation modifiée",
+        "msgConfirmDelete": "Voulez-vous vraiment supprimer cette réservation?",
+        "msgDeleted": "Réservation supprimée"
+    },
+    "Address": {
+        "firstName": "Prénom",
+        "lastName": "Nom",
+        "phone": "Numéro de téléphone",
+        "address1": "Adresse postale",
+        "address2": "Appartement, suite, unité, bâtiment",
+        "country": "Pays",
+        "city": "Ville",
+        "state": "Province/Territoire",
+        "zipcode": "Code postal"
     }
 }

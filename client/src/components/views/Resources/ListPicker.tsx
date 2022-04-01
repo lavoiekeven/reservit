@@ -13,7 +13,7 @@ type Props = {
     noItemLabel: string,
     label: string,
     onChange: (newSelectedItems: string[]) => void
-    renderListItem: (item: any) => { primaryLabel: string, secondaryLabel: string },
+    renderListItem: (item: any) => { primaryLabel: string, secondaryLabel?: string },
     renderComboItem: (item: any) => string,
     minListHeight?: number
 };
@@ -37,7 +37,7 @@ const ListPicker = (props: Props) => {
         }
     }
 
-    return <Grid item spacing={1} xs={12}>
+    return <Grid item xs={12}>
         <Paper sx={{ pl: 1, px: 1, pb: 1, borderRadius: 1 }}>
             <Grid item xs={12} sx={{ mt: 0, mb: 1, p: 0, height: 10 }}>
                 <Typography variant='caption' color='text.secondary'>{props.label}</Typography>

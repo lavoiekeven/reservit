@@ -104,7 +104,7 @@ const MultipleDateRangePicker = (props: Props) => {
                 {
                     props.dates.map(item => {
                         let formattedDate = moment(item.startDate).format('YYYY-MM-DD');
-                        if (item.endDate && moment(item.startDate).add(1, 'day').toDate() < item.endDate)
+                        if (item.endDate && moment(item.startDate).add(1, 'day') < moment(item.endDate))
                             formattedDate += ' - ' + moment(item.endDate).format('YYYY-MM-DD');
                         return <Chip color='warning' label={formattedDate} sx={{ mr: 1, mb: 1 }} onDelete={(e) => handleDeleteChip(item)} />;
                     })

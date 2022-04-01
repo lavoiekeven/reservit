@@ -7,13 +7,13 @@ const jwtTool_1 = require("../../tools/jwtTool");
 const router = express_1.Router();
 const db_1 = tslib_1.__importDefault(require("../../service/db"));
 const mongodb_1 = require("mongodb");
-const compare_1 = require("../../tools/compare");
 const ScheduleManager = tslib_1.__importStar(require("../../service/ScheduleManager"));
+const mongoTool_1 = require("../../tools/mongoTool");
 router.get('/:id(*)', jwtTool_1.authenticateJWT, (req, res) => tslib_1.__awaiter(void 0, void 0, void 0, function* () {
     try {
-        const id = req.params.id;
-        if (id) {
-            db_1.default.resources().findOne({ _id: new mongodb_1.ObjectId(id) }, (err, resource) => {
+        if (req.params.id) {
+            const _id = new mongodb_1.ObjectId(req.params.id);
+            db_1.default.resources().findOne({ _id }, (err, resource) => {
                 if (err)
                     return res.status(http_status_codes_1.StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
                 return res.json(resource);
@@ -33,28 +33,26 @@ router.get('/:id(*)', jwtTool_1.authenticateJWT, (req, res) => tslib_1.__awaiter
 }));
 router.post('/', jwtTool_1.authenticateJWT, (req, res) => tslib_1.__awaiter(void 0, void 0, void 0, function* () {
     let resource = req.body.resource;
+    mongoTool_1.objectIdAndDateReviver(resource);
     try {
         if (resource._id) {
-            resource._id = new mongodb_1.ObjectId(resource._id);
-            let oldResource = yield db_1.default.resources().findOne({ _id: resource._id });
-            let cmpArr = compare_1.compareStringArray(resource.sellingModel_ids, oldResource.sellingModel_ids);
-            db_1.default.resources().updateOne({ _id: resource._id }, { $set: resource }, { upsert: true }, (err, sqlRes) => {
+            db_1.default.resources().updateOne({ _id: resource._id }, { $set: resource }, { upsert: true }, (err, sqlRes) => tslib_1.__awaiter(void 0, void 0, void 0, function* () {
                 if (err)
                     return res.status(http_status_codes_1.StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
-                if (cmpArr.changed)
-                    ScheduleManager.createOrUpdateSchedules(resource._id);
+                yield ScheduleManager.createOrUpdateSchedules(resource._id);
                 res.json(resource);
-            });
+            }));
         }
         else {
             if (resource._id !== undefined)
                 delete resource._id;
-            db_1.default.resources().insertOne(resource, (err, sqlRes) => {
+            db_1.default.resources().insertOne(resource, (err, sqlRes) => tslib_1.__awaiter(void 0, void 0, void 0, function* () {
                 if (err)
                     return res.status(http_status_codes_1.StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
                 resource._id = sqlRes.insertedId;
+                yield ScheduleManager.createOrUpdateSchedules(resource._id);
                 res.json(resource);
-            });
+            }));
         }
     }
     catch (err) {
@@ -62,10 +60,10 @@ router.post('/', jwtTool_1.authenticateJWT, (req, res) => tslib_1.__awaiter(void
     }
 }));
 router.delete('/:id(*)', jwtTool_1.authenticateJWT, (req, res) => tslib_1.__awaiter(void 0, void 0, void 0, function* () {
-    const { id } = req.params;
     try {
-        if (id) {
-            db_1.default.resources().deleteOne({ _id: new mongodb_1.ObjectId(id) }, {}, (err, sqlRes) => {
+        if (req.params.id) {
+            const _id = new mongodb_1.ObjectId(req.params.id);
+            db_1.default.resources().deleteOne({ _id }, {}, (err, sqlRes) => {
                 if (err)
                     return res.status(http_status_codes_1.StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
                 res.status(http_status_codes_1.StatusCodes.OK).send('Done');

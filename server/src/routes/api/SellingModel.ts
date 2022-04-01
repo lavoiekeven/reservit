@@ -1,4 +1,4 @@
-import { stringIdToObjectId } from './../../tools/mongoTool';
+import { objectIdAndDateReviver } from './../../tools/mongoTool';
 import { ISellingModel } from '../../data/ISellingModel';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
@@ -36,7 +36,7 @@ router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
 
 router.post('/', authenticateJWT, async (req: Request, res: Response) => {
     let sellingModel: ISellingModel = req.body.sellingModel;
-    stringIdToObjectId(sellingModel);
+    objectIdAndDateReviver(sellingModel);
 
     try {
 

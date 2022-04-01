@@ -1,4 +1,4 @@
-import { stringIdToObjectId } from './../../tools/mongoTool';
+import { objectIdAndDateReviver } from './../../tools/mongoTool';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { authenticateJWT } from '../../tools/jwtTool'
@@ -36,7 +36,7 @@ router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
 
 router.post('/', authenticateJWT, async (req: Request, res: Response) => {
     let resourceType: IResource = req.body.resourceType;
-    stringIdToObjectId(resourceType);
+    objectIdAndDateReviver(resourceType);
     try {
         if (resourceType._id) {
             db.resourceTypes().updateOne({ _id: resourceType._id }, { $set: resourceType }, { upsert: true }, (err, sqlRes) => {

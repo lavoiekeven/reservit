@@ -1,4 +1,4 @@
-import { stringIdToObjectId } from './../../tools/mongoTool';
+import { objectIdAndDateReviver } from './../../tools/mongoTool';
 import { ICard } from '../../data/ICard';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
@@ -36,7 +36,7 @@ router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
 
 router.post('/', authenticateJWT, async (req: Request, res: Response) => {
     let card: ICard = req.body.card;
-    stringIdToObjectId(card);
+    objectIdAndDateReviver(card);
     try {
         if (card._id) {
             db.cards().updateOne({ _id: card._id }, { $set: card }, {}, (err, sqlRes) => {

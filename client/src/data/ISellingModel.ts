@@ -10,4 +10,5 @@ export interface ISellingModel {
     unavailableDates: { startDate: Date, endDate: Date }[],
     basePrice: number,
     dailyPrices: { startDayMonth: string, price: number }[],
+    appliedOnResourceType_ids: any[]
 }

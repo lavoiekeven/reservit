@@ -1,5 +1,5 @@
 import { ISchedule } from './../../data/ISchedule';
-import { stringIdToObjectId } from './../../tools/mongoTool';
+import { objectIdAndDateReviver } from './../../tools/mongoTool';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { authenticateJWT } from '../../tools/jwtTool'
@@ -37,7 +37,7 @@ router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
 
 router.post('/', authenticateJWT, async (req: Request, res: Response) => {
     let schedule: ISchedule = req.body.schedule;
-    stringIdToObjectId(schedule);
+    objectIdAndDateReviver(schedule);
 
     try {
         if (schedule._id) {

@@ -1,4 +1,4 @@
-import { stringIdToObjectId } from './../../tools/mongoTool';
+import { objectIdAndDateReviver } from './../../tools/mongoTool';
 import { IGate } from '../../data/IGate';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
@@ -48,7 +48,7 @@ router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
 router.post('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
     const { id } = req.params;
     let gate: IGate = req.body.gate;
-    stringIdToObjectId(gate);
+    objectIdAndDateReviver(gate);
     let action: String | null = req.body.action;
 
     try {

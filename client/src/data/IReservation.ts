@@ -3,11 +3,13 @@ export type TPaymentMode = "cash" | "credit" | "paypal" | "other";
 export type IReservationStatus = 'planning' | 'ordered' | 'in_use' | 'completed'
 
 export interface IAddress {
-    _id?: string,
+    _id?: any,
     firstName: string
     lastName: string,
-    street: string,
+    address1: string,
+    address2: string,
     email: string,
+    country: string,
     city: string,
     state: string,
     zipcode: string,
@@ -27,21 +29,34 @@ export interface ITaxes {
     ratioValue?: number
 }
 
+export interface IAppliedTaxes extends ITaxes {
+    price: number
+}
+
+export interface itemPriceLine {
+    label: string, count: number, price: number, sumPrice: number
+}
+
+export interface IBill {
+    itemLines: itemPriceLine[],
+    appliedTaxes: IAppliedTaxes[],
+    totalPriceBeforeTaxes: number,
+    totalPrice: number
+}
+
 export interface IReservation {
     _id?: any,
-    from: Date,
+    scheduledDate?: Date,
     duration: number,
-    resource_id: string,
+    resource_id: any,
+    resourceType_id: any,
     billingAddress: IAddress,
     paymentHistory: IPayment[],
     paymentStatus: TPaymentStatus,
     cardIds: string[],
     note: string,
-    totalPriceBeforeTaxes: number,
-    totalPrice: number,
-    appliedTaxes: ITaxes[],
+    bill: IBill
     status: IReservationStatus,
     orderedDate?: Date,
-    scheduledDate?: Date,
     releaseDate?: Date,
 }
