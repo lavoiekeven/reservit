@@ -1,8 +1,8 @@
-import app from './Server';
+import app from './server';
 import logger from './tools/Logger';
-import { init } from './service/db'
+import db from './db'
 
-init(() => {
+db.init().then(() => {
     // Start the server
     const port = Number(process.env.PORT || 10000);
     app.listen(port, async () => {

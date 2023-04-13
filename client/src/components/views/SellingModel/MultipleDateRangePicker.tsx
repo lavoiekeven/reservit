@@ -3,10 +3,9 @@ import AddIcon from '@mui/icons-material/Add'
 import i18next from 'i18next';
 import React from 'react';
 import { Trans } from 'react-i18next';
-import { LocalizationProvider, DatePicker } from '@mui/lab';
-import AdapterDateFns from '@mui/lab/AdapterDateFns';
 import moment from 'moment';
 import { useNotify } from '../../Notify/NotifyProvider';
+import { DatePicker } from '@mui/x-date-pickers';
 
 type Props = {
     dates: { startDate: Date, endDate: Date }[],
@@ -120,17 +119,16 @@ const MultipleDateRangePicker = (props: Props) => {
                     anchorOrigin={{ vertical: 'center', horizontal: 'center' }}
                     transformOrigin={{ vertical: 'center', horizontal: 'center' }}>
                     <Box sx={{ p: 2 }}>
-                        <LocalizationProvider dateAdapter={AdapterDateFns}>
-                            <DatePicker openTo="year" views={['year', 'month', 'day']} label={i18next.t('MultipleDateRangePicker.from')}
-                                value={startDate} onChange={(newValue) => setStartDate(newValue)} inputFormat='yyyy-MM-dd'
-                                renderInput={(params) => <TextField  {...params} helperText={null} size='small' sx={{ mr: 1 }} />}
-                            />
-                            <DatePicker disabled={startDate === null}
-                                openTo="year" views={['year', 'month', 'day']} label={i18next.t('MultipleDateRangePicker.to')}
-                                value={endDate} onChange={(newValue) => handleSetEndDate(newValue)} inputFormat='yyyy-MM-dd'
-                                renderInput={(params) => <TextField {...params} helperText={null} size='small' sx={{ mr: 1 }} />}
-                            />
-                        </LocalizationProvider>
+
+                        <DatePicker openTo="year" views={['year', 'month', 'day']} label={i18next.t('MultipleDateRangePicker.from')}
+                            value={startDate} onChange={(newValue: any) => setStartDate(newValue)} inputFormat='yyyy-MM-dd'
+                            renderInput={(params: any) => <TextField  {...params} helperText={null} size='small' sx={{ mr: 1 }} />}
+                        />
+                        <DatePicker disabled={startDate === null}
+                            openTo="year" views={['year', 'month', 'day']} label={i18next.t('MultipleDateRangePicker.to')}
+                            value={endDate} onChange={(newValue: any) => handleSetEndDate(newValue)} inputFormat='yyyy-MM-dd'
+                            renderInput={(params: any) => <TextField {...params} helperText={null} size='small' sx={{ mr: 1 }} />}
+                        />
                         <Button variant='contained' color='primary' onClick={handleAddDateRange}><Trans i18nKey='buttons.add' /></Button>
                     </Box>
                 </Popover>

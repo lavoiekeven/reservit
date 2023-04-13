@@ -18,17 +18,9 @@ import { TypeComputedProps, TypeOnSelectionChangeArg } from '@inovua/reactdatagr
 import { MutableRefObject } from 'react';
 import { SaveAlt } from '@mui/icons-material';
 import { useConfirm } from '../../modals/ConfirmModal';
-import { makeStyles } from '../../hooks/makeStyles';
 
 const maxViewWidth = 1200;
 var doit: any;
-
-const useStyles = makeStyles()({
-    headerButtons: {
-        marginLeft: '4px',
-        marginRight: '4px'
-    },
-});
 
 interface IUserRow {
     user: IUser,
@@ -43,7 +35,6 @@ interface ManageUserViewProps {
 }
 
 function ManageUserView(props: ManageUserViewProps) {
-    const { classes } = useStyles();
     const theme = useTheme();
     const notify = useNotify();
     const confirm = useConfirm();
@@ -174,7 +165,7 @@ function ManageUserView(props: ManageUserViewProps) {
     return (
         <Box style={{ display: 'flex', height: '100%', width: '100%', flexFlow: 'column' }}>
             <Header title={i18next.t("ManageUserView.title")} >
-                <Button className={classes.headerButtons} variant='contained' color='primary' onClick={handleAdd}><Trans i18nKey='buttons.add' /></Button>
+                <Button sx={{ ml: 2, mr: 2 }} variant='contained' color='primary' onClick={handleAdd}><Trans i18nKey='buttons.add' /></Button>
             </Header>
             <Box sx={{ px: 2, pt: 2, pb: 1, width: '100%' }}>
                 <Paper sx={{ p: 1, width: '100%' }} elevation={3}>

@@ -2,87 +2,86 @@ import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { authenticateJWT } from '../../tools/jwtTool'
 const router = Router();
-import db from '../../service/db';
-import { ObjectId } from 'mongodb';
-import { IResource } from '../../data/IResource';
+import db from '../../db';
+import { Resource } from '../../types/Resource';
 import * as ScheduleManager from '../../service/ScheduleManager'
-import { objectIdAndDateReviver } from '../../tools/mongoTool';
+import { PoolClient } from 'pg';
 
 router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
+    let client: null | PoolClient = null;
     try {
+        client = await db.getConnection();
+        await client.query('BEGIN');
         if (req.params.id) {
-            const _id = new ObjectId(req.params.id);
-            db.resources().findOne({ _id }, (err, resource) => {
-                if (err)
-                    return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
-
-                return res.json(resource);
-            });
+            let resource = await db.resources.findOne({ id: req.params.id }, client);
+            return res.json(resource);
         }
         else {
-            objectIdAndDateReviver(req.query);
-            let cursor = db.resources().find(req.query);
-            let resources = [];
-
-            while (await cursor.hasNext())
-                resources.push(await cursor.next());
-
+            let resources = await db.resources.find(req.query, null, client);
             res.json(resources);
         }
-
-    } catch (err: any) {
+        await client.query('COMMIT');
+    }
+    catch (err: any) {
+        await client.query('ROLLBACK');
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+    } finally {
+        if (client)
+            client.release();
     }
 });
 
 router.post('/', authenticateJWT, async (req: Request, res: Response) => {
-    let resource: IResource = req.body.resource;
-    objectIdAndDateReviver(resource);
-
+    let resource: Resource = req.body;
+    let client: null | PoolClient = null;
     try {
-        if (resource._id) {
-            db.resources().updateOne({ _id: resource._id }, { $set: resource }, { upsert: true }, async (err, sqlRes) => {
-                if (err)
-                    return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
-
-                await ScheduleManager.createOrUpdateSchedules(resource._id);
-
-                res.json(resource);
-            });
+        client = await db.getConnection();
+        await client.query('BEGIN');
+        if (resource.id) {
+            let sqlRes = await db.resources.update(resource, { id: resource.id }, client);
+            await ScheduleManager.updateResourceSchedules(resource.id, client);
+            res.json(resource);
         }
         else {
-            if (resource._id !== undefined)
-                delete resource._id;
-            db.resources().insertOne(resource, async (err, sqlRes) => {
-                if (err)
-                    return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
-                resource._id = sqlRes.insertedId;
-
-                await ScheduleManager.createOrUpdateSchedules(resource._id);
-
-                res.json(resource);
-            });
+            if (resource.id !== undefined)
+                delete resource.id;
+            let newResource = await db.resources.insert(resource, client);
+            await ScheduleManager.updateResourceSchedules(newResource.id, client);
+            res.json(newResource);
         }
-
-    } catch (err: any) {
+        await client.query('COMMIT');
+    }
+    catch (err: any) {
+        await client.query('ROLLBACK');
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+    } finally {
+        if (client)
+            client.release();
     }
 });
 
 router.delete('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
+    let client: null | PoolClient = null;
     try {
+        client = await db.getConnection();
+        await client.query('BEGIN');
         if (req.params.id) {
-            const _id = new ObjectId(req.params.id);
-            db.resources().deleteOne({ _id }, {}, (err, sqlRes) => {
-                if (err)
-                    return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
-
+            let userExists = await db.resources.findOne({ id: req.params.id }, client);
+            if (userExists) {
+                await db.resources.delete({ id: req.params.id }, client);
                 res.status(StatusCodes.OK).send('Done');
-            });
+            }
+            else
+                res.status(StatusCodes.NOT_FOUND).json({ error: 'user not found' });
         }
+        await client.query('COMMIT');
     }
     catch (err: any) {
+        await client.query('ROLLBACK');
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+    } finally {
+        if (client)
+            client.release();
     }
 });
 

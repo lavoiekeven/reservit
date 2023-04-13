@@ -5,26 +5,37 @@
     "version": "0.2.0",
     "configurations": [
         {
+            "name": "Launch debug",
             "type": "node",
             "request": "launch",
-            "name": "Build Project",
-            "program": "${workspaceFolder}\\src\\index.ts",
-            "preLaunchTask": "npm: build",
-            "sourceMaps": true,
-            "smartStep": true,
-            "internalConsoleOptions": "openOnSessionStart",
-            "outFiles": [
-                "${workspaceFolder}/dist/**/*.js"
-            ]
+            "runtimeExecutable": "npm",
+            // run start:inspect script set in package.json
+            // it is like vs code running npm run start:inspect
+            "runtimeArgs": [
+                "run-script",
+                "start:dev"
+            ],
+            "env": {
+            },
+            "sourceMaps": true
         },
         {
-            "name": "Attach to Process",
             "type": "node",
-            "request": "attach",
-            "restart": true,
-            "port": 10003,
-            "outFiles": [],
-            "sourceMaps": true
+            "request": "launch",
+            "name": "Mocha current file",
+            "program": "${workspaceFolder}/node_modules/mocha/bin/_mocha",
+            "args": [
+                "-r",
+                "ts-node/register",
+                "--timeout",
+                "999999",
+                "--colors",
+                "--no-exit",
+                "${file}",
+            ],
+            "console": "integratedTerminal",
+            "internalConsoleOptions": "neverOpen",
+            "protocol": "inspector"
         },
     ]
 }

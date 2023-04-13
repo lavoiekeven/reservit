@@ -6,7 +6,6 @@ import i18next from 'i18next';
 import { Trans } from 'react-i18next';
 import { useNotify } from '../../Notify/NotifyProvider';
 import { useEffect } from 'react';
-import { makeStyles } from '../../hooks/makeStyles';
 import AddIcon from '@mui/icons-material/Add'
 import DeleteIcon from '@mui/icons-material/Delete';
 import { IUNIT_TYPE, IDATA_TYPE, IDataModel, IResourceType, IDataTypes, IUnits } from '../../../data/IResource';
@@ -23,42 +22,6 @@ const MenuProps = {
     },
 };
 
-const useStyles = makeStyles()(() => ({
-    root: {
-        width: '100%',
-        paddingTop: '10px'
-    },
-    search: {
-        flex: 'auto',
-        display: 'flex',
-        padding: '8px',
-        alignItems: 'center',
-        justifyContent: 'flex-end'
-    },
-    filterButton: {
-        marginLeft: '4px',
-        marginRight: '4px'
-    },
-    datePicker: {
-        padding: '0px',
-        margin: '0px'
-    },
-    generalFields: {
-        paddingTop: '8px'
-    },
-    customFields: {
-        overflow: 'auto',
-        height: '300px',
-        width: '100%'
-    },
-    groupHeader: {
-        padding: '0px'
-    },
-    locationGroup: {
-        paddingTop: '67px'
-    }
-}));
-
 export interface ResourceTypeEditorModalProps {
     open?: boolean,
     onSave?: (object: IResourceType) => void,
@@ -74,7 +37,6 @@ interface IFormData {
 }
 
 const ResourceTypeEditorModal = (props: ResourceTypeEditorModalProps) => {
-    const { classes } = useStyles();
     const notify = useNotify();
     const emptyFormData: IFormData = {
         _id: '',
@@ -264,7 +226,7 @@ const ResourceTypeEditorModal = (props: ResourceTypeEditorModalProps) => {
     return (
         <Dialog open={props.open ? true : false} fullWidth maxWidth='md'>
             <DialogTitle id="form-dialog-title">{isEdition ? <Trans i18nKey='ResourceTypeEditor.titleEditResource' /> : <Trans i18nKey='ResourceTypeEditor.titleCreateResource' />}</DialogTitle>
-            <DialogContent className={classes.root}>
+            <DialogContent sx={{ width: '100%', pt: 2 }}>
                 <Grid component="form" container spacing={1} alignItems='flex-start' justifyContent="center">
                     <Grid item container spacing={1} xs={12}>
                         <Grid item xs={12}>

@@ -1,121 +1,119 @@
-import { objectIdAndDateReviver } from './../../tools/mongoTool';
-import { IGate } from '../../data/IGate';
+import { Gate } from '../../types/Gate';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { authenticateJWT } from '../../tools/jwtTool'
 const router = Router();
-import db from '../../service/db';
+import db from '../../db';
 
 import axios from "axios"
 import config from '../../config';
-import { ObjectId } from 'mongodb';
+import { PoolClient } from 'pg';
 
 
 router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
+    let client: null | PoolClient = null;
     try {
-        if (req.params.id) {
-            const _id = new ObjectId(req.params.id);
-            db.gates().findOne({ _id }, (err, gate) => {
-                if (err)
-                    return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+        client = await db.getConnection();
+        await client.query('BEGIN');
 
-                return res.json(gate);
-            });
+        if (req.params.id) {
+            let gate = await db.gates.findOne({ id: req.params.id }, client);
+            res.status(StatusCodes.OK).json(gate);
         }
         else {
-            let gates: IGate[] = [];
-            let cursor = db.gates().find();
-            while (await cursor.hasNext()) {
-                let gate = await cursor.next();
-                if (gate.url) {
+            let gates: Gate[] = await db.gates.find({}, null, client);
+            for (let gate of gates) {
+                if (gate && gate.url) {
                     try {
                         let res = await axios.post(gate.url + '/api/gate', { action: 'STATUS', password: config.devices.password });
                         gate.status = res.data.status;
                     } catch (err) {
-                        gate.status = 'N/D';
+                        gate.status = 'UNKNOWN';
                     }
                 }
             }
 
-            res.json(gates);
+            res.status(StatusCodes.OK).json(gates);
         }
 
-    } catch (err: any) {
-        return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+        await client.query('COMMIT');
+    } catch (err) {
+        await client.query('ROLLBACK');
+        res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+    } finally {
+        if (client)
+            client.release();
     }
 });
 
 router.post('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
     const { id } = req.params;
-    let gate: IGate = req.body.gate;
-    objectIdAndDateReviver(gate);
+    let gate: Gate = req.body.gate;
     let action: String | null = req.body.action;
-
+    let client: null | PoolClient = null;
     try {
+        client = await db.getConnection();
+        await client.query('BEGIN');
+
         if (id && (action === 'OPEN' || action === 'CLOSE')) {
-            db.gates().findOne({ _id: new ObjectId(id) }, (err, gate: IGate) => {
-                if (err)
-                    return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
-
-                if (gate && gate.url) {
-                    if (action === 'OPEN') {
-                        axios.post(gate.url + '/api/gate', { action: 'OPEN', password: config.devices.password }).then((res1) => {
-                            return res.sendStatus(StatusCodes.OK);
-                        }).catch((err) => {
-                            return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
-                        })
-                    }
-                    else {
-                        axios.post(gate.url + '/api/gate', { action: 'CLOSE', password: config.devices.password }).then((res1) => {
-                            return res.sendStatus(StatusCodes.OK);
-                        }).catch((err) => {
-                            return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
-                        })
-                    }
+            let gate = await db.gates.findOne({ id }, client);
+            if (gate != null && gate.url) {
+                if (action === 'OPEN') {
+                    await axios.post(gate.url + '/api/gate', { action: 'OPEN', password: config.devices.password }).then((res1) => {
+                        res.sendStatus(StatusCodes.OK);
+                    }).catch((err) => {
+                        res.status(StatusCodes.OK).json({ error: err.message });
+                    })
                 }
-                else
-                    return res.sendStatus(StatusCodes.NOT_FOUND);
-
-            });
+                else {
+                    await axios.post(gate.url + '/api/gate', { action: 'CLOSE', password: config.devices.password }).then((res1) => {
+                        res.sendStatus(StatusCodes.OK);
+                    }).catch((err) => {
+                        res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+                    })
+                }
+            }
+            else
+                res.sendStatus(StatusCodes.NOT_FOUND);
         }
-        else if (gate._id) {
-            db.gates().updateOne({ _id: gate._id }, { $set: gate }, {}, (err, sqlRes) => {
-                if (err)
-                    return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
-
-                res.json(gate);
-            });
+        else if (gate.id) {
+            let sqlRes = await db.gates.update(gate, { id: gate.id }, client);
+            res.json(gate);
         }
         else {
-            if (gate._id !== undefined)
-                delete gate._id;
-            db.gates().insertOne(gate, (err, sqlRes) => {
-                if (err)
-                    return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
-                gate._id = sqlRes.insertedId;
-                res.json(gate);
-            });
+            if (gate.id !== undefined)
+                delete gate.id;
+            let newGate = await db.gates.insert(gate, client);
+            res.json(newGate);
         }
 
-    } catch (err: any) {
-        return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+        await client.query('COMMIT');
+    } catch (err) {
+        await client.query('ROLLBACK');
+        res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+    } finally {
+        if (client)
+            client.release();
     }
 });
 
 router.delete('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
+    let client: null | PoolClient = null;
     try {
-        if (req.params.id) {
-            const _id = new ObjectId(req.params.id);
-            db.gates().deleteOne({ _id }, {}, function (err, sqlRes) {
-                if (err)
-                    return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+        client = await db.getConnection();
+        await client.query('BEGIN');
 
-                res.status(StatusCodes.OK).send('Done');
-            });
+        if (req.params.id) {
+            let sqlRes = await db.gates.delete({ id: req.params.id }, client);
+            res.status(StatusCodes.OK).send('Done');
         }
-    }
-    catch (err: any) {
+        await client.query('COMMIT');
+    } catch (err) {
+        await client.query('ROLLBACK');
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+    } finally {
+        if (client)
+            client.release();
     }
 });
 

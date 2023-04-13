@@ -7,13 +7,6 @@ import { Trans } from 'react-i18next';
 import { useEffect } from 'react';
 import { AxiosError } from 'axios';
 import { useNotify } from './Notify/NotifyProvider';
-import { makeStyles } from './hooks/makeStyles';
-
-const useStyles = makeStyles()(() => ({
-    root: {
-        padding: '10px'
-    },
-}));
 
 export interface ChangePasswordModalProps {
     open: boolean,
@@ -22,7 +15,6 @@ export interface ChangePasswordModalProps {
 }
 
 const ChangePasswordModal = (props: ChangePasswordModalProps) => {
-    const { classes } = useStyles();
     const notify = useNotify();
     const initialState = { oldPassword: '', newPassword: '', confirmPassword: '' };
     const [data, setData] = useState(initialState);
@@ -71,7 +63,7 @@ const ChangePasswordModal = (props: ChangePasswordModalProps) => {
                 setErrorMessage('');
                 setErrors([]);
 
-            }).catch((err: AxiosError) => {
+            }).catch((err) => {
                 setErrorMessage(err.response?.data.error);
             });
     }
@@ -89,7 +81,7 @@ const ChangePasswordModal = (props: ChangePasswordModalProps) => {
     return (
         <Dialog open={props.open}>
             <DialogTitle id="form-dialog-title"><Trans i18nKey='ChangePassword.title' /></DialogTitle>
-            <DialogContent className={classes.root}>
+            <DialogContent sx={{ p: 2 }}>
                 <Grid container spacing={1}>
                     <Grid item xs={12}>
                         <TextField id="oldPassword" fullWidth type='password' label={i18next.t('ChangePassword.oldPassword')} size='small'

@@ -8,43 +8,6 @@ import { useNotify } from '../../Notify/NotifyProvider';
 import { useEffect } from 'react';
 import { IUser } from '../../../data/IUser';
 import { IGate } from '../../../data/IGate';
-import { makeStyles } from '../../hooks/makeStyles';
-
-const useStyles = makeStyles()(() => ({
-    root: {
-        width: '100%',
-        paddingTop: '10px'
-    },
-    search: {
-        flex: 'auto',
-        display: 'flex',
-        padding: '8px',
-        alignItems: 'center',
-        justifyContent: 'flex-end'
-    },
-    filterButton: {
-        marginLeft: '4px',
-        marginRight: '4px'
-    },
-    datePicker: {
-        padding: '0px',
-        margin: '0px'
-    },
-    generalFields: {
-        paddingTop: '8px'
-    },
-    customFields: {
-        overflow: 'auto',
-        height: '300px',
-        width: '100%'
-    },
-    groupHeader: {
-        padding: '0px'
-    },
-    locationGroup: {
-        paddingTop: '67px'
-    }
-}));
 
 export interface UserEditorModalProps {
     open?: boolean,
@@ -61,7 +24,6 @@ interface IFormData {
 }
 
 const GateEditorModal = (props: UserEditorModalProps) => {
-    const { classes } = useStyles();
     const notify = useNotify();
     const emptyFormData: IFormData = {
         _id: '', name: '', location: '', url: ''
@@ -164,11 +126,11 @@ const GateEditorModal = (props: UserEditorModalProps) => {
     return (
         <Dialog open={props.open ? true : false} fullWidth>
             <DialogTitle id="form-dialog-title">{isEdition ? <Trans i18nKey='GateEditor.titleEditGate' /> : <Trans i18nKey='GateEditor.titleCreateGate' />}</DialogTitle>
-            <DialogContent className={classes.root}>
+            <DialogContent sx={{ width: '100%', pt: 2 }}>
                 <Grid component="form" container spacing={1} alignItems='flex-start' justifyContent="center">
                     <Grid container item xs={6}>
                         <Grid item xs={12}>
-                            <Grid container spacing={1} className={classes.generalFields}>
+                            <Grid container spacing={1} sx={{ pt: 2 }}>
                                 <Grid item xs={12}>
                                     <TextField id="name" fullWidth label={i18next.t('GateEditor.name')} size='small'
                                         value={formData.name} onChange={handleChange} variant="outlined" required error={isError('name', true)} />

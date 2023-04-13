@@ -7,7 +7,7 @@ import Reservation from './Reservation'
 import Resource from './Resource'
 import ResourceType from './ResourceType'
 import Schedule from './Schedule'
-import SellingModel from './SellingModel'
+import PricingModel from './PricingModel'
 import FindResource from './FindResourceSchedule'
 
 const router = Router();
@@ -21,6 +21,6 @@ router.use('/resource', Resource);
 router.use('/findresourceschedule', FindResource);
 router.use('/resourcetype', ResourceType);
 router.use('/schedule', Schedule);
-router.use('/sellingmodel', SellingModel);
+router.use('/pricingmodel', PricingModel);
 
 export default router;

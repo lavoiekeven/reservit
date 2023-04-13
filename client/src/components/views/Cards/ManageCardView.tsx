@@ -17,42 +17,9 @@ import { useCallback } from 'react';
 import { TypeComputedProps, TypeOnSelectionChangeArg } from '@inovua/reactdatagrid-community/types/TypeDataGridProps';
 import { MutableRefObject } from 'react';
 import { SaveAlt } from '@mui/icons-material';
-import { makeStyles } from '../../hooks/makeStyles';
 
 const maxViewWidth = 1200;
 var doit: any;
-
-const useStyles = makeStyles()({
-    root: {
-        margin: 'auto',
-        marginTop: '0px'
-    },
-    headerButtons: {
-        marginLeft: '4px',
-        marginRight: '4px'
-    },
-    view: {
-        position: 'absolute',
-        paddingTop: 150,
-        left: '50%',
-        transform: 'translate(-50%, 0)',
-        height: '100%',
-        backgroundColor: 'red'
-    },
-    header: {
-        position: 'fixed'
-    },
-    searchGrid: {
-        width: maxViewWidth,
-        padding: 10
-    },
-    search: {
-        display: 'flex',
-        paddingTop: '8px',
-        paddingBottom: '8px',
-        justifyContent: 'flex-end'
-    },
-});
 
 interface IUserRow {
     user: IUser,
@@ -67,7 +34,6 @@ interface ManageUserViewProps {
 }
 
 function ManageUserView(props: ManageUserViewProps) {
-    const { classes } = useStyles();
     const notify = useNotify();
     //const confirm = useConfirm();
     const parentRef = useRef<HTMLDivElement>(null);
@@ -196,12 +162,12 @@ function ManageUserView(props: ManageUserViewProps) {
 
     return (
         <Box sx={{ display: 'flex', height: '100%', width: '100%', flexFlow: 'column' }}>
-            <Header title={i18next.t("ManageUserView.title")} className={classes.header} >
-                <Button className={classes.headerButtons} variant='contained' color='primary' onClick={handleAdd}><Trans i18nKey='buttons.add' /></Button>
+            <Header title={i18next.t("ManageUserView.title")} >
+                <Button sx={{ ml: 1, mr: 1 }} variant='contained' color='primary' onClick={handleAdd}><Trans i18nKey='buttons.add' /></Button>
             </Header>
             <div style={{ paddingTop: 150, width: '100%' }}>
                 <div style={{ margin: 'auto', width: maxViewWidth, height: '100%' }}>
-                    <Paper className={classes.searchGrid}>
+                    <Paper sx={{ width: maxViewWidth, p: 2 }}>
                         <Grid container spacing={1}>
                             <Grid item xs={4}>
                                 <TextField id="firstName" fullWidth label={i18next.t('ManageUserView.firstName')} size='small'
@@ -220,7 +186,7 @@ function ManageUserView(props: ManageUserViewProps) {
                                     value={filter.email} onChange={handleChange} variant="outlined" onKeyDown={handleKeyPress} />
                             </Grid>
 
-                            <Grid item xs={12} className={classes.search}>
+                            <Grid item xs={12} sx={{ display: 'flex', pt: 2, pb: 2, justifyContent: 'flex-end' }}>
                                 <Button variant='contained' onClick={handleSearch}><Trans i18nKey='buttons.search' /></Button>
                                 <Button style={{ marginLeft: '8px' }} variant='outlined' onClick={handleReset}><Trans i18nKey='buttons.reset' /></Button>
                             </Grid>
@@ -241,11 +207,11 @@ function ManageUserView(props: ManageUserViewProps) {
                         onDoubleRowClick={onDoubleRowClick}
                         selected={selectedUserId}
                     />
-                    <div className={classes.search}>
+                    <Box sx={{ display: 'flex', pt: 2, pb: 2, justifyContent: 'flex-end' }}>
                         <div style={{ flexGrow: 1 }} />
                         <Button disabled={selectedUserId ? false : true} style={{ marginLeft: '8px' }} variant='contained' onClick={handleDelete}><Trans i18nKey='buttons.delete' /></Button>
                         <Button disabled={selectedUserId ? false : true} style={{ marginLeft: '8px' }} variant='contained' onClick={handleEdit}><Trans i18nKey='buttons.edit' /></Button>
-                    </div>
+                    </Box>
                 </div>
             </div>
             <UserEditorModal open={openUserEditor} editUser={editUsers} onAbort={() => { setOpenUserEditor(false); }} onSave={() => { setOpenUserEditor(false); handleSearch(); }} />

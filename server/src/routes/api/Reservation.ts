@@ -1,93 +1,103 @@
-import { addReservation } from './../../service/ScheduleManager';
-import { objectIdAndDateReviver } from './../../tools/mongoTool';
+import { addReservationToSchedule, updateResourceSchedules } from './../../service/ScheduleManager';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { authenticateJWT } from '../../tools/jwtTool'
 const router = Router();
-import db from '../../service/db';
-import { IReservation } from '../../data/IReservation';
-import { ObjectId } from 'mongodb';
+import db from '../../db';
+import { Reservation } from '../../types/Reservation';
 import * as ScheduleManager from '../../service/ScheduleManager'
-
+import { PoolClient } from 'pg';
+import { equalDateTime } from '../../tools/compare';
 
 router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
+    let client: null | PoolClient = null;
     try {
-        if (req.params.id) {
-            const _id = new ObjectId(req.params.id);
-            db.reservations().findOne({ _id }, (err, reservation) => {
-                if (err)
-                    return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+        client = await db.getConnection();
+        await client.query('BEGIN');
 
-                return res.json(reservation);
-            });
+        if (req.params.id) {
+            let reservation = await db.reservations.findOne({ id: req.params.id }, client);
+            return res.json(reservation);
         }
         else {
-            objectIdAndDateReviver(req.query);
-            let cursor = db.reservations().find(req.query);
-            let reservations = [];
-            while (await cursor.hasNext())
-                reservations.push(await cursor.next());
-
+            let reservations = await db.reservations.find(req.query, null, client);
             res.json(reservations);
         }
-
-    } catch (err: any) {
+        await client.query('COMMIT');
+    }
+    catch (err: any) {
+        await client.query('ROLLBACK');
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+    } finally {
+        if (client)
+            client.release();
     }
 });
 
 router.post('/', authenticateJWT, async (req: Request, res: Response) => {
-    let reservation: IReservation = req.body.reservation;
-    objectIdAndDateReviver(reservation);
+    let reservation: Reservation = req.body.reservation;
+    let client: null | PoolClient = null;
     try {
-        if (reservation._id) {
-            db.reservations().updateOne({ _id: reservation._id }, { $set: reservation }, {}, (err, sqlRes) => {
-                if (err)
-                    return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
-                else
-                    ScheduleManager.updateReservation(reservation);
+        client = await db.getConnection();
+        await client.query('BEGIN');
+
+        if (reservation.id) {
+            let oldReservation = await db.reservations.findOne({ id: reservation.id }, client);
+            if (oldReservation) {
+                let sqlRes = await db.reservations.update(reservation, { id: reservation.id }, client);
+
+                if (!equalDateTime(oldReservation.start_date, reservation.start_date) || !equalDateTime(oldReservation.end_date, reservation.end_date)) {
+                    ScheduleManager.updateResourceSchedules(reservation.resource_id, client);
+
+                    if (oldReservation.resource_id != reservation.resource_id)
+                        ScheduleManager.updateResourceSchedules(oldReservation.resource_id, client);
+                }
+
                 res.json(reservation);
-            });
+            }
+            else
+                res.status(StatusCodes.NOT_FOUND).json({ error: 'Reservation not found' });
         }
         else {
-            if (reservation._id !== undefined)
-                delete reservation._id;
-            db.reservations().insertOne(reservation, (err, sqlRes) => {
-                if (err)
-                    return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
-                else {
-                    ScheduleManager.addReservation(reservation, null, null);
-                    reservation._id = sqlRes.insertedId;
-                }
-                res.json(reservation);
-            });
+            if (reservation.id !== undefined)
+                delete reservation.id;
+            let newReservation = await db.reservations.insert(reservation, client);
+            ScheduleManager.addReservationToSchedule(newReservation, client);
+            res.json(newReservation);
         }
-
-    } catch (err: any) {
+        await client.query('COMMIT');
+    }
+    catch (err: any) {
+        await client.query('ROLLBACK');
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+    } finally {
+        if (client)
+            client.release();
     }
 });
 
 router.delete('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
+    let client: null | PoolClient = null;
     try {
+        client = await db.getConnection();
+        await client.query('BEGIN');
 
         if (req.params.id) {
-            const _id = new ObjectId(req.params.id);
-            const reservation = await db.reservations().findOne({ _id });
+            const reservation = await db.reservations.findOne({ id: req.params.id }, client);
 
-            db.reservations().deleteOne({ _id }, {}, function (err, sqlRes) {
-                if (err)
-                    return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
-                else {
-                    ScheduleManager.removeReservation(reservation);
-                }
-
-                res.status(StatusCodes.OK).send('Done');
-            });
+            let sqlRes = await db.reservations.delete({ id: req.params.id }, client);
+            if (reservation)
+                ScheduleManager.removeReservationFromSchedule(reservation, client);
+            res.status(StatusCodes.OK).send('Done');
         }
+        await client.query('COMMIT');
     }
     catch (err: any) {
+        await client.query('ROLLBACK');
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+    } finally {
+        if (client)
+            client.release();
     }
 });
 

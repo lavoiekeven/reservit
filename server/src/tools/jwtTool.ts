@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import config from '../config';
 import jwt from 'jsonwebtoken';
-import { IUser } from '../data/IUser';
+import { User } from '../types/User';
 
 export const authenticateJWT = (req: Request, res: Response, next: NextFunction) => {
     const authHeader = req.headers.authorization;
@@ -13,7 +13,7 @@ export const authenticateJWT = (req: Request, res: Response, next: NextFunction)
             if (err)
                 return res.sendStatus(403);
             if (tokenData?.user)
-                req.token_user = (tokenData.user as IUser);
+                req.token_user = (tokenData.user as User);
             next();
         });
     } else

@@ -9,7 +9,7 @@ import { useEffect } from 'react';
 import { IUser } from '../../../data/IUser';
 import { makeStyles } from '../../hooks/makeStyles';
 
-const useStyles = makeStyles()(() => ({
+/*const useStyles = makeStyles()(() => ({
     root: {
         width: '100%',
         paddingTop: '10px'
@@ -43,7 +43,7 @@ const useStyles = makeStyles()(() => ({
     locationGroup: {
         paddingTop: '67px'
     }
-}));
+}));*/
 
 export interface UserEditorModalProps {
     open?: boolean,
@@ -63,7 +63,6 @@ interface IFormData {
 }
 
 const UserEditorModal = (props: UserEditorModalProps) => {
-    const { classes } = useStyles();
     const notify = useNotify();
     const emptyFormData: IFormData = {
         _id: '', email: '', username: '', newPassword: '', newPasswordConfirm: '', firstName: 'user', lastName: 'enabled'
@@ -195,12 +194,12 @@ const UserEditorModal = (props: UserEditorModalProps) => {
     return (
         <Dialog open={props.open ? true : false} fullWidth maxWidth='md'>
             <DialogTitle id="form-dialog-title">{isEdition ? <Trans i18nKey='UserEditor.titleEditUser' /> : <Trans i18nKey='UserEditor.titleCreateUser' />}</DialogTitle>
-            <DialogContent className={classes.root}>
+            <DialogContent sx={{ w: '100%', pt: 2 }}>
                 <Grid component="form" container spacing={1} alignItems='flex-start' justifyContent="center">
                     <Grid container item xs={6}>
                         <Grid item xs={12}>
-                            <Typography className={classes.groupHeader} variant='overline' color='primary'><Trans i18nKey='UserEditor.general' /></Typography>
-                            <Grid container spacing={1} className={classes.generalFields}>
+                            <Typography sx={{ p: 0 }} variant='overline' color='primary'><Trans i18nKey='UserEditor.general' /></Typography>
+                            <Grid container spacing={1} sx={{ pt: 2 }}>
                                 <Grid item xs={12}>
                                     <TextField id="firstName" fullWidth label={i18next.t('UserEditor.firstName')} size='small'
                                         value={formData.firstName} onChange={handleChange} variant="outlined" required error={isError('firstName', true)} />

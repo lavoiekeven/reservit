@@ -1,12 +1,12 @@
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import config from '../../config';
-import db from '../../service/db';
+import db from '../../db';
 import jwt from 'jsonwebtoken';
 import { comparePassword } from '../../tools/PasswordTool';
 import logger from '../../tools/Logger';
-
-import { IUser } from '../../data/IUser';
+import { User } from '../../types/User'
+import { PoolClient } from 'pg';
 
 // Init shared
 const router = Router();
@@ -14,38 +14,51 @@ const router = Router();
 router.post('/', async (req: Request, res: Response) => {
     const { username, password } = req.body;
 
-    const returnSuccess = (expiresIn: number, user: IUser) => {
-        res.status(StatusCodes.OK).json({
-            token: jwt.sign({ user }, config.jwt.secret, { expiresIn }),
-            expiresIn,
-            user
-        });
-    }
+    let client: null | PoolClient = null;
+    try {
+        client = await db.getConnection();
+        await client.query('BEGIN');
 
-    if (username === config.superUser.username && password === config.superUser.password) {
-        returnSuccess(config.jwt.defaultExpiresIn,
-            {
-                _id: '0',
-                firstName: 'admin',
-                lastName: 'admin',
+        const returnSuccess = (expiresIn: number, user: User) => {
+            res.status(StatusCodes.OK).json({
+                token: jwt.sign({ user }, config.jwt.secret, { expiresIn }),
+                expiresIn,
+                user
+            });
+        }
+
+        if (username === config.superUser.username && password === config.superUser.password) {
+            returnSuccess(config.jwt.expires_in, {
+                id: '0',
+                first_name: 'admin',
+                last_name: 'admin',
                 username: 'admin',
                 email: ''
             });
-    }
-    else {
-        db.users().findOne({}, (err, user) => {
-            if (err)
-                res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ message: err.message });
+        }
+        else {
+            const user = await db.users.findOne({}, client);
 
             if (user && comparePassword(password, user.password)) {
                 delete user.password;
                 logger.info('user logged in: ' + JSON.stringify(user));
-                returnSuccess(config.jwt.defaultExpiresIn, user);
+                returnSuccess(config.jwt.expires_in, user);
             }
             else
-                return res.status(StatusCodes.UNAUTHORIZED).json({ message: 'Invalid user or password!' });
-        });
+                res.status(StatusCodes.UNAUTHORIZED).json({ message: 'Invalid user or password!' });
+        }
+
+        await client.query('COMMIT');
+    } catch (err: any) {
+        await client.query('ROLLBACK');
+        return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
     }
+    finally {
+        if (client)
+            client.release();
+    }
+
+
 });
 
 export default router;

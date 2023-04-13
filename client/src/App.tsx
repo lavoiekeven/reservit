@@ -19,6 +19,8 @@ import { Navigate } from 'react-router-dom';
 import { ConfirmProvider } from './components/modals/ConfirmModal';
 import ManageResourceView from './components/views/Resources/ManageResourceView';
 import ManageResourceTypeView from './components/views/ResourceTypes/ManageResourceTypeView';
+import { LocalizationProvider } from '@mui/x-date-pickers';
+import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 
 interface Props {
   /**
@@ -235,33 +237,34 @@ const App = (props: Props) => {
     <ThemeProvider theme={theme}>
       <Box sx={{ display: 'flex', minHeight: '100vh' }}>
         <CssBaseline />
-        <ConfirmProvider>
-          <BrowserRouter >
-            <NotifyProvider>
-
-              <Box component="nav" sx={{ width: { sm: drawerWidth }, flexShrink: { sm: 0 } }}>
-                <Navigator PaperProps={{ style: { width: drawerWidth } }}
-                  sx={{ display: { sm: 'block', xs: 'none' } }} />
-              </Box>
-              <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', width: { sm: `calc(100% - ${drawerWidth}px)` } }}>
-                <Box component="main" sx={{ flex: 1 }}>
-                  <Routes>
-                    <Route path="/login" element={<Login onLogin={onLogin} />} />
-                    <Route path="/users" element={<PrivateRoute><ManageUserView /></PrivateRoute>} />
-                    <Route path="/cards" element={<PrivateRoute><ManageCardView /></PrivateRoute>} />
-                    <Route path="/gates" element={<PrivateRoute><ManageGateView /></PrivateRoute>} />
-                    <Route path="/resources" element={<PrivateRoute><ManageResourceView /></PrivateRoute>} />
-                    <Route path="/reservations" element={<PrivateRoute><ReservationView /></PrivateRoute>} />
-                    <Route path="/SellingModel" element={<PrivateRoute><SellingModelView /></PrivateRoute>} />
-                    <Route path="/resourcetypes" element={<PrivateRoute><ManageResourceTypeView /></PrivateRoute>} />
-                    <Route path="/" element={<HomeRoute />} />
-                  </Routes>
+        <LocalizationProvider dateAdapter={AdapterDateFns}>
+          <ConfirmProvider>
+            <BrowserRouter >
+              <NotifyProvider>
+                <Box component="nav" sx={{ width: { sm: drawerWidth }, flexShrink: { sm: 0 } }}>
+                  <Navigator PaperProps={{ style: { width: drawerWidth } }}
+                    sx={{ display: { sm: 'block', xs: 'none' } }} />
                 </Box>
-              </Box>
+                <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', width: { sm: `calc(100% - ${drawerWidth}px)` } }}>
+                  <Box component="main" sx={{ flex: 1 }}>
+                    <Routes>
+                      <Route path="/login" element={<Login onLogin={onLogin} />} />
+                      <Route path="/users" element={<PrivateRoute><ManageUserView /></PrivateRoute>} />
+                      <Route path="/cards" element={<PrivateRoute><ManageCardView /></PrivateRoute>} />
+                      <Route path="/gates" element={<PrivateRoute><ManageGateView /></PrivateRoute>} />
+                      <Route path="/resources" element={<PrivateRoute><ManageResourceView /></PrivateRoute>} />
+                      <Route path="/reservations" element={<PrivateRoute><ReservationView /></PrivateRoute>} />
+                      <Route path="/SellingModel" element={<PrivateRoute><SellingModelView /></PrivateRoute>} />
+                      <Route path="/resourcetypes" element={<PrivateRoute><ManageResourceTypeView /></PrivateRoute>} />
+                      <Route path="/" element={<HomeRoute />} />
+                    </Routes>
+                  </Box>
+                </Box>
 
-            </NotifyProvider>
-          </BrowserRouter >
-        </ConfirmProvider>
+              </NotifyProvider>
+            </BrowserRouter >
+          </ConfirmProvider>
+        </LocalizationProvider>
       </Box>
     </ThemeProvider >
 

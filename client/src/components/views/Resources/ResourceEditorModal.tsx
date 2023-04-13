@@ -6,7 +6,6 @@ import i18next from 'i18next';
 import { Trans } from 'react-i18next';
 import { useNotify } from '../../Notify/NotifyProvider';
 import { useEffect } from 'react';
-import { makeStyles } from '../../hooks/makeStyles';
 import { IBooleanData, IComboBoxData, IComboBoxMultipleData, IData, IDataModel, ILengthData, INumberData, IResource, IStringData, ISurfaceData, IVolumeData } from '../../../data/IResource';
 import AddIcon from '@mui/icons-material/Add'
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -28,43 +27,6 @@ const MenuProps = {
     },
 };
 
-
-const useStyles = makeStyles()(() => ({
-    root: {
-        width: '100%',
-        paddingTop: '10px'
-    },
-    search: {
-        flex: 'auto',
-        display: 'flex',
-        padding: '8px',
-        alignItems: 'center',
-        justifyContent: 'flex-end'
-    },
-    filterButton: {
-        marginLeft: '4px',
-        marginRight: '4px'
-    },
-    datePicker: {
-        padding: '0px',
-        margin: '0px'
-    },
-    generalFields: {
-        paddingTop: '8px'
-    },
-    customFields: {
-        overflow: 'auto',
-        height: '300px',
-        width: '100%'
-    },
-    groupHeader: {
-        padding: '0px'
-    },
-    locationGroup: {
-        paddingTop: '67px'
-    }
-}));
-
 export interface ResourcesEditorModalProps {
     open?: boolean,
     onSave?: (object: IResource) => void,
@@ -75,7 +37,6 @@ export interface ResourcesEditorModalProps {
 }
 
 const ResourcesEditorModal = (props: ResourcesEditorModalProps) => {
-    const { classes } = useStyles();
     const notify = useNotify();
     const emptyFormData: IResource = {
         _id: '',
@@ -232,7 +193,7 @@ const ResourcesEditorModal = (props: ResourcesEditorModalProps) => {
     return (
         <Dialog open={props.open ? true : false} fullWidth maxWidth='md'>
             <DialogTitle id="form-dialog-title">{isEdition ? <Trans i18nKey='ResourceEditor.titleEditResource' /> : <Trans i18nKey='ResourceEditor.titleCreateResource' />}</DialogTitle>
-            <DialogContent className={classes.root}>
+            <DialogContent sx={{ width: '100%', pt: 2 }}>
                 <Grid container spacing={1}>
 
                     <Grid item xs={12}>

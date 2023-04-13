@@ -10,13 +10,13 @@ import 'express-async-errors';
 
 import BaseRouter from './routes';
 import logger from './tools/Logger';
-import { IUser } from './data/IUser';
 import StatusCodes from 'http-status-codes';
+import { User } from './types/User';
 
 declare global {
     namespace Express {
         interface Request {
-            token_user?: IUser
+            token_user?: User
         }
     }
 }

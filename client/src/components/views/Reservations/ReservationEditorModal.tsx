@@ -6,13 +6,9 @@ import i18next from 'i18next';
 import { Trans } from 'react-i18next';
 import { useNotify } from '../../Notify/NotifyProvider';
 import { useEffect } from 'react';
-import { IGate } from '../../../data/IGate';
 import { IReservation } from '../../../data/IReservation';
-import { makeStyles } from '../../hooks/makeStyles';
 import { IResource, IResourceType } from '../../../data/IResource';
 import { ISellingModel } from '../../../data/ISellingModel';
-import { DatePicker, LocalizationProvider } from '@mui/lab';
-import AdapterDateFns from '@mui/lab/AdapterDateFns';
 import moment from 'moment';
 import { Country, State, City } from 'country-state-city';
 
@@ -23,6 +19,7 @@ import ResourceFinderModal from './ResourceFinderModal';
 import { Schedule } from '@mui/icons-material';
 import { makeBill } from '../../../helpers/BillingCalculator';
 import { useConfirm } from '../../modals/ConfirmModal';
+import { DatePicker } from '@mui/x-date-pickers';
 
 export interface ReservationEditorModalProps {
     open?: boolean,
@@ -281,93 +278,91 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
         <Dialog open={props.open ? true : false} fullWidth>
             <DialogTitle id="form-dialog-title">{isEdition ? <Trans i18nKey='ReservationEditorModal.titleEdit' /> : <Trans i18nKey='ReservationEditorModal.titleCreate' />}</DialogTitle>
             <DialogContent>
-                <LocalizationProvider dateAdapter={AdapterDateFns}>
-                    <Grid container spacing={1} sx={{ mt: 1 }}>
-                        <Grid item xs={12}>
-                            <TextField name="resourceType_id" value={selectedResourceType?._id} label={i18next.t('ReservationEditorModal.resourceType')}
-                                onChange={handleTypeChange} select fullWidth size='small'>
-                                {props.resourceTypes.map(item => { return <MenuItem value={item._id}>{item.name}</MenuItem> })}
-                            </TextField>
-                        </Grid>
-                        <Grid item xs={12}>
-                            <Typography variant='overline' color='primary'><Trans i18nKey='ReservationEditorModal.when' /></Typography>
-                        </Grid>
-                        <Grid item xs={6}>
-                            <DatePicker disabled={formData.resource_id !== ''} openTo="month" views={['month', 'day']} label={i18next.t('ReservationEditorModal.startDate')} value={formData.scheduledDate}
-                                onChange={(newValue) => handleTypedDataChange('scheduledDate', newValue)} inputFormat='yyyy-MM-dd'
-                                renderInput={(params) => <TextField  {...params} fullWidth helperText={null} size='small' variant="filled" />}
-                            />
-                        </Grid>
-                        <Grid item xs={6}>
-                            <TextField disabled={formData.resource_id !== ''} name="duration" fullWidth label={i18next.t('ReservationEditorModal.duration')} size='small'
-                                value={formData.duration} onChange={handleChange} variant="filled" />
-                        </Grid>
-                        <Grid item xs={12}>
-                            <Typography variant='overline' color='primary'><Trans i18nKey='ReservationEditorModal.what' /></Typography>
-                        </Grid>
-                        <Grid item xs={10} sx={{ border: 1, borderRadius: 1 }}>
-                            <Typography variant='h6'>{formData.resource_id ? selectedResource?.name : ''}</Typography>
-                        </Grid>
-                        <Grid item xs={2} sx={{ p: 1 }}>
-                            <IconButton sx={{ borderRadius: 1, border: 1, p: '4px' }} onClick={handleClearResource} disabled={formData.resource_id === ''}>
-                                <ClearIcon />
-                            </IconButton>
-                            <IconButton sx={{ ml: 1, borderRadius: 1, border: 1, p: '4px' }} onClick={handleFindResource} disabled={formData.resource_id !== ''}>
-                                <TravelExploreIcon />
-                            </IconButton>
-                        </Grid>
-                        <Grid item xs={12}>
-                            <Typography variant='overline' color='primary'><Trans i18nKey='ReservationEditorModal.who' /></Typography>
-                        </Grid>
-
-                        <Grid item xs={6}>
-                            <TextField name="billingAddress.firstName" fullWidth label={i18next.t('Address.firstName')} size='small'
-                                value={formData.billingAddress.firstName} onChange={handleChange} variant="filled" />
-                        </Grid>
-                        <Grid item xs={6}>
-                            <TextField name="billingAddress.lastName" fullWidth label={i18next.t('Address.lastName')} size='small'
-                                value={formData.billingAddress.lastName} onChange={handleChange} variant="filled" />
-                        </Grid>
-                        <Grid item xs={12}>
-                            <TextField name="billingAddress.address1" fullWidth label={i18next.t('Address.address1')} size='small'
-                                value={formData.billingAddress.address1} onChange={handleChange} variant="filled" />
-                        </Grid>
-                        <Grid item xs={12}>
-                            <TextField name="billingAddress.address2" fullWidth label={i18next.t('Address.address2')} size='small'
-                                value={formData.billingAddress.address2} onChange={handleChange} variant="filled" />
-                        </Grid>
-                        <Grid item xs={4}>
-                            <TextField name="billingAddress.country" fullWidth label={i18next.t('Address.country')} size='small'
-                                value={formData.billingAddress.country} select onChange={handleChange} variant="filled" >
-                                {Country.getAllCountries().map(item => { return <MenuItem value={item.isoCode}>{item.name}</MenuItem> })}
-                            </TextField>
-                        </Grid>
-                        <Grid item xs={4}>
-                            <TextField name="billingAddress.state" fullWidth label={i18next.t('Address.state')} size='small'
-                                value={formData.billingAddress.state} select onChange={handleChange} variant="filled" disabled={!formData.billingAddress.country}>
-                                {State.getStatesOfCountry(formData.billingAddress.country).map(item => { return <MenuItem value={item.isoCode}>{item.name}</MenuItem> })}
-                            </TextField>
-                        </Grid>
-                        <Grid item xs={4}>
-                            <TextField name="billingAddress.city" fullWidth label={i18next.t('Address.city')} size='small'
-                                value={formData.billingAddress.city} select onChange={handleChange} variant="filled" disabled={!formData.billingAddress.state}>
-                                {City.getCitiesOfState(formData.billingAddress.country, formData.billingAddress.state).map(item => { return <MenuItem value={item.name}>{item.name}</MenuItem> })}
-                            </TextField>
-                        </Grid>
-                        <Grid item xs={4}>
-                            <TextField name="billingAddress.zipcode" fullWidth label={i18next.t('Address.zipcode')} size='small'
-                                value={formData.billingAddress.zipcode} onChange={handleChange} variant="filled" />
-                        </Grid>
-                        <Grid item xs={12}>
-                            <Typography variant='overline' color='primary'><Trans i18nKey='ReservationEditorModal.price' /></Typography>
-                        </Grid>
-                        {bill}
-
+                <Grid container spacing={1} sx={{ mt: 1 }}>
+                    <Grid item xs={12}>
+                        <TextField name="resourceType_id" value={selectedResourceType?._id} label={i18next.t('ReservationEditorModal.resourceType')}
+                            onChange={handleTypeChange} select fullWidth size='small'>
+                            {props.resourceTypes.map(item => { return <MenuItem value={item._id}>{item.name}</MenuItem> })}
+                        </TextField>
                     </Grid>
-                    <ResourceFinderModal open={openResourceFinder} resourceType={selectedResourceType}
-                        onAbort={() => { setOpenResourceFinder(false); }} onSelect={handleSelectResource} scheduledDate={formData.scheduledDate}
-                        duration={formData.duration} />
-                </LocalizationProvider>
+                    <Grid item xs={12}>
+                        <Typography variant='overline' color='primary'><Trans i18nKey='ReservationEditorModal.when' /></Typography>
+                    </Grid>
+                    <Grid item xs={6}>
+                        <DatePicker disabled={formData.resource_id !== ''} openTo="month" views={['month', 'day']} label={i18next.t('ReservationEditorModal.startDate')} value={formData.scheduledDate}
+                            onChange={(newValue: any) => handleTypedDataChange('scheduledDate', newValue)} inputFormat='yyyy-MM-dd'
+                            renderInput={(params: any) => <TextField  {...params} fullWidth helperText={null} size='small' variant="filled" />}
+                        />
+                    </Grid>
+                    <Grid item xs={6}>
+                        <TextField disabled={formData.resource_id !== ''} name="duration" fullWidth label={i18next.t('ReservationEditorModal.duration')} size='small'
+                            value={formData.duration} onChange={handleChange} variant="filled" />
+                    </Grid>
+                    <Grid item xs={12}>
+                        <Typography variant='overline' color='primary'><Trans i18nKey='ReservationEditorModal.what' /></Typography>
+                    </Grid>
+                    <Grid item xs={10} sx={{ border: 1, borderRadius: 1 }}>
+                        <Typography variant='h6'>{formData.resource_id ? selectedResource?.name : ''}</Typography>
+                    </Grid>
+                    <Grid item xs={2} sx={{ p: 1 }}>
+                        <IconButton sx={{ borderRadius: 1, border: 1, p: '4px' }} onClick={handleClearResource} disabled={formData.resource_id === ''}>
+                            <ClearIcon />
+                        </IconButton>
+                        <IconButton sx={{ ml: 1, borderRadius: 1, border: 1, p: '4px' }} onClick={handleFindResource} disabled={formData.resource_id !== ''}>
+                            <TravelExploreIcon />
+                        </IconButton>
+                    </Grid>
+                    <Grid item xs={12}>
+                        <Typography variant='overline' color='primary'><Trans i18nKey='ReservationEditorModal.who' /></Typography>
+                    </Grid>
+
+                    <Grid item xs={6}>
+                        <TextField name="billingAddress.firstName" fullWidth label={i18next.t('Address.firstName')} size='small'
+                            value={formData.billingAddress.firstName} onChange={handleChange} variant="filled" />
+                    </Grid>
+                    <Grid item xs={6}>
+                        <TextField name="billingAddress.lastName" fullWidth label={i18next.t('Address.lastName')} size='small'
+                            value={formData.billingAddress.lastName} onChange={handleChange} variant="filled" />
+                    </Grid>
+                    <Grid item xs={12}>
+                        <TextField name="billingAddress.address1" fullWidth label={i18next.t('Address.address1')} size='small'
+                            value={formData.billingAddress.address1} onChange={handleChange} variant="filled" />
+                    </Grid>
+                    <Grid item xs={12}>
+                        <TextField name="billingAddress.address2" fullWidth label={i18next.t('Address.address2')} size='small'
+                            value={formData.billingAddress.address2} onChange={handleChange} variant="filled" />
+                    </Grid>
+                    <Grid item xs={4}>
+                        <TextField name="billingAddress.country" fullWidth label={i18next.t('Address.country')} size='small'
+                            value={formData.billingAddress.country} select onChange={handleChange} variant="filled" >
+                            {Country.getAllCountries().map(item => { return <MenuItem value={item.isoCode}>{item.name}</MenuItem> })}
+                        </TextField>
+                    </Grid>
+                    <Grid item xs={4}>
+                        <TextField name="billingAddress.state" fullWidth label={i18next.t('Address.state')} size='small'
+                            value={formData.billingAddress.state} select onChange={handleChange} variant="filled" disabled={!formData.billingAddress.country}>
+                            {State.getStatesOfCountry(formData.billingAddress.country).map(item => { return <MenuItem value={item.isoCode}>{item.name}</MenuItem> })}
+                        </TextField>
+                    </Grid>
+                    <Grid item xs={4}>
+                        <TextField name="billingAddress.city" fullWidth label={i18next.t('Address.city')} size='small'
+                            value={formData.billingAddress.city} select onChange={handleChange} variant="filled" disabled={!formData.billingAddress.state}>
+                            {City.getCitiesOfState(formData.billingAddress.country, formData.billingAddress.state).map(item => { return <MenuItem value={item.name}>{item.name}</MenuItem> })}
+                        </TextField>
+                    </Grid>
+                    <Grid item xs={4}>
+                        <TextField name="billingAddress.zipcode" fullWidth label={i18next.t('Address.zipcode')} size='small'
+                            value={formData.billingAddress.zipcode} onChange={handleChange} variant="filled" />
+                    </Grid>
+                    <Grid item xs={12}>
+                        <Typography variant='overline' color='primary'><Trans i18nKey='ReservationEditorModal.price' /></Typography>
+                    </Grid>
+                    {bill}
+
+                </Grid>
+                <ResourceFinderModal open={openResourceFinder} resourceType={selectedResourceType}
+                    onAbort={() => { setOpenResourceFinder(false); }} onSelect={handleSelectResource} scheduledDate={formData.scheduledDate}
+                    duration={formData.duration} />
             </DialogContent>
             <DialogActions>
                 {isEdition ? <Button variant='outlined' onClick={handleDelete}><Trans i18nKey='buttons.delete' /></Button> : null}

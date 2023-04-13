@@ -11,8 +11,6 @@ import { IReservation } from '../../../data/IReservation';
 import { makeStyles } from '../../hooks/makeStyles';
 import { IData, IDataModel, IResource, IResourceType } from '../../../data/IResource';
 import { ISellingModel } from '../../../data/ISellingModel';
-import { DatePicker, LocalizationProvider } from '@mui/lab';
-import AdapterDateFns from '@mui/lab/AdapterDateFns';
 import moment from 'moment';
 import { Country, State, City } from 'country-state-city';
 
@@ -22,6 +20,7 @@ import ImageSearchIcon from '@mui/icons-material/ImageSearch';
 import TravelExploreIcon from '@mui/icons-material/TravelExplore';
 import { DataPicker } from './DataPicker';
 import { makeResourceDatas } from '../../../helpers/ResourceMaker';
+import { DatePicker } from '@mui/x-date-pickers';
 
 export interface Props {
     open?: boolean,
@@ -196,39 +195,37 @@ const ResourceFinderModal = (props: Props) => {
                 <CloseIcon />
             </IconButton></DialogTitle>
             <DialogContent>
-                <LocalizationProvider dateAdapter={AdapterDateFns}>
-                    <Grid container spacing={1}>
-                        <Grid item xs={12}>
-                            <Typography variant='overline' color='primary'><Trans i18nKey='ResourceFinderModal.when' /></Typography>
-                        </Grid>
-                        <Grid item xs={6}>
-                            <DatePicker openTo="month" views={['month', 'day']} label={i18next.t('ReservationEditorModal.startDate')} value={formData.scheduledDate}
-                                onChange={(newValue) => handleTypedDataChange('scheduledDate', newValue)} inputFormat='yyyy-MM-dd'
-                                renderInput={(params) => <TextField name='scheduledDate' {...params} fullWidth helperText={null} size='small' variant="filled" required error={isError('scheduledDate')} />}
-                            />
-                        </Grid>
-                        <Grid item xs={6}>
-                            <TextField name="duration" fullWidth label={i18next.t('ReservationEditorModal.duration')} size='small'
-                                value={formData.duration} onChange={handleChange} variant="filled" required error={isError('duration')} />
-                        </Grid>
-                        <Grid item xs={12}>
-                            <Typography variant='overline' color='primary'><Trans i18nKey='ResourceFinderModal.options' /></Typography>
-                        </Grid>
-                        {resourceOptions}
-                        <Grid item xs={12}>
-                            <Box sx={{ width: '100%', textAlign: 'right' }}>
-                                <Button variant='contained' color='primary' onClick={handleFindReservation}><Trans i18nKey='buttons.search' /></Button>
-                            </Box>
-                        </Grid>
+                <Grid container spacing={1}>
+                    <Grid item xs={12}>
+                        <Typography variant='overline' color='primary'><Trans i18nKey='ResourceFinderModal.when' /></Typography>
+                    </Grid>
+                    <Grid item xs={6}>
+                        <DatePicker openTo="month" views={['month', 'day']} label={i18next.t('ReservationEditorModal.startDate')} value={formData.scheduledDate}
+                            onChange={(newValue: any) => handleTypedDataChange('scheduledDate', newValue)} inputFormat='yyyy-MM-dd'
+                            renderInput={(params: any) => <TextField name='scheduledDate' {...params} fullWidth helperText={null} size='small' variant="filled" required error={isError('scheduledDate')} />}
+                        />
+                    </Grid>
+                    <Grid item xs={6}>
+                        <TextField name="duration" fullWidth label={i18next.t('ReservationEditorModal.duration')} size='small'
+                            value={formData.duration} onChange={handleChange} variant="filled" required error={isError('duration')} />
+                    </Grid>
+                    <Grid item xs={12}>
+                        <Typography variant='overline' color='primary'><Trans i18nKey='ResourceFinderModal.options' /></Typography>
+                    </Grid>
+                    {resourceOptions}
+                    <Grid item xs={12}>
+                        <Box sx={{ width: '100%', textAlign: 'right' }}>
+                            <Button variant='contained' color='primary' onClick={handleFindReservation}><Trans i18nKey='buttons.search' /></Button>
+                        </Box>
+                    </Grid>
 
-                        <Grid item xs={12}>
-                            <Typography variant='overline' color='primary'><Trans i18nKey='ResourceFinderModal.availableResources' /></Typography>
-                        </Grid>
+                    <Grid item xs={12}>
+                        <Typography variant='overline' color='primary'><Trans i18nKey='ResourceFinderModal.availableResources' /></Typography>
                     </Grid>
-                    <Grid container spacing={1} >
-                        {results}
-                    </Grid>
-                </LocalizationProvider>
+                </Grid>
+                <Grid container spacing={1} >
+                    {results}
+                </Grid>
             </DialogContent>
         </Dialog >
     )

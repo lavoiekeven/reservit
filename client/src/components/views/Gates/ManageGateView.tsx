@@ -14,49 +14,14 @@ import { IGate } from '../../../data/IGate';
 import EditIcon from '@mui/icons-material/Edit';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import DeleteIcon from '@mui/icons-material/Delete';
-import { makeStyles } from '../../hooks/makeStyles';
 
 const maxViewWidth = 1200;
 var doit: any;
-
-const useStyles = makeStyles()(() => ({
-    root: {
-        margin: 'auto',
-        marginTop: '0px'
-    },
-    headerButtons: {
-        marginLeft: '4px',
-        marginRight: '4px'
-    },
-    view: {
-        position: 'absolute',
-        paddingTop: 150,
-        left: '50%',
-        transform: 'translate(-50%, 0)',
-        height: '100%',
-        backgroundColor: 'red'
-    },
-    header: {
-        position: 'fixed'
-    },
-    searchGrid: {
-        width: maxViewWidth,
-        padding: 10,
-        marginBottom: 5
-    },
-    search: {
-        display: 'flex',
-        paddingTop: '8px',
-        paddingBottom: '8px',
-        justifyContent: 'flex-end'
-    },
-}));
 
 interface ManageGateViewProps {
 }
 
 function ManageGateView(props: ManageGateViewProps) {
-    const { classes } = useStyles();
     const notify = useNotify();
     //const confirm = useConfirm();
 
@@ -126,15 +91,15 @@ function ManageGateView(props: ManageGateViewProps) {
 
     let gateWidgets = gates.map(gate => {
         return <Grid item sm={6}>
-            <Paper className={classes.searchGrid}>
+            <Paper sx={{ width: maxViewWidth, p: 2, mb: 2 }}>
                 <div>
                     <Grid container spacing={1}>
                         <Grid item sm={9}>
                             <Typography variant='h5'>{gate.name + ' - ' + gate.location + ' (' + gate.status + ')'}</Typography>
                         </Grid>
                         <Grid item sm={2}>
-                            <Button className={classes.headerButtons} variant='contained' color='primary' onClick={e => handleGateOpen(e, gate)}><Trans i18nKey='buttons.open' /></Button>
-                            <Button className={classes.headerButtons} variant='contained' color='primary' onClick={e => handleGateClose(e, gate)}><Trans i18nKey='buttons.close' /></Button>
+                            <Button sx={{ ml: 2, mr: 2 }} variant='contained' color='primary' onClick={e => handleGateOpen(e, gate)}><Trans i18nKey='buttons.open' /></Button>
+                            <Button sx={{ ml: 2, mr: 2 }} variant='contained' color='primary' onClick={e => handleGateClose(e, gate)}><Trans i18nKey='buttons.close' /></Button>
                         </Grid>
                         <Grid item sm={1}>
                             <IconButton aria-label="delete" size="small" onClick={e => handleEdit(e, gate)}>
@@ -154,8 +119,8 @@ function ManageGateView(props: ManageGateViewProps) {
 
     return (
         <div style={{ display: 'flex', height: '100%', width: '100%', flexFlow: 'column' }}>
-            <Header title={i18next.t("GateEditor.title")} className={classes.header} >
-                <Button className={classes.headerButtons} variant='contained' color='primary' onClick={handleAdd}><Trans i18nKey='buttons.add' /></Button>
+            <Header title={i18next.t("GateEditor.title")} >
+                <Button sx={{ ml: 2, mr: 2 }} variant='contained' color='primary' onClick={handleAdd}><Trans i18nKey='buttons.add' /></Button>
 
                 <IconButton aria-label="Refresh" size="small" onClick={update}>
                     <RefreshIcon fontSize="inherit" />

@@ -2,7 +2,7 @@
 export default {
     jwt: {
         secret: 'camping_domaine_lavoie',
-        defaultExpiresIn: 28800000,
+        expires_in: 28800000,
     },
     superUser: {
         username: process.env.SU_USERNAME || 'cdl',
@@ -12,6 +12,6 @@ export default {
         password: process.env.SU_PASSWORD || 'C@mping2315'
     },
     db: {
-        url: process.env.DB_URL || 'mongodb://root:example@localhost:27017'
+        url: process.env.DB_URL || 'postgresql://postgres:imagemsoft@localhost:5432/postgres'
     }
 };

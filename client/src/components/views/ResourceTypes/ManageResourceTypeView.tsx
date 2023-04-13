@@ -16,23 +16,14 @@ import { TypeComputedProps, TypeOnSelectionChangeArg } from '@inovua/reactdatagr
 import { MutableRefObject } from 'react';
 import { SaveAlt } from '@mui/icons-material';
 import { useConfirm } from '../../modals/ConfirmModal';
-import { makeStyles } from '../../hooks/makeStyles';
 import { IResourceType } from '../../../data/IResource';
 
 var doit: any;
-
-const useStyles = makeStyles()({
-    headerButtons: {
-        marginLeft: '4px',
-        marginRight: '4px'
-    },
-});
 
 interface ManageResourceTypesViewProps {
 }
 
 function ManageResourceTypeView(props: ManageResourceTypesViewProps) {
-    const { classes } = useStyles();
     const theme = useTheme();
     const notify = useNotify();
     const confirm = useConfirm();
@@ -160,7 +151,7 @@ function ManageResourceTypeView(props: ManageResourceTypesViewProps) {
     return (
         <Box style={{ display: 'flex', height: '100%', width: '100%', flexFlow: 'column' }}>
             <Header title={i18next.t("ManageResourceTypeView.title")} >
-                <Button className={classes.headerButtons} variant='contained' color='primary' onClick={handleAdd}><Trans i18nKey='buttons.add' /></Button>
+                <Button sx={{ mr: 2, ml: 2 }} variant='contained' color='primary' onClick={handleAdd}><Trans i18nKey='buttons.add' /></Button>
             </Header>
             <Box sx={{ px: 2, pt: 2, pb: 1, width: '100%' }}>
                 <Paper sx={{ p: 1, width: '100%' }} elevation={3}>

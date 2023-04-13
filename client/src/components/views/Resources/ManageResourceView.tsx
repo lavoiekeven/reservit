@@ -24,18 +24,10 @@ import { ISellingModel } from '../../../data/ISellingModel';
 
 var doit: any;
 
-const useStyles = makeStyles()({
-    headerButtons: {
-        marginLeft: '4px',
-        marginRight: '4px'
-    },
-});
-
 interface ManageResourceViewProps {
 }
 
 function ManageResourceView(props: ManageResourceViewProps) {
-    const { classes } = useStyles();
     const theme = useTheme();
     const notify = useNotify();
     const confirm = useConfirm();
@@ -202,7 +194,7 @@ function ManageResourceView(props: ManageResourceViewProps) {
     return (
         <Box style={{ display: 'flex', height: '100%', width: '100%', flexFlow: 'column' }}>
             <Header title={i18next.t("ManageResourceView.title")} >
-                <Button className={classes.headerButtons} variant='contained' color='primary' onClick={handleAdd}><Trans i18nKey='buttons.add' /></Button>
+                <Button sx={{ ml: 1, mr: 1 }} variant='contained' color='primary' onClick={handleAdd}><Trans i18nKey='buttons.add' /></Button>
             </Header>
             <Box sx={{ px: 2, pt: 2, pb: 1, width: '100%' }}>
                 <Paper sx={{ p: 1, width: '100%' }} elevation={3}>

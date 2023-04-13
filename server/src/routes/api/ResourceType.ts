@@ -1,95 +1,94 @@
-import { objectIdAndDateReviver } from './../../tools/mongoTool';
+import { ResourceType, Resource } from './../../types/Resource';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { authenticateJWT } from '../../tools/jwtTool'
 const router = Router();
-import db from '../../service/db';
-import { ObjectId } from 'mongodb';
-import { IResource } from '../../data/IResource';
+import db from '../../db';
+import { PoolClient } from 'pg';
 
 router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
+    let client: null | PoolClient = null;
     try {
+        client = await db.getConnection();
+        await client.query('BEGIN');
         if (req.params.id) {
-            const _id = new ObjectId(req.params.id);
-            db.resourceTypes().findOne({ _id }, (err, resourceType) => {
-                if (err)
-                    return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
-
-                return res.json(resourceType);
-            });
+            let resourceType = await db.resourceTypes.findOne({ id: req.params.id }, client);
+            if (resourceType)
+                res.status(StatusCodes.OK).json(resourceType);
+            else
+                res.status(StatusCodes.NOT_FOUND).send({ error: 'Not found' });
         }
         else {
-
-            let cursor = db.resourceTypes().find(req.query);
-            let resourceTypes = [];
-
-            while (await cursor.hasNext())
-                resourceTypes.push(await cursor.next());
-
-            res.json(resourceTypes);
+            let resourceTypes = await db.resourceTypes.find(req.query, null, client);
+            res.status(StatusCodes.OK).json(resourceTypes);
         }
-
-    } catch (err: any) {
+        await client.query('COMMIT');
+    }
+    catch (err: any) {
+        await client.query('ROLLBACK');
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+    } finally {
+        if (client)
+            client.release();
     }
 });
 
 router.post('/', authenticateJWT, async (req: Request, res: Response) => {
-    let resourceType: IResource = req.body.resourceType;
-    objectIdAndDateReviver(resourceType);
+    let resourceType: Resource = req.body;
+    let client: null | PoolClient = null;
     try {
-        if (resourceType._id) {
-            db.resourceTypes().updateOne({ _id: resourceType._id }, { $set: resourceType }, { upsert: true }, (err, sqlRes) => {
-                if (err)
-                    return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
-
-                res.json(resourceType);
-            });
+        client = await db.getConnection();
+        await client.query('BEGIN');
+        if (resourceType.id) {
+            let sqlRes = await db.resourceTypes.update(resourceType, { id: resourceType.id }, client);
+            res.json(resourceType);
         }
         else {
-            if (resourceType._id !== undefined)
-                delete resourceType._id;
-            db.resourceTypes().insertOne(resourceType, (err, sqlRes) => {
-                if (err)
-                    return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
-                resourceType._id = sqlRes.insertedId;
-                res.json(resourceType);
-            });
+            if (resourceType.id !== undefined)
+                delete resourceType.id;
+            let newResourceType = await db.resourceTypes.insert(resourceType, client);
+            res.json(newResourceType);
         }
-
-    } catch (err: any) {
+        await client.query('COMMIT');
+    }
+    catch (err: any) {
+        await client.query('ROLLBACK');
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+    } finally {
+        if (client)
+            client.release();
     }
 });
 
 router.delete('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
+    let client: null | PoolClient = null;
     try {
+        client = await db.getConnection();
+        await client.query('BEGIN');
         if (req.params.id) {
-            const _id = new ObjectId(req.params.id);
-            let resourceType = await db.resourceTypes().findOne({ _id });
+            let resourceType = await db.resourceTypes.findOne({ id: req.params.id }, client);
             if (resourceType) {
-                let resource = await db.resources().findOne({ resourceType })
+                let resource = await db.resources.findOne({ resource_type_id: resourceType.id }, client)
                 if (resource) {
                     res.status(StatusCodes.CONFLICT).send('Resource with this type existing');
                 }
                 else {
-
-                    db.resourceTypes().deleteOne({ _id }, {}, (err, sqlRes) => {
-                        if (err)
-                            return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
-
-                        res.status(StatusCodes.OK).send('Done');
-                    });
+                    let sqlRes = await db.resourceTypes.delete({ id: req.params.id }, client);
+                    res.status(StatusCodes.OK).send('Done');
                 }
             }
             else
-                res.status(StatusCodes.OK).send('Done');
+                res.status(StatusCodes.NOT_FOUND).send('Done');
         }
+        await client.query('COMMIT');
     }
     catch (err: any) {
+        await client.query('ROLLBACK');
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+    } finally {
+        if (client)
+            client.release();
     }
 });
-
 
 export default router;

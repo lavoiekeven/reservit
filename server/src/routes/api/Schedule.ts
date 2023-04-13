@@ -1,84 +1,81 @@
-import { ISchedule } from './../../data/ISchedule';
-import { objectIdAndDateReviver } from './../../tools/mongoTool';
+import { ScheduleAvailability } from './../../types/ScheduleAvailability';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { authenticateJWT } from '../../tools/jwtTool'
 const router = Router();
-import db from '../../service/db';
-import { ObjectId } from 'mongodb';
-import { IResource } from '../../data/IResource';
+import db from '../../db';
+import { PoolClient } from 'pg';
 
 router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
+    let client: null | PoolClient = null;
     try {
+        client = await db.getConnection();
+        await client.query('BEGIN');
         if (req.params.id) {
-            const _id = new ObjectId(req.params.id);
-            db.schedules().findOne({ _id }, (err, schedule) => {
-                if (err)
-                    return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
-
-                return res.json(schedule);
-            });
+            let schedule = await db.scheduleAvailabilities.findOne({ id: req.params.id }, client);
+            return res.json(schedule);
         }
         else {
-
-            let cursor = db.schedules().find(req.query);
-            let schedules = [];
-
-            while (await cursor.hasNext())
-                schedules.push(await cursor.next());
-
+            let schedules = await db.scheduleAvailabilities.find(req.query, null, client);
             res.json(schedules);
         }
 
-    } catch (err: any) {
+        await client.query('COMMIT');
+    }
+    catch (err: any) {
+        await client.query('ROLLBACK');
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+    } finally {
+        if (client)
+            client.release();
     }
 });
 
 router.post('/', authenticateJWT, async (req: Request, res: Response) => {
-    let schedule: ISchedule = req.body.schedule;
-    objectIdAndDateReviver(schedule);
-
+    let schedule: ScheduleAvailability = req.body.schedule;
+    let client: null | PoolClient = null;
     try {
-        if (schedule._id) {
-            db.schedules().updateOne({ _id: schedule._id }, { $set: schedule }, { upsert: true }, (err, sqlRes) => {
-                if (err)
-                    return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
-
-                res.json(schedule);
-            });
+        client = await db.getConnection();
+        await client.query('BEGIN');
+        if (schedule.id) {
+            let sqlRes = await db.scheduleAvailabilities.update(schedule, { id: schedule.id }, client);
+            res.json(schedule);
         }
         else {
-            if (schedule._id !== undefined)
-                delete schedule._id;
-            db.schedules().insertOne(schedule, (err, sqlRes) => {
-                if (err)
-                    return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
-                schedule._id = sqlRes.insertedId;
-                res.json(schedule);
-            });
+            if (schedule.id !== undefined)
+                delete schedule.id;
+            let newScheduleAvailability = await db.scheduleAvailabilities.insert(schedule, client);
+            res.json(newScheduleAvailability);
         }
 
-    } catch (err: any) {
+        await client.query('COMMIT');
+    }
+    catch (err: any) {
+        await client.query('ROLLBACK');
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+    } finally {
+        if (client)
+            client.release();
     }
 });
 
 router.delete('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
+    let client: null | PoolClient = null;
     try {
-
+        client = await db.getConnection();
+        await client.query('BEGIN');
         if (req.params.id) {
-            const _id = new ObjectId(req.params.id);
-            db.schedules().deleteOne({ _id }, {}, (err, sqlRes) => {
-                if (err)
-                    return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
-
-                res.status(StatusCodes.OK).send('Done');
-            });
+            let sqlRes = await db.scheduleAvailabilities.delete({ id: req.params.id }, client);
+            res.status(StatusCodes.OK).send('Done');
         }
+        await client.query('COMMIT');
     }
     catch (err: any) {
+        await client.query('ROLLBACK');
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+    } finally {
+        if (client)
+            client.release();
     }
 });
 

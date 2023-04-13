@@ -1,5 +1,5 @@
 import React, { KeyboardEvent } from 'react'
-import { Paper, Grid, TextField, Button, Typography } from '@mui/material';
+import { Paper, Grid, TextField, Button, Typography, Box } from '@mui/material';
 import { Person, Lock } from '@mui/icons-material'
 import request from '../../helpers/myAxios';
 import { Navigate, useNavigate } from 'react-router-dom';
@@ -11,31 +11,6 @@ import background from '../../images/background.png'; // Import using relative p
 
 import { Trans } from 'react-i18next';
 import i18next from '../../i18n';
-import { makeStyles } from '../hooks/makeStyles';
-
-const useStyles = makeStyles()(theme => ({
-    margin: {
-        width: '400px',
-        margin: 'auto',
-        padding: '40px',
-        borderRadius: theme.shape.borderRadius
-    },
-    padding: {
-        position: 'absolute',
-        left: '50%',
-        top: '50%',
-        transform: 'translate(-50%, -50%)'
-    },
-    view: {
-        position: 'absolute',
-        width: '100%',
-        height: '100%',
-        backgroundImage: `url(${background})`,
-        backgroundPosition: 'center',
-        backgroundSize: 'cover',
-        backgroundRepeat: 'no-repeat'
-    }
-}));
 
 interface LoginProps extends ReactCookieProps {
     onLogin: (user: any, token: string, expiresIn: number) => void
@@ -43,11 +18,10 @@ interface LoginProps extends ReactCookieProps {
 
 const Login = (props: LoginProps) => {
     let usernameInput: any = null;
-    const { classes } = useStyles();
 
-    const [username, setUsername] = React.useState("");
-    const [password, setPassword] = React.useState("");
-    const [errorMsg, setErrorMsg] = React.useState("");
+    const [username, setUsername] = React.useState<string>("");
+    const [password, setPassword] = React.useState<string>("");
+    const [errorMsg, setErrorMsg] = React.useState<string>("");
 
     const navigate = useNavigate();
 
@@ -59,13 +33,13 @@ const Login = (props: LoginProps) => {
                 setPassword("");
                 props.onLogin(res.data.user, res.data.token, res.data.expiresIn);
                 navigate('/');
-            }).catch((err: AxiosError) => {
+            }).catch((err) => {
                 usernameInput?.focus();
-                setErrorMsg(err.response?.data.message);
+                setErrorMsg(err.response.data.message);
             });
         }
         else {
-            setErrorMsg(i18next.t('Login.msgNoUserOrPassword'));
+            setErrorMsg(i18next.t('Login.msgNoUserOrPassword') as string);
             usernameInput?.focus();
         }
     }
@@ -79,9 +53,27 @@ const Login = (props: LoginProps) => {
         return <Navigate to="/reservations" />;
 
     return (
-        <div className={classes.view}>
-            <div className={classes.padding}>
-                <Paper className={classes.margin}>
+        <Box sx={{
+            position: 'absolute',
+            width: '100%',
+            height: '100%',
+            backgroundImage: `url(${background})`,
+            backgroundPosition: 'center',
+            backgroundSize: 'cover',
+            backgroundRepeat: 'no-repeat'
+        }}>
+            <Box sx={{
+                position: 'absolute',
+                left: '50%',
+                top: '50%',
+                transform: 'translate(-50%, -50%)'
+            }}>
+                <Paper sx={{
+                    width: '400px',
+                    margin: 'auto',
+                    padding: '40px',
+                    borderRadius: 1
+                }}>
                     <Grid container spacing={1}>
                         <Grid item sm={3}>
                             <Person />
@@ -105,8 +97,8 @@ const Login = (props: LoginProps) => {
                         </Grid>
                     </Grid>
                 </Paper>
-            </div >
-        </div>
+            </Box >
+        </Box>
     )
 }
 

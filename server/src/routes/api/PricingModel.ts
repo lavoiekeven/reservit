@@ -1,0 +1,95 @@
+import { PricingModel } from '../../types/PricingModel';
+import { Request, Response, Router } from 'express';
+import { StatusCodes } from 'http-status-codes';
+import { authenticateJWT } from '../../tools/jwtTool'
+const router = Router();
+import db from '../../db';
+import moment from 'moment';
+import { PoolClient } from 'pg';
+
+router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
+
+    let client: null | PoolClient = null;
+    try {
+        client = await db.getConnection();
+        await client.query('BEGIN');
+        if (req.params.id) {
+            let pricingModel = await db.pricingModels.findOne({ id: req.params.id }, client);
+            if (pricingModel)
+                res.json(pricingModel);
+            else
+                res.status(StatusCodes.NOT_FOUND).send({ error: 'Not found' });
+        }
+        else {
+            let pricingModels = await db.pricingModels.find(req.query, null, client);
+            res.status(StatusCodes.OK).json(pricingModels);
+        }
+        await client.query('COMMIT');
+    }
+    catch (err: any) {
+        await client.query('ROLLBACK');
+        return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+    } finally {
+        if (client)
+            client.release();
+    }
+});
+
+router.post('/', authenticateJWT, async (req: Request, res: Response) => {
+    let pricingModel: PricingModel = req.body;
+
+    let client: null | PoolClient = null;
+    try {
+        client = await db.getConnection();
+        await client.query('BEGIN');
+
+        if (pricingModel.id) {
+            let sqlRes = await db.pricingModels.update(pricingModel, { id: pricingModel.id }, client);
+            res.json(pricingModel);
+        }
+        else {
+            if (pricingModel.id !== undefined)
+                delete pricingModel.id;
+            let newPricingModel = await db.pricingModels.insert(pricingModel, client);
+            res.json(newPricingModel);
+        }
+
+        //TODO Update resource schedules
+
+        await client.query('COMMIT');
+    }
+    catch (err: any) {
+        await client.query('ROLLBACK');
+        return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+    } finally {
+        if (client)
+            client.release();
+    }
+});
+
+router.delete('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
+    let client: null | PoolClient = null;
+    try {
+        client = await db.getConnection();
+        await client.query('BEGIN');
+        if (req.params.id) {
+            let userExists = await db.pricingModels.findOne({ id: req.params.id }, client);
+            if (userExists) {
+                await db.pricingModels.delete({ id: req.params.id }, client);
+                res.status(StatusCodes.OK).send('Done');
+            }
+            else
+                res.status(StatusCodes.NOT_FOUND).json({ error: 'user not found' });
+        }
+        await client.query('COMMIT');
+    }
+    catch (err: any) {
+        await client.query('ROLLBACK');
+        return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+    } finally {
+        if (client)
+            client.release();
+    }
+});
+
+export default router;

@@ -11,7 +11,6 @@ import 'react-calendar-timeline/lib/Timeline.css'
 import moment, { Moment } from 'moment'
 import { Trans } from 'react-i18next';
 import ReservationEditorModal from './ReservationEditorModal';
-import { makeStyles } from '../../hooks/makeStyles';
 import { useNotify } from '../../Notify/NotifyProvider';
 import { IResource, IResourceType } from '../../../data/IResource';
 import { ISellingModel } from '../../../data/ISellingModel';
@@ -22,14 +21,6 @@ var colorHash = new ColorHash();
 const maxViewWidth = 1200;
 var doit: any;
 
-const useStyles = makeStyles()((theme) => ({
-
-    headerButtons: {
-        marginLeft: '4px',
-        marginRight: '4px'
-    },
-}));
-
 interface ReservationViewProps {
 }
 
@@ -37,7 +28,6 @@ interface ReservationViewProps {
 }
 
 function ReservationView(props: ReservationViewProps) {
-    const { classes } = useStyles();
     const theme = useTheme();
     const notify = useNotify();
 
@@ -212,12 +202,9 @@ function ReservationView(props: ReservationViewProps) {
                     <Button variant='outlined' color='secondary' onClick={handleNextMonth}>{"Suivant >"}</Button>
                 </Box>
 
-                <Timeline visibleTimeStart={visibleTime.start} visibleTimeEnd={visibleTime.end}
+                <Timeline visibleTimeStart={visibleTime.start} visibleTimeEnd={visibleTime.end} itemRenderer={itemRenderer}
                     canMove={false} canResize={false} stackItems itemTouchSendsClick={false} onItemDoubleClick={handleItemDoubleClick}
-                    itemRenderer={itemRenderer}
-                    groups={timeLineData.groups} items={timeLineData.items}
-                    minZoom={24 * 60 * 60 * 1000} maxZoom={60 * 24 * 60 * 60 * 1000}
-                >
+                    groups={timeLineData.groups} items={timeLineData.items} minZoom={24 * 60 * 60 * 1000} maxZoom={60 * 24 * 60 * 60 * 1000}>
                     <TimelineHeaders style={{ backgroundColor: theme.palette.primary.main }}>
                         <DateHeader style={{ ...theme.typography.h1 }} unit="primaryHeader" />
                         <DateHeader style={{ ...theme.typography.h2, color: "#000000" }} unit="day" labelFormat="D" />
@@ -237,7 +224,10 @@ function ReservationView(props: ReservationViewProps) {
                 </Timeline>
             </Box>
             <ReservationEditorModal open={openReservationEditor} editReservation={editReservation} resourceTypes={resourceTypes} sellingModels={sellingModels}
-                onAbort={() => { setOpenReservationEditor(false); setEditReservation(null); handleSearch(); }} onSave={() => { setOpenReservationEditor(false); setEditReservation(null); handleSearch(); }} />
+                onAbort={() => { setOpenReservationEditor(false); setEditReservation(null); handleSearch(); }} onSave={() => {
+                    setOpenReservationEditor(false);
+                    setEditReservation(null); handleSearch();
+                }} />
         </Box>
     )
 }

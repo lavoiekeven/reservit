@@ -1,81 +1,85 @@
-import { objectIdAndDateReviver } from './../../tools/mongoTool';
-import { ICard } from '../../data/ICard';
+import { Card } from '../../types/Card';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { authenticateJWT } from '../../tools/jwtTool'
 const router = Router();
-import db from '../../service/db';
-import { ObjectId } from 'mongodb';
+import db from '../../db';
+import { PoolClient } from 'pg';
 
 
 router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
+    let client: null | PoolClient = null;
     try {
+        client = await db.getConnection();
+        await client.query('BEGIN');
+
         if (req.params.id) {
-            const _id = new ObjectId(req.params.id);
-            db.cards().findOne({ _id }, (err, card) => {
-                if (err)
-                    return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
-                return res.json(card);
-            });
+            let card = await db.cards.findOne({ id: req.params.id }, client);
+            if (card)
+                res.status(StatusCodes.OK).json(card);
+            else
+                res.sendStatus(StatusCodes.NOT_FOUND);
         }
         else {
-
-            let cards = [];
-            let cursor = db.cards().find();
-            while (await cursor.hasNext()) {
-                cards.push(await cursor.next());
-            }
-
-            res.json(cards);
+            let cards = await db.cards.find({}, null, client);
+            res.status(StatusCodes.OK).json(cards);
         }
-
+        await client.query('COMMIT');
     } catch (err: any) {
-        return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+        await client.query('ROLLBACK');
+        res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+    }
+    finally {
+        if (client)
+            client.release();
     }
 });
 
 router.post('/', authenticateJWT, async (req: Request, res: Response) => {
-    let card: ICard = req.body.card;
-    objectIdAndDateReviver(card);
+    let card: Card = req.body.card;
+    let client: null | PoolClient = null;
     try {
-        if (card._id) {
-            db.cards().updateOne({ _id: card._id }, { $set: card }, {}, (err, sqlRes) => {
-                if (err)
-                    return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+        client = await db.getConnection();
+        await client.query('BEGIN');
 
-                res.json(card);
-            });
+        if (card.id) {
+            let sqlRes = await db.cards.update(card, { id: card.id }, client);
+            res.status(StatusCodes.CREATED).json(card);
         }
         else {
-            if (card._id !== undefined)
-                delete card._id;
-            db.cards().insertOne(card, (err, sqlRes) => {
-                if (err)
-                    return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
-                card._id = sqlRes.insertedId;
-                res.json(card);
-            });
+            if (card.id !== undefined)
+                delete card.id;
+            const newCard = await db.cards.insert(card, client);
+            res.status(StatusCodes.OK).json(newCard);
         }
-
+        await client.query('COMMIT');
     } catch (err: any) {
-        return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+        await client.query('ROLLBACK');
+        res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+    } finally {
+        if (client)
+            client.release();
     }
 });
 
 router.delete('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
+    let client: null | PoolClient = null;
     try {
-        if (req.params.id) {
-            const _id = new ObjectId(req.params.id);
-            db.cards().deleteOne({ _id }, {}, function (err, sqlRes) {
-                if (err)
-                    return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+        client = await db.getConnection();
+        await client.query('BEGIN');
 
-                res.status(StatusCodes.OK).send('Done');
-            });
+        if (req.params.id) {
+            let sqlRes = await db.cards.delete({ id: req.params.id }, client);
+            res.status(StatusCodes.OK).send('Done');
         }
+        await client.query('COMMIT');
     }
     catch (err: any) {
+        await client.query('ROLLBACK');
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+    } finally {
+        if (client)
+            client.release();
     }
 });
 
