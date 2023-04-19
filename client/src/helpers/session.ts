@@ -1,8 +1,8 @@
-import { IUser } from "../data/IUser";
+import { User } from "../types/User";
 import { setToken } from './myAxios'
 import moment from 'moment'
 
-export const setUserSession = (user: IUser, token: string, expiresIn: number) => {
+export const setUserSession = (user: User, token: string, expiresIn: number) => {
     if (expiresIn > 0)
         localStorage.setItem('token_expiresAt', moment().add(expiresIn, 'ms').toISOString());
     localStorage.setItem('token', token);
@@ -26,7 +26,7 @@ export const getUserToken = () => {
     return localStorage.getItem('token');
 }
 
-export const getLoggedUser = (): IUser | null => {
+export const getLoggedUser = (): User | null => {
     let user = null;
     let userText = localStorage.getItem('user');
     if (userText) {

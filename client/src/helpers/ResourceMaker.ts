@@ -1,45 +1,45 @@
-import { IBooleanData, IComboBoxData, IComboBoxMultipleData, IData, ILengthData, INumberData, IResourceType, IStringData, ISurfaceData, IVolumeData } from './../data/IResource';
+import { BooleanData, ComboBoxData, ComboBoxMultipleData, Data, LengthData, NumberData, ResourceType, StringData, SurfaceData, VolumeData } from './../types/Resource';
 
-export const makeResourceDatas = (resourceType: IResourceType | null | undefined): any => {
-    let datas: any = {};
+export const makeResourceDatas = (resourceType: ResourceType | null | undefined): any => {
+    let specs: any = {};
     if (resourceType) {
-        resourceType.dataModels.forEach(item => {
+        resourceType.data_models.forEach(item => {
             switch (item.type) {
                 case "boolean":
-                    const bdata: IBooleanData = { type: item.type, value: false };
-                    datas[item.uuid] = bdata as IData;
+                    const bdata: BooleanData = { type: item.type, value: false };
+                    specs[item.uuid] = bdata as Data;
                     break;
                 case "string":
-                    const sdata: IStringData = { type: item.type, value: "" };
-                    datas[item.uuid] = sdata as IData;
+                    const sdata: StringData = { type: item.type, value: "" };
+                    specs[item.uuid] = sdata as Data;
                     break;
                 case "number":
-                    const ndata: INumberData = { type: item.type, value: "" };
-                    datas[item.uuid] = ndata as IData;
+                    const ndata: NumberData = { type: item.type, value: "" };
+                    specs[item.uuid] = ndata as Data;
                     break;
                 case "length":
-                    const ledata: ILengthData = { type: item.type, value: "", unit: item.defaultUnit ? item.defaultUnit : 'm' };
-                    datas[item.uuid] = ledata as IData;
+                    const ledata: LengthData = { type: item.type, value: "", unit: item.defaultUnit ? item.defaultUnit : 'm' };
+                    specs[item.uuid] = ledata as Data;
                     break;
                 case "surface":
-                    const sudata: ISurfaceData = { type: item.type, width: "", length: '', unit: item.defaultUnit ? item.defaultUnit : 'm' };
-                    datas[item.uuid] = sudata as IData;
+                    const sudata: SurfaceData = { type: item.type, width: "", length: '', unit: item.defaultUnit ? item.defaultUnit : 'm' };
+                    specs[item.uuid] = sudata as Data;
                     break;
                 case "volume":
-                    const vdata: IVolumeData = { type: item.type, width: "", length: '', height: '', unit: item.defaultUnit ? item.defaultUnit : 'm' };
-                    datas[item.uuid] = vdata as IData;
+                    const vdata: VolumeData = { type: item.type, width: "", length: '', height: '', unit: item.defaultUnit ? item.defaultUnit : 'm' };
+                    specs[item.uuid] = vdata as Data;
                     break;
                 case "combobox":
-                    const cdata: IComboBoxData = { type: item.type, value: "" };
-                    datas[item.uuid] = cdata as IData;
+                    const cdata: ComboBoxData = { type: item.type, value: "" };
+                    specs[item.uuid] = cdata as Data;
                     break;
                 case "combobox_multiple":
-                    const cmdata: IComboBoxMultipleData = { type: item.type, value: [] };
-                    datas[item.uuid] = cmdata as IData;
+                    const cmdata: ComboBoxMultipleData = { type: item.type, value: [] };
+                    specs[item.uuid] = cmdata as Data;
                     break;
             }
         });
     }
 
-    return datas;
+    return specs;
 }

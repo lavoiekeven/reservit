@@ -17,10 +17,10 @@ import { MutableRefObject } from 'react';
 import { SaveAlt } from '@mui/icons-material';
 import { useConfirm } from '../../modals/ConfirmModal';
 import { makeStyles } from '../../hooks/makeStyles';
-import { IResource } from '../../../data/IResource';
+import { Resource } from '../../../types/Resource';
 import { AxiosError } from 'axios';
-import { IResourceType } from '../../../data/IResource';
-import { ISellingModel } from '../../../data/ISellingModel';
+import { ResourceType } from '../../../types/Resource';
+import { PricingModel } from '../../../types/PricingModel';
 
 var doit: any;
 
@@ -33,17 +33,17 @@ function ManageResourceView(props: ManageResourceViewProps) {
     const confirm = useConfirm();
     const parentRef = useRef<HTMLDivElement>(null);
 
-    const initialFilter: any = { name: '', resourceType_id: '' }
+    const initialFilter: any = { name: '', resource_type_id: '' }
     const [gridRef, setGridRef] = useState<MutableRefObject<TypeComputedProps> | null>(null);
     const [filter, setFilter] = useState<any>(initialFilter);
-    const [resourceRows, setResourceRows] = useState<IResource[]>([]);
-    const [selectedResource, setSelectedResource] = useState<IResource | null>(null);
+    const [resourceRows, setResourceRows] = useState<Resource[]>([]);
+    const [selectedResource, setSelectedResource] = useState<Resource | null>(null);
 
-    const [editResource, setEditResource] = useState<IResource | null>(null);
+    const [editResource, setEditResource] = useState<Resource | null>(null);
     const [openResourceEditor, setOpenResourceEditor] = useState(false);
 
-    const [resourceTypes, setResourceTypes] = useState<IResourceType[]>([]);
-    const [sellingModels, setSellingModels] = useState<ISellingModel[]>([]);
+    const [resourceTypes, setResourceTypes] = useState<ResourceType[]>([]);
+    const [sellingModels, setSellingModels] = useState<PricingModel[]>([]);
 
     const updateFilterValue = () => {
         request().get('/resourcetype', { params: {} }).then((res) => {
@@ -130,7 +130,7 @@ function ManageResourceView(props: ManageResourceViewProps) {
                 confirmationText: i18next.t('buttons.yes'),
                 cancellationText: i18next.t('buttons.no')
             }).then(() => {
-                request().delete('/resource/' + selectedResource._id).then((res) => {
+                request().delete('/resource/' + selectedResource.id).then((res) => {
                     handleSearch();
                     notify.success(i18next.t('ManageResourceView.msgResourceDeleted'));
                 }).catch((err: AxiosError) => {
@@ -162,15 +162,15 @@ function ManageResourceView(props: ManageResourceViewProps) {
         { name: 'name', defaultFlex: 1, header: i18next.t('ManageResourceView.name') },
         { name: 'description', defaultFlex: 1, header: i18next.t('ManageResourceView.description') },
         {
-            name: 'resourceType_id', defaultFlex: 1, header: i18next.t('ManageResourceView.resourceType'),
-            render: ({ value }: any) => resourceTypes.find(item => item._id === value)?.name
+            name: 'resource_type_id', defaultFlex: 1, header: i18next.t('ManageResourceView.resourceType'),
+            render: ({ value }: any) => resourceTypes.find(item => item.id === value)?.name
         },
         { name: 'active', header: i18next.t('ManageResourceView.active'), defaultWidth: 100 }
     ];
 
     const getTableItemFromId = (id: string) => {
         if (id) {
-            const resourceRowFound = resourceRows.find((resourceRow) => resourceRow._id === id)
+            const resourceRowFound = resourceRows.find((resourceRow) => resourceRow.id === id)
             if (resourceRowFound)
                 return resourceRowFound;
         }
@@ -204,10 +204,10 @@ function ManageResourceView(props: ManageResourceViewProps) {
                                 value={filter.name} onChange={handleChange} variant="filled" onKeyDown={handleKeyPress} />
                         </Grid>
                         <Grid item xs={4}>
-                            <TextField variant="filled" name="resourceType_id" value={filter.resourceType_id} label={i18next.t('ManageResourceView.resourceType')} onChange={handleChange}
+                            <TextField variant="filled" name="resource_type_id" value={filter.resource_type_id} label={i18next.t('ManageResourceView.resourceType')} onChange={handleChange}
                                 select fullWidth size='small'>
                                 <MenuItem value=''>{i18next.t('ObjectType.all')}</MenuItem>
-                                {resourceTypes.map(item => { return <MenuItem value={item._id}>{item.name}</MenuItem> })}
+                                {resourceTypes.map(item => { return <MenuItem value={item.id}>{item.name}</MenuItem> })}
                             </TextField>
                         </Grid>
                         <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-end' }}>
@@ -220,7 +220,7 @@ function ManageResourceView(props: ManageResourceViewProps) {
             <Box sx={{ flexGrow: 1, width: '100%', height: '100%', px: 2 }} ref={parentRef}>
                 <StyledReactDataGrid
                     handle={setGridRef}
-                    idProperty="_id"
+                    idProperty="id"
                     columns={columns}
                     style={{ height: parentHeight - 5 }}
                     dataSource={resourceRows}

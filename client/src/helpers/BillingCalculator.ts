@@ -1,11 +1,11 @@
 import moment from 'moment';
-import { ITaxes, IAppliedTaxes, IBill, itemPriceLine } from './../data/IReservation';
-import { ISellingModel } from './../data/ISellingModel';
+import { ITaxes, IAppliedTaxes, IBill, itemPriceLine } from './../types/IReservation';
+import { PricingModel } from './../types/PricingModel';
 
 const TPS: ITaxes = { name: 'TPS', ratioValue: 0.05 };
 const TVQ: ITaxes = { name: 'TVQ', ratioValue: 0.09975 };
 
-export const makeBill = (itemLabel: string, startDate: Date, duration: number, sellingModel: ISellingModel): IBill => {
+export const makeBill = (itemLabel: string, startDate: Date, duration: number, pricingModel: PricingModel): IBill => {
     const itemLines: itemPriceLine[] = [];
     let totalPriceBeforeTaxes = 0;
 
@@ -29,8 +29,8 @@ export const makeBill = (itemLabel: string, startDate: Date, duration: number, s
     for (let i = 0; i < duration; i++) {
         const date = moment(startDate).add(i, 'days');
 
-        let price = forceNumber(sellingModel.basePrice);
-        for (let dailyPrice of sellingModel.dailyPrices) {
+        let price = forceNumber(pricingModel.basePrice);
+        for (let dailyPrice of pricingModel.dailyPrices) {
             const dayMonth = dailyPrice.startDayMonth.split('/');
             const month = parseInt(dayMonth[0]);
             const day = parseInt(dayMonth[1]);

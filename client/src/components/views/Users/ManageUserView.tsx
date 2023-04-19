@@ -5,7 +5,7 @@ import Header from '../../Header';
 import i18next from 'i18next';
 import { Trans } from 'react-i18next';
 import { useState } from 'react';
-import { IUser } from '../../../data/IUser';
+import { User } from '../../../types/User';
 import { useNotify } from '../../Notify/NotifyProvider'
 import request from '../../../helpers/myAxios'
 import { useRef } from 'react';
@@ -22,8 +22,8 @@ import { useConfirm } from '../../modals/ConfirmModal';
 const maxViewWidth = 1200;
 var doit: any;
 
-interface IUserRow {
-    user: IUser,
+interface UserRow {
+    user: User,
     id?: string,
     firstName?: string,
     lastName?: string,
@@ -43,10 +43,10 @@ function ManageUserView(props: ManageUserViewProps) {
     const initialFilter: any = { firstName: '', lastName: '', email: '', username: '' }
     const [gridRef, setGridRef] = useState<MutableRefObject<TypeComputedProps> | null>(null);
     const [filter, setFilter] = useState<any>(initialFilter);
-    const [userRows, setUserRows] = useState<IUserRow[]>([]);
+    const [userRows, setUserRows] = useState<UserRow[]>([]);
     const [selectedUserId, setSelectedUserId] = useState<any>(null);
 
-    const [editUsers, setEditUser] = useState<IUser | null>(null);
+    const [editUsers, setEditUser] = useState<User | null>(null);
     const [openUserEditor, setOpenUserEditor] = useState(false);
 
     const handleSearch = () => {

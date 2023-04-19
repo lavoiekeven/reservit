@@ -10,7 +10,7 @@ import ManageGateView from "./components/views/Gates/ManageGateView"
 import ManageCardView from "./components/views/Cards/ManageCardView"
 import ReservationView from "./components/views/Reservations/ReservationsView"
 import SellingModelView from "./components/views/SellingModel/ManageSellingModelView"
-import { IUser } from './data/IUser';
+import { User } from './types/User';
 import { createTheme, ThemeProvider, CssBaseline, Button, Container, useScrollTrigger, Toolbar, Box } from '@mui/material';
 
 import { NotifyProvider } from './components/Notify/NotifyProvider'
@@ -208,7 +208,7 @@ const App = (props: Props) => {
   //Force render on login/logout
   const [, forceUpdate] = React.useReducer(x => x + 1, 0);
 
-  const onLogin = (user: IUser, token: string, expiresIn: number) => {
+  const onLogin = (user: User, token: string, expiresIn: number) => {
     setUserSession(user, token, expiresIn);
     forceUpdate();
   }

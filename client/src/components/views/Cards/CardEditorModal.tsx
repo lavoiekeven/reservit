@@ -6,7 +6,7 @@ import i18next from 'i18next';
 import { Trans } from 'react-i18next';
 import { useNotify } from '../../Notify/NotifyProvider';
 import { useEffect } from 'react';
-import { IUser } from '../../../data/IUser';
+import { User } from '../../../types/User';
 import { makeStyles } from '../../hooks/makeStyles';
 
 /*const useStyles = makeStyles()(() => ({
@@ -47,17 +47,17 @@ import { makeStyles } from '../../hooks/makeStyles';
 
 export interface UserEditorModalProps {
     open?: boolean,
-    onSave?: (object: IUser) => void,
+    onSave?: (object: User) => void,
     onAbort?: () => void,
-    editUser?: IUser | null
+    editUser?: User | null
 }
 
 interface IFormData {
-    _id: string,
+    id: string,
     email: string,
     username: string,
-    firstName: string,
-    lastName: string,
+    first_name: string,
+    last_name: string,
     newPassword: string,
     newPasswordConfirm: string
 }
@@ -65,7 +65,7 @@ interface IFormData {
 const UserEditorModal = (props: UserEditorModalProps) => {
     const notify = useNotify();
     const emptyFormData: IFormData = {
-        _id: '', email: '', username: '', newPassword: '', newPasswordConfirm: '', firstName: 'user', lastName: 'enabled'
+        id: '', email: '', username: '', newPassword: '', newPasswordConfirm: '', first_name: 'user', last_name: 'enabled'
 
     }
 
@@ -75,14 +75,14 @@ const UserEditorModal = (props: UserEditorModalProps) => {
 
     const isEdition = (props.editUser) ? true : false;
 
-    const loadUser = (user: IUser) => {
-        if (user._id) {
+    const loadUser = (user: User) => {
+        if (user.id) {
             const formData: IFormData = {
-                _id: user._id,
+                id: user.id,
                 email: user.email,
                 username: user.username ? user.username : '',
-                firstName: user.firstName,
-                lastName: user.lastName,
+                first_name: user.first_name,
+                last_name: user.last_name,
                 newPassword: '',
                 newPasswordConfirm: ''
             };
@@ -111,15 +111,15 @@ const UserEditorModal = (props: UserEditorModalProps) => {
     }
 
     const handleSubmit = (e: React.FormEvent | null) => {
-        const userToPost: IUser = {
+        const userToPost: User = {
             email: formData.email,
-            firstName: formData.firstName,
-            lastName: formData.lastName,
+            first_name: formData.first_name,
+            last_name: formData.last_name,
             username: formData.username
         };
 
-        if (formData._id)
-            userToPost._id = formData._id;
+        if (formData.id)
+            userToPost.id = formData.id;
 
         if (formData.newPassword)
             userToPost.newPassword = formData.newPassword;
@@ -141,8 +141,8 @@ const UserEditorModal = (props: UserEditorModalProps) => {
 
         request()[isEdition ? 'put' : 'post']('/user', { user: userToPost }).then((res) => {
             let createdUser = userToPost;
-            if (!createdUser._id) {
-                createdUser._id = res.data._id;
+            if (!createdUser.id) {
+                createdUser.id = res.data.id;
             }
             if (props.onSave)
                 props.onSave(createdUser);
@@ -201,12 +201,12 @@ const UserEditorModal = (props: UserEditorModalProps) => {
                             <Typography sx={{ p: 0 }} variant='overline' color='primary'><Trans i18nKey='UserEditor.general' /></Typography>
                             <Grid container spacing={1} sx={{ pt: 2 }}>
                                 <Grid item xs={12}>
-                                    <TextField id="firstName" fullWidth label={i18next.t('UserEditor.firstName')} size='small'
-                                        value={formData.firstName} onChange={handleChange} variant="outlined" required error={isError('firstName', true)} />
+                                    <TextField id="first_name" fullWidth label={i18next.t('UserEditor.first_name')} size='small'
+                                        value={formData.first_name} onChange={handleChange} variant="outlined" required error={isError('first_name', true)} />
                                 </Grid>
                                 <Grid item xs={12}>
-                                    <TextField id="lastName" fullWidth label={i18next.t('UserEditor.lastName')} size='small'
-                                        value={formData.lastName} onChange={handleChange} variant="outlined" required error={isError('lastName', true)} />
+                                    <TextField id="last_name" fullWidth label={i18next.t('UserEditor.last_name')} size='small'
+                                        value={formData.last_name} onChange={handleChange} variant="outlined" required error={isError('last_name', true)} />
                                 </Grid>
                                 <Grid item xs={12}>
                                     <TextField id="username" fullWidth label={i18next.t('UserEditor.username')} size='small'

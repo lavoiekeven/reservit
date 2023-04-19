@@ -6,18 +6,18 @@ import i18next from 'i18next';
 import { Trans } from 'react-i18next';
 import { useNotify } from '../../Notify/NotifyProvider';
 import { useEffect } from 'react';
-import { IUser } from '../../../data/IUser';
-import { IGate } from '../../../data/IGate';
+import { User } from '../../../types/User';
+import { Gate } from '../../../types/Gate';
 
 export interface UserEditorModalProps {
     open?: boolean,
-    onSave?: (gate: IGate) => void,
+    onSave?: (gate: Gate) => void,
     onAbort?: () => void,
-    editGate?: IGate | null
+    editGate?: Gate | null
 }
 
 interface IFormData {
-    _id?: string,
+    id?: string,
     name: string,
     location: string,
     url?: string,
@@ -26,17 +26,17 @@ interface IFormData {
 const GateEditorModal = (props: UserEditorModalProps) => {
     const notify = useNotify();
     const emptyFormData: IFormData = {
-        _id: '', name: '', location: '', url: ''
+        id: '', name: '', location: '', url: ''
     }
 
     const [errors, setErrors] = useState<string[]>([]);
     const [formData, setFormData] = useState<IFormData>(emptyFormData);
     const isEdition = (props.editGate) ? true : false;
 
-    const loadUser = (gate: IGate) => {
-        if (gate._id) {
+    const loadUser = (gate: Gate) => {
+        if (gate.id) {
             const formData: IFormData = {
-                _id: gate._id,
+                id: gate.id,
                 name: gate.name,
                 location: gate.location ? gate.location : '',
                 url: gate.url ? gate.url : ''
@@ -66,14 +66,14 @@ const GateEditorModal = (props: UserEditorModalProps) => {
     }
 
     const handleSubmit = (e: React.FormEvent | null) => {
-        const gateToPost: IGate = {
+        const gateToPost: Gate = {
             name: formData.name,
             location: formData.location,
             url: formData.url
         };
 
-        if (formData._id)
-            gateToPost._id = formData._id;
+        if (formData.id)
+            gateToPost.id = formData.id;
 
         let newErrors: string[] = [];
         if (!formData.name)
@@ -88,8 +88,8 @@ const GateEditorModal = (props: UserEditorModalProps) => {
 
         request()['post']('/gate', { gate: gateToPost }).then((res) => {
             let createdGate = gateToPost;
-            if (!createdGate._id) {
-                createdGate._id = res.data._id;
+            if (!createdGate.id) {
+                createdGate.id = res.data.id;
             }
             if (props.onSave)
                 props.onSave(createdGate);

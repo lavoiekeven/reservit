@@ -8,7 +8,7 @@ import { useNotify } from '../../Notify/NotifyProvider';
 import { useEffect } from 'react';
 import AddIcon from '@mui/icons-material/Add'
 import DeleteIcon from '@mui/icons-material/Delete';
-import { IUNIT_TYPE, IDATA_TYPE, IDataModel, IResourceType, IDataTypes, IUnits } from '../../../data/IResource';
+import { IUNIT_TYPE, IDATA_TYPE, DataModel, ResourceType, IDataTypes, IUnits } from '../../../types/Resource';
 import { v4 as uuidv4 } from 'uuid';
 
 const ITEM_HEIGHT = 48;
@@ -24,25 +24,25 @@ const MenuProps = {
 
 export interface ResourceTypeEditorModalProps {
     open?: boolean,
-    onSave?: (object: IResourceType) => void,
+    onSave?: (object: ResourceType) => void,
     onAbort?: () => void,
-    editResourceType?: IResourceType | null
+    editResourceType?: ResourceType | null
 }
 
 interface IFormData {
-    _id: string,
+    id: string,
     name: string,
     description: string,
-    dataModels: IDataModel[]
+    data_models: DataModel[]
 }
 
 const ResourceTypeEditorModal = (props: ResourceTypeEditorModalProps) => {
     const notify = useNotify();
     const emptyFormData: IFormData = {
-        _id: '',
+        id: '',
         name: '',
         description: '',
-        dataModels: []
+        data_models: []
     }
 
     const [inputValue, setInputValue] = React.useState('');
@@ -53,10 +53,10 @@ const ResourceTypeEditorModal = (props: ResourceTypeEditorModalProps) => {
 
     const isEdition = (props.editResourceType) ? true : false;
 
-    const loadResource = (resourceType: IResourceType) => {
+    const loadResource = (resourceType: ResourceType) => {
         if (resourceType) {
             const formData: IFormData = { ...emptyFormData, ...resourceType };
-            formData.dataModels.forEach(item => {
+            formData.data_models.forEach(item => {
                 if (!item.uuid)
                     item.uuid = uuidv4();
             });
@@ -85,30 +85,30 @@ const ResourceTypeEditorModal = (props: ResourceTypeEditorModalProps) => {
 
     const handleAddDataAttribute = () => {
         const newFormData: IFormData = { ...formData };
-        newFormData.dataModels.push({ uuid: uuidv4(), order: newFormData.dataModels.length, name: "", type: "string", });
+        newFormData.data_models.push({ uuid: uuidv4(), order: newFormData.data_models.length, name: "", type: "string", });
         setFormData(newFormData);
     }
 
     const handleRemoveDataAttribute = (order: number) => {
         let newFormData = { ...formData }
-        newFormData.dataModels = newFormData.dataModels.filter(item => item.order != order);
-        newFormData.dataModels = newFormData.dataModels.map((item, idx) => { item.order = idx; return item; })
+        newFormData.data_models = newFormData.data_models.filter(item => item.order != order);
+        newFormData.data_models = newFormData.data_models.map((item, idx) => { item.order = idx; return item; })
         setFormData(newFormData);
     }
 
     const handleSubmit = (e: React.FormEvent | null) => {
-        const resourceToPost: IResourceType = {
+        const resourceToPost: ResourceType = {
             ...formData
         };
 
-        if (formData._id)
-            resourceToPost._id = formData._id;
+        if (formData.id)
+            resourceToPost.id = formData.id;
 
         let newErrors: string[] = [];
         if (!formData.name)
             newErrors.push('name');
 
-        formData.dataModels.forEach(item => {
+        formData.data_models.forEach(item => {
             if (!item.name)
                 newErrors.push(item.order + 'name');
         })
@@ -120,8 +120,8 @@ const ResourceTypeEditorModal = (props: ResourceTypeEditorModalProps) => {
 
         request()['post']('/resourcetype', { resourceType: resourceToPost }).then((res) => {
             let createdResource = resourceToPost;
-            if (!createdResource._id) {
-                createdResource._id = res.data._id;
+            if (!createdResource.id) {
+                createdResource.id = res.data.id;
             }
             if (props.onSave)
                 props.onSave(createdResource);
@@ -148,7 +148,7 @@ const ResourceTypeEditorModal = (props: ResourceTypeEditorModalProps) => {
 
     const handleDataChange = (order: String, attribute: string, value: string) => {
         const newFormData: IFormData = { ...formData };
-        newFormData.dataModels.forEach((item: IDataModel) => {
+        newFormData.data_models.forEach((item: DataModel) => {
             if (item.order.toString() === order) {
                 if (attribute === "name")
                     item[attribute] = value;
@@ -164,7 +164,7 @@ const ResourceTypeEditorModal = (props: ResourceTypeEditorModalProps) => {
     const handleChangePossibleValues = (order: number, value: string[]) => {
 
         const newFormData: IFormData = { ...formData };
-        newFormData.dataModels.forEach((item: IDataModel) => {
+        newFormData.data_models.forEach((item: DataModel) => {
             if (item.order === order) {
                 item.values = value;
             }
@@ -172,7 +172,7 @@ const ResourceTypeEditorModal = (props: ResourceTypeEditorModalProps) => {
         setFormData(newFormData);
     }
 
-    const handleBarcodesBlur = (dataAttribute: IDataModel) => {
+    const handleBarcodesBlur = (dataAttribute: DataModel) => {
         if (inputValue && dataAttribute.values && dataAttribute.values.includes(inputValue)) {
             dataAttribute.values.push(inputValue);
             setFormData({ ...formData });
@@ -184,7 +184,7 @@ const ResourceTypeEditorModal = (props: ResourceTypeEditorModalProps) => {
         return errors.includes(componentId);
     }
 
-    const getAdditionalTypeComponent = (dataAttribute: IDataModel) => {
+    const getAdditionalTypeComponent = (dataAttribute: DataModel) => {
         if (dataAttribute.type === 'length' || dataAttribute.type === 'surface' || dataAttribute.type === 'volume') {
             return [<Grid item xs={3}>
                 <TextField name="defaultUnit" fullWidth label={i18next.t('ResourceTypeEditor.defaultUnit')} size='small'
@@ -243,7 +243,7 @@ const ResourceTypeEditorModal = (props: ResourceTypeEditorModalProps) => {
                         <Grid item xs={12}>
                             <Typography sx={{ pt: 1 }} variant='overline' color='primary'><Trans i18nKey='ResourceTypeEditor.attributes' /></Typography>
                         </Grid>
-                        {formData.dataModels.map(item => {
+                        {formData.data_models.map(item => {
                             return <Grid item container spacing={1} xs={12}>
                                 <Grid item xs={3}>
                                     <TextField id={"name" + item.order} fullWidth label={i18next.t('ResourceTypeEditor.name')} size='small'

@@ -6,9 +6,9 @@ import i18next from 'i18next';
 import { Trans } from 'react-i18next';
 import { useNotify } from '../../Notify/NotifyProvider';
 import { useEffect } from 'react';
-import { IReservation } from '../../../data/IReservation';
-import { IResource, IResourceType } from '../../../data/IResource';
-import { ISellingModel } from '../../../data/ISellingModel';
+import { Reservation } from '../../../types/Reservation';
+import { Resource, ResourceType } from '../../../types/Resource';
+import { PricingModel } from '../../../types/PricingModel';
 import moment from 'moment';
 import { Country, State, City } from 'country-state-city';
 
@@ -23,24 +23,24 @@ import { DatePicker } from '@mui/x-date-pickers';
 
 export interface ReservationEditorModalProps {
     open?: boolean,
-    onSave?: (reservation: IReservation) => void,
+    onSave?: (reservation: Reservation) => void,
     onAbort?: () => void,
-    editReservation?: IReservation | null,
-    resourceTypes: IResourceType[]
-    sellingModels: ISellingModel[]
+    editReservation?: Reservation | null,
+    resourceTypes: ResourceType[]
+    sellingModels: PricingModel[]
 }
 
 const ReservationEditorModal = (props: ReservationEditorModalProps) => {
     const notify = useNotify();
     const confirm = useConfirm();
-    const emptyFormData: IReservation = {
-        _id: '',
+    const emptyFormData: Reservation = {
+        id: '',
         scheduledDate: moment().startOf('day').toDate(),
         duration: 1,
         resource_id: '',
-        resourceType_id: '',
+        resource_type_id: '',
         billingAddress: {
-            _id: '',
+            id: '',
             firstName: '',
             lastName: '',
             address1: '',
@@ -66,17 +66,17 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
     }
 
     const [errors, setErrors] = useState<string[]>([]);
-    const [formData, setFormData] = useState<IReservation>(emptyFormData);
-    const [selectedResourceType, setSelectedResourceType] = useState<IResourceType | null>(null);
+    const [formData, setFormData] = useState<Reservation>(emptyFormData);
+    const [selectedResourceType, setSelectedResourceType] = useState<ResourceType | null>(null);
     const isEdition = (props.editReservation) ? true : false;
     const [openResourceFinder, setOpenResourceFinder] = useState(false);
-    const [selectedResource, setSelectedResource] = useState<IResource | null>(null);
-    const [selectedSellingModel, setSelectedSellingModel] = useState<ISellingModel | null>(null);
+    const [selectedResource, setSelectedResource] = useState<Resource | null>(null);
+    const [selectedSellingModel, setSelectedSellingModel] = useState<PricingModel | null>(null);
 
-    const loadReservation = (reservation: IReservation) => {
+    const loadReservation = (reservation: Reservation) => {
         setFormData(reservation);
 
-        let resourceType = props.resourceTypes.find(item => item._id === reservation.resourceType_id);
+        let resourceType = props.resourceTypes.find(item => item.id === reservation.resource_type_id);
         setSelectedResourceType(resourceType ? resourceType : null);
 
         request().get('/resource/' + reservation.resource_id, {}).then((res) => {
@@ -113,7 +113,7 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
     const handleSubmit = (e: React.FormEvent | null) => {
 
         let newErrors: string[] = [];
-        if (!formData.billingAddress.firstName)
+        if (!formData.billing_address.firstName)
             newErrors.push('firstName');
         if (!formData.resource_id)
             newErrors.push('resource_id');
@@ -125,8 +125,8 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
 
         request()['post']('/reservation', { reservation: formData }).then((res) => {
             let reservation = formData;
-            if (!reservation._id) {
-                reservation._id = res.data._id;
+            if (!reservation.id) {
+                reservation.id = res.data.id;
             }
             if (props.onSave)
                 props.onSave(reservation);
@@ -148,7 +148,7 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
             confirmationText: i18next.t('buttons.yes'),
             cancellationText: i18next.t('buttons.no')
         }).then(() => {
-            request().delete('/reservation/' + formData._id).then((res) => {
+            request().delete('/reservation/' + formData.id).then((res) => {
 
                 if (props.onAbort)
                     props.onAbort();
@@ -183,7 +183,7 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
     }
 
     const handleTypeChange = (event: any) => {
-        let resourceType = props.resourceTypes.find(item => item._id === event.target.value);
+        let resourceType = props.resourceTypes.find(item => item.id === event.target.value);
         setSelectedResourceType(resourceType ? resourceType : null);
     }
 
@@ -192,7 +192,7 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
     }
 
     const handleClearResource = () => {
-        const newFormData: IReservation = {
+        const newFormData: Reservation = {
             ...formData,
             resource_id: ''
         };
@@ -201,12 +201,12 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
         setSelectedSellingModel(null)
     }
 
-    const handleSelectResource = (resource: IResource, startDate: Date, duration: number, sellingModel: ISellingModel) => {
-        const bill = makeBill(resource.name, startDate, duration, sellingModel);
-        const newFormData: IReservation = {
+    const handleSelectResource = (resource: Resource, startDate: Date, duration: number, pricingModel: PricingModel) => {
+        const bill = makeBill(resource.name, startDate, duration, pricingModel);
+        const newFormData: Reservation = {
             ...formData,
-            resource_id: resource._id,
-            resourceType_id: resource.resourceType_id,
+            resource_id: resource.id,
+            resource_type_id: resource.resource_type_id,
             scheduledDate: startDate,
             duration: duration,
             bill: bill
@@ -214,7 +214,7 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
         setFormData(newFormData);
         setSelectedResource(resource);
         setOpenResourceFinder(false);
-        setSelectedSellingModel(sellingModel);
+        setSelectedSellingModel(pricingModel);
     }
 
     const isError = (componentId: string, isRequired: boolean) => {
@@ -280,9 +280,9 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
             <DialogContent>
                 <Grid container spacing={1} sx={{ mt: 1 }}>
                     <Grid item xs={12}>
-                        <TextField name="resourceType_id" value={selectedResourceType?._id} label={i18next.t('ReservationEditorModal.resourceType')}
+                        <TextField name="resource_type_id" value={selectedResourceType?.id} label={i18next.t('ReservationEditorModal.resourceType')}
                             onChange={handleTypeChange} select fullWidth size='small'>
-                            {props.resourceTypes.map(item => { return <MenuItem value={item._id}>{item.name}</MenuItem> })}
+                            {props.resourceTypes.map(item => { return <MenuItem value={item.id}>{item.name}</MenuItem> })}
                         </TextField>
                     </Grid>
                     <Grid item xs={12}>

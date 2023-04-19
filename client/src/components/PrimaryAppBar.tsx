@@ -149,7 +149,7 @@ const PrimaryAppBar = (props: PrimaryAppBarProps) => {
                 }
                 {renderMenu}
             </Toolbar>
-            <ChangePasswordModal open={openChangePassword} userId={getLoggedUser()?._id} onClose={() => { setOpenChangePassword(false); }} />
+            <ChangePasswordModal open={openChangePassword} userId={getLoggedUser()?.id} onClose={() => { setOpenChangePassword(false); }} />
         </AppBar>
     );
 }

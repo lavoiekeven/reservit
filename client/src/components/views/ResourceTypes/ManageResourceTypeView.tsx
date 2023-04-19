@@ -16,7 +16,7 @@ import { TypeComputedProps, TypeOnSelectionChangeArg } from '@inovua/reactdatagr
 import { MutableRefObject } from 'react';
 import { SaveAlt } from '@mui/icons-material';
 import { useConfirm } from '../../modals/ConfirmModal';
-import { IResourceType } from '../../../data/IResource';
+import { ResourceType } from '../../../types/Resource';
 
 var doit: any;
 
@@ -32,10 +32,10 @@ function ManageResourceTypeView(props: ManageResourceTypesViewProps) {
     const initialFilter: any = { name: '', objectType: '' }
     const [gridRef, setGridRef] = useState<MutableRefObject<TypeComputedProps> | null>(null);
     const [filter, setFilter] = useState<any>(initialFilter);
-    const [resourceRows, setResourceRows] = useState<IResourceType[]>([]);
-    const [selectedResource, setSelectedResource] = useState<IResourceType | null>(null);
+    const [resourceRows, setResourceRows] = useState<ResourceType[]>([]);
+    const [selectedResource, setSelectedResource] = useState<ResourceType | null>(null);
 
-    const [editResource, setEditResource] = useState<IResourceType | null>(null);
+    const [editResource, setEditResource] = useState<ResourceType | null>(null);
     const [openResourceEditor, setOpenResourceEditor] = useState(false);
 
     const handleSearch = () => {
@@ -108,7 +108,7 @@ function ManageResourceTypeView(props: ManageResourceTypesViewProps) {
                 confirmationText: i18next.t('buttons.yes'),
                 cancellationText: i18next.t('buttons.no')
             }).then(() => {
-                request().delete('/resourcetype/' + selectedResource._id).then((res) => {
+                request().delete('/resourcetype/' + selectedResource.id).then((res) => {
                     handleSearch();
                     notify.success(i18next.t('ManageResourceTypeView.msgResourceDeleted'));
                 }).catch((err) => {
@@ -170,7 +170,7 @@ function ManageResourceTypeView(props: ManageResourceTypesViewProps) {
             <Box sx={{ flexGrow: 1, width: '100%', height: '100%', px: 2 }} ref={parentRef}>
                 <StyledReactDataGrid
                     handle={setGridRef}
-                    idProperty="_id"
+                    idProperty="id"
                     columns={columns}
                     style={{ height: parentHeight - 5 }}
                     dataSource={resourceRows}

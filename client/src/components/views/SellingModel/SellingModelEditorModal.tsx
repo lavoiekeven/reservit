@@ -6,8 +6,8 @@ import i18next from 'i18next';
 import { Trans } from 'react-i18next';
 import { useNotify } from '../../Notify/NotifyProvider';
 import { useEffect } from 'react';
-import { IResourceType } from '../../../data/IResource';
-import { ISellingModel } from '../../../data/ISellingModel';
+import { ResourceType } from '../../../types/Resource';
+import { PricingModel } from '../../../types/PricingModel';
 import moment from 'moment';
 import MultipleDateRangePicker from './MultipleDateRangePicker';
 import VariablePricePicker from './VariablePricePicker';
@@ -16,16 +16,16 @@ import { DatePicker, TimePicker } from '@mui/x-date-pickers';
 
 export interface Props {
     open?: boolean,
-    onSave?: (object: ISellingModel) => void,
+    onSave?: (object: PricingModel) => void,
     onAbort?: () => void,
-    editSellingModel?: ISellingModel | null,
-    resourceTypes: IResourceType[]
+    editSellingModel?: PricingModel | null,
+    resourceTypes: ResourceType[]
 }
 
 const SellingModelEditorModal = (props: Props) => {
     const notify = useNotify();
-    const emptyFormData: ISellingModel = {
-        _id: '',
+    const emptyFormData: PricingModel = {
+        id: '',
         name: '',
         description: '',
         type: "daily",
@@ -44,12 +44,12 @@ const SellingModelEditorModal = (props: Props) => {
 
 
     const [errors, setErrors] = useState<string[]>([]);
-    const [formData, setFormData] = useState<ISellingModel>(emptyFormData);
+    const [formData, setFormData] = useState<PricingModel>(emptyFormData);
     const isEdition = (props.editSellingModel) ? true : false;
 
-    const loadResource = (resourceType: ISellingModel) => {
+    const loadResource = (resourceType: PricingModel) => {
         if (resourceType) {
-            const formData: ISellingModel = { ...emptyFormData, ...resourceType };
+            const formData: PricingModel = { ...emptyFormData, ...resourceType };
             setFormData(formData);
         }
     }
@@ -74,12 +74,12 @@ const SellingModelEditorModal = (props: Props) => {
     }
 
     const handleSubmit = (e: React.FormEvent | null) => {
-        const sellingModel: ISellingModel = {
+        const pricingModel: PricingModel = {
             ...formData
         };
 
-        if (formData._id)
-            sellingModel._id = formData._id;
+        if (formData.id)
+            pricingModel.id = formData.id;
 
         let newErrors: string[] = [];
         if (!formData.name)
@@ -90,10 +90,10 @@ const SellingModelEditorModal = (props: Props) => {
             return;
         }
 
-        request()['post']('/sellingmodel', { sellingModel: sellingModel }).then((res) => {
-            let createdSellingModel = sellingModel;
-            if (!createdSellingModel._id) {
-                createdSellingModel._id = res.data._id;
+        request()['post']('/sellingmodel', { pricingModel: pricingModel }).then((res) => {
+            let createdSellingModel = pricingModel;
+            if (!createdSellingModel.id) {
+                createdSellingModel.id = res.data.id;
             }
             if (props.onSave)
                 props.onSave(createdSellingModel);
@@ -161,11 +161,11 @@ const SellingModelEditorModal = (props: Props) => {
                     </Grid>
 
                     <Grid item xs={6}>
-                        <ListPicker itemKey={'_id'} items={props.resourceTypes} selectedItemIds={formData.appliedOnResourceType_ids} minListHeight={110}
+                        <ListPicker itemKey={'id'} items={props.resourceTypes} selectedItemIds={formData.appliedOnResourceType_ids} minListHeight={110}
                             noItemLabel='' label={i18next.t('SellingModelEditor.resourceType')}
                             onChange={(selectedIds) => setFormData({ ...formData, appliedOnResourceType_ids: selectedIds })}
-                            renderListItem={(item: IResourceType) => { return { primaryLabel: item.name } }}
-                            renderComboItem={(item: IResourceType) => { return item.name; }} />
+                            renderListItem={(item: ResourceType) => { return { primaryLabel: item.name } }}
+                            renderComboItem={(item: ResourceType) => { return item.name; }} />
                     </Grid>
 
                     <Grid item container spacing={1} xs={6}>

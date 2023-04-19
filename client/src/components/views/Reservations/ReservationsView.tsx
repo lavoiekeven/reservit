@@ -4,7 +4,7 @@ import i18next from 'i18next';
 import { useState } from 'react';
 import request from '../../../helpers/myAxios'
 import Header from '../../Header';
-import { IReservation } from '../../../data/IReservation';
+import { Reservation } from '../../../types/Reservation';
 
 import Timeline, { CustomMarker, DateHeader, Id, SidebarHeader, TimelineHeaders, TimelineMarkers, TodayMarker, ReactCalendarItemRendererProps } from 'react-calendar-timeline'
 import 'react-calendar-timeline/lib/Timeline.css'
@@ -12,8 +12,8 @@ import moment, { Moment } from 'moment'
 import { Trans } from 'react-i18next';
 import ReservationEditorModal from './ReservationEditorModal';
 import { useNotify } from '../../Notify/NotifyProvider';
-import { IResource, IResourceType } from '../../../data/IResource';
-import { ISellingModel } from '../../../data/ISellingModel';
+import { Resource, ResourceType } from '../../../types/Resource';
+import { PricingModel } from '../../../types/PricingModel';
 import ColorHash from 'color-hash';
 
 var colorHash = new ColorHash();
@@ -32,7 +32,7 @@ function ReservationView(props: ReservationViewProps) {
     const notify = useNotify();
 
     const [openReservationEditor, setOpenReservationEditor] = useState(false);
-    const [editReservation, setEditReservation] = useState<IReservation | null>(null);
+    const [editReservation, setEditReservation] = useState<Reservation | null>(null);
 
     const initialFilter: any = { firstName: '', lastName: '', email: '', username: '' }
     const [filter, setFilter] = useState<any>(initialFilter);
@@ -40,11 +40,11 @@ function ReservationView(props: ReservationViewProps) {
 
     const [timeLineData, setTimeLineData] = useState<{ items: any[], groups: any[] }>({ items: [], groups: [] });
 
-    const [selectedResourceType, setSelectedResourceType] = useState<IResourceType | null>(null);
-    const [resourceTypes, setResourceTypes] = useState<IResourceType[]>([]);
-    const [sellingModels, setSellingModels] = useState<ISellingModel[]>([]);
+    const [selectedResourceType, setSelectedResourceType] = useState<ResourceType | null>(null);
+    const [resourceTypes, setResourceTypes] = useState<ResourceType[]>([]);
+    const [sellingModels, setSellingModels] = useState<PricingModel[]>([]);
 
-    const [resources, setResources] = useState<IResource[]>([]);
+    const [resources, setResources] = useState<Resource[]>([]);
 
     useEffect(() => {
         request().get('/resourcetype', { params: {} }).then((res) => {
@@ -63,11 +63,11 @@ function ReservationView(props: ReservationViewProps) {
 
     const handleSearch = () => {
         if (resources.length) {
-            request().get('/reservation', { params: { resourceType_id: resources[0].resourceType_id } }).then((res) => {
-                const groups = resources.map(item => { return { id: item._id, title: item.name } });
-                const items = res.data.map((item: IReservation) => {
+            request().get('/reservation', { params: { resource_type_id: resources[0].resource_type_id } }).then((res) => {
+                const groups = resources.map(item => { return { id: item.id, title: item.name } });
+                const items = res.data.map((item: Reservation) => {
                     return {
-                        id: item._id,
+                        id: item.id,
                         group: item.resource_id,
                         title: item.billingAddress.firstName + ' ' + item.billingAddress.lastName,
                         start_time: moment(item.scheduledDate),
@@ -120,11 +120,11 @@ function ReservationView(props: ReservationViewProps) {
     }, [resources]);
 
     const handleTypeChange = (event: any) => {
-        let resourceType = resourceTypes.find(item => item._id === event.target.value);
+        let resourceType = resourceTypes.find(item => item.id === event.target.value);
         setSelectedResourceType(resourceType ? resourceType : null);
 
         if (resourceType) {
-            request().get('/resource', { params: { resourceType_id: resourceType._id } }).then((res) => {
+            request().get('/resource', { params: { resource_type_id: resourceType.id } }).then((res) => {
                 setResources(res.data);
             }).catch((err) => {
                 setTimeLineData({ groups: [], items: [] });
@@ -192,9 +192,9 @@ function ReservationView(props: ReservationViewProps) {
                 <Button variant='outlined' color='primary' onClick={handleAddReservation}><Trans i18nKey='buttons.add' /></Button>
             </Header>
             <Box sx={{ p: 1 }}>
-                <TextField name="resourceType_id" value={selectedResourceType?._id} label={i18next.t('ManageResourceView.resourceType')}
+                <TextField name="resource_type_id" value={selectedResourceType?.id} label={i18next.t('ManageResourceView.resourceType')}
                     onChange={handleTypeChange} select fullWidth size='small'>
-                    {resourceTypes.map(item => { return <MenuItem value={item._id}>{item.name}</MenuItem> })}
+                    {resourceTypes.map(item => { return <MenuItem value={item.id}>{item.name}</MenuItem> })}
                 </TextField>
                 <Box sx={{ p: 1 }}>
                     <Button variant='outlined' color='secondary' onClick={handlePreviousMonth}>{"< Précédent"}</Button>

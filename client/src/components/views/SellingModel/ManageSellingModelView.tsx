@@ -16,8 +16,8 @@ import { TypeComputedProps, TypeOnSelectionChangeArg } from '@inovua/reactdatagr
 import { MutableRefObject } from 'react';
 import { SaveAlt } from '@mui/icons-material';
 import { useConfirm } from '../../modals/ConfirmModal';
-import { IResourceType } from '../../../data/IResource';
-import { ISellingModel } from '../../../data/ISellingModel';
+import { ResourceType } from '../../../types/Resource';
+import { PricingModel } from '../../../types/PricingModel';
 import moment from 'moment';
 
 var doit: any;
@@ -34,13 +34,13 @@ function SellingModelView(props: ManageResourceTypesViewProps) {
     const initialFilter: any = { name: '', objectType: '' }
     const [gridRef, setGridRef] = useState<MutableRefObject<TypeComputedProps> | null>(null);
     const [filter, setFilter] = useState<any>(initialFilter);
-    const [sellingModelRows, setSellingModelRows] = useState<ISellingModel[]>([]);
-    const [selectedSellingModel, setSelectedSellingModel] = useState<ISellingModel | null>(null);
+    const [sellingModelRows, setSellingModelRows] = useState<PricingModel[]>([]);
+    const [selectedSellingModel, setSelectedSellingModel] = useState<PricingModel | null>(null);
 
-    const [editSellingModel, setEditSellingModel] = useState<ISellingModel | null>(null);
+    const [editSellingModel, setEditSellingModel] = useState<PricingModel | null>(null);
     const [openSellingModelEditor, setOpenSellingModelEditor] = useState(false);
 
-    const [resourceTypes, setResourceTypes] = useState<IResourceType[]>([]);
+    const [resourceTypes, setResourceTypes] = useState<ResourceType[]>([]);
 
     const handleSearch = () => {
 
@@ -115,7 +115,7 @@ function SellingModelView(props: ManageResourceTypesViewProps) {
                 confirmationText: i18next.t('buttons.yes'),
                 cancellationText: i18next.t('buttons.no')
             }).then(() => {
-                request().delete('/resourcetype/' + selectedSellingModel._id).then((res) => {
+                request().delete('/resourcetype/' + selectedSellingModel.id).then((res) => {
                     handleSearch();
                     notify.success(i18next.t('SellingModelView.msgResourceDeleted'));
                 }).catch((err) => {
@@ -184,7 +184,7 @@ function SellingModelView(props: ManageResourceTypesViewProps) {
             <Box sx={{ flexGrow: 1, width: '100%', height: '100%', px: 2 }} ref={parentRef}>
                 <StyledReactDataGrid
                     handle={setGridRef}
-                    idProperty="_id"
+                    idProperty="id"
                     columns={columns}
                     style={{ height: parentHeight - 5 }}
                     dataSource={sellingModelRows}

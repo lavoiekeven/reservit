@@ -1,6 +1,6 @@
-import { PricingModel } from './../../types/PricingModel.d';
-import { BooleanData, StringData, ComboBoxData, LengthData, NumberData, Data, Resource } from './../../types/Resource';
-import { ScheduleAvailability } from './../../types/ScheduleAvailability';
+import { PricingModel } from '../../types/PricingModel';
+import { BooleanData, StringData, ComboBoxData, LengthData, NumberData, Data, Resource } from '../../types/Resource';
+import { ScheduleAvailability } from '../../types/ScheduleAvailability';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { authenticateJWT } from '../../tools/jwtTool'
@@ -8,6 +8,7 @@ const router = Router();
 import db from '../../db';
 import moment from 'moment';
 import { PoolClient } from 'pg';
+const requestIp = require('request-ip');
 
 router.post('/', async (req: Request, res: Response) => {
     let filter: any = req.body;

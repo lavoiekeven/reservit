@@ -6,13 +6,13 @@ import i18next from 'i18next';
 import { Trans } from 'react-i18next';
 import { useNotify } from '../../Notify/NotifyProvider';
 import { useEffect } from 'react';
-import { IBooleanData, IComboBoxData, IComboBoxMultipleData, IData, IDataModel, ILengthData, INumberData, IResource, IStringData, ISurfaceData, IVolumeData } from '../../../data/IResource';
+import { BooleanData, ComboBoxData, ComboBoxMultipleData, Data, DataModel, LengthData, NumberData, Resource, StringData, SurfaceData, VolumeData } from '../../../types/Resource';
 import AddIcon from '@mui/icons-material/Add'
 import DeleteIcon from '@mui/icons-material/Delete';
-import { IResourceType } from '../../../data/IResource';
+import { ResourceType } from '../../../types/Resource';
 import { DataEditor } from './DataEditor';
 import ListPicker from './ListPicker';
-import { ISellingModel } from '../../../data/ISellingModel';
+import { PricingModel } from '../../../types/PricingModel';
 import moment from 'moment';
 import { makeResourceDatas } from '../../../helpers/ResourceMaker';
 
@@ -29,43 +29,43 @@ const MenuProps = {
 
 export interface ResourcesEditorModalProps {
     open?: boolean,
-    onSave?: (object: IResource) => void,
+    onSave?: (object: Resource) => void,
     onAbort?: () => void,
-    editResource?: IResource | null,
-    resourceTypes: IResourceType[],
-    sellingModels: ISellingModel[]
+    editResource?: Resource | null,
+    resourceTypes: ResourceType[],
+    sellingModels: PricingModel[]
 }
 
 const ResourcesEditorModal = (props: ResourcesEditorModalProps) => {
     const notify = useNotify();
-    const emptyFormData: IResource = {
-        _id: '',
+    const emptyFormData: Resource = {
+        id: '',
         name: '',
         description: '',
-        resourceType_id: '',
+        resource_type_id: '',
         active: true,
-        datas: {}
+        specs: {}
     }
 
     const [errors, setErrors] = useState<string[]>([]);
 
-    const [formData, setFormData] = useState<IResource>(emptyFormData);
-    const [selectedResourceType, setSelectedResourceType] = useState<IResourceType | null>(null);
+    const [formData, setFormData] = useState<Resource>(emptyFormData);
+    const [selectedResourceType, setSelectedResourceType] = useState<ResourceType | null>(null);
 
     const isEdition = (props.editResource) ? true : false;
 
-    const loadResource = (resource: IResource) => {
-        if (resource._id) {
-            const resourceType = props.resourceTypes.find(item => item._id === resource.resourceType_id);
-            const datas = makeResourceDatas(resourceType);
+    const loadResource = (resource: Resource) => {
+        if (resource.id) {
+            const resourceType = props.resourceTypes.find(item => item.id === resource.resource_type_id);
+            const specs = makeResourceDatas(resourceType);
             const formData = { ...emptyFormData, ...resource };
             //Adding possibly missing resource specification or remove deprecated ones.
-            formData.datas = {};
-            Object.keys(datas).forEach(key => {
-                if (resource.datas[key])
-                    formData.datas[key] = resource.datas[key];
+            formData.specs = {};
+            Object.keys(specs).forEach(key => {
+                if (resource.specs[key])
+                    formData.specs[key] = resource.specs[key];
                 else
-                    formData.datas[key] = datas[key];
+                    formData.specs[key] = specs[key];
             })
 
             setSelectedResourceType(resourceType ? resourceType : null);
@@ -93,12 +93,12 @@ const ResourcesEditorModal = (props: ResourcesEditorModalProps) => {
     }
 
     const handleSubmit = (e: React.FormEvent | null) => {
-        const resourceToPost: IResource = {
+        const resourceToPost: Resource = {
             ...formData
         };
 
-        if (formData._id)
-            resourceToPost._id = formData._id;
+        if (formData.id)
+            resourceToPost.id = formData.id;
 
         let newErrors: string[] = [];
         if (!formData.name)
@@ -112,8 +112,8 @@ const ResourcesEditorModal = (props: ResourcesEditorModalProps) => {
 
         request()['post']('/resource', { resource: resourceToPost }).then((res) => {
             let createdResource = resourceToPost;
-            if (!createdResource._id) {
-                createdResource._id = res.data._id;
+            if (!createdResource.id) {
+                createdResource.id = res.data.id;
             }
             if (props.onSave)
                 props.onSave(createdResource);
@@ -148,9 +148,9 @@ const ResourcesEditorModal = (props: ResourcesEditorModalProps) => {
             field = event.target.name;
         newFormData[field] = event.target.value;
 
-        let resourceType = props.resourceTypes.find(item => item._id === event.target.value);
+        let resourceType = props.resourceTypes.find(item => item.id === event.target.value);
         setSelectedResourceType(resourceType ? resourceType : null);
-        newFormData.datas = makeResourceDatas(resourceType);
+        newFormData.specs = makeResourceDatas(resourceType);
 
         setFormData(newFormData);
     }
@@ -161,20 +161,20 @@ const ResourcesEditorModal = (props: ResourcesEditorModalProps) => {
         setFormData(newFormData);
     }
 
-    const handleDataChange = (key: string, newData: IData) => {
+    const handleDataChange = (key: string, newData: Data) => {
         const newFormData: any = { ...formData };
-        newFormData.datas[key] = newData;
+        newFormData.specs[key] = newData;
         setFormData(newFormData);
 
     }
 
-    const getDataModel = (uuid: string): IDataModel => {
+    const getDataModel = (uuid: string): DataModel => {
         if (selectedResourceType) {
-            const dataModel = selectedResourceType.dataModels.find(item => item.uuid === uuid);
+            const dataModel = selectedResourceType.data_models.find(item => item.uuid === uuid);
             if (dataModel)
                 return dataModel;
         }
-        return { uuid: '', order: -1, name: '', type: 'string' }
+        return { uuid: '', name: '', type: 'string' }
     }
 
     const isError = (componentId: string, isRequired: boolean) => {
@@ -183,10 +183,9 @@ const ResourcesEditorModal = (props: ResourcesEditorModalProps) => {
         return false;
     }
 
-    const formatSecondaryText = (sellingModel: ISellingModel) => {
-        return moment(sellingModel.startDate).format('YYYY-MM-DD') + ' ' + i18next.t('SellingModelView.to') + ' ' +
-            moment(sellingModel.endDate).format('YYYY-MM-DD')
-
+    const formatSecondaryText = (pricingModel: PricingModel) => {
+        return moment(pricingModel.start_date).format('YYYY-MM-DD') + ' ' + i18next.t('SellingModelView.to') + ' ' +
+            moment(pricingModel.end_date).format('YYYY-MM-DD')
         return '';
     }
 
@@ -209,9 +208,9 @@ const ResourcesEditorModal = (props: ResourcesEditorModalProps) => {
                                 rows={4} value={formData.description} onChange={handleChange} variant="filled" error={isError('description', true)} />
                         </Grid>
                         <Grid item xs={12}>
-                            <TextField name="resourceType_id" value={formData.resourceType_id} label={i18next.t('ManageResourceView.resourceType')}
+                            <TextField name="resource_type_id" value={formData.resource_type_id} label={i18next.t('ManageResourceView.resourceType')}
                                 onChange={handleTypeChange} select fullWidth size='small'>
-                                {props.resourceTypes.map(item => { return <MenuItem value={item._id}>{item.name}</MenuItem> })}
+                                {props.resourceTypes.map(item => { return <MenuItem value={item.id}>{item.name}</MenuItem> })}
                             </TextField>
                         </Grid>
                     </Grid>
@@ -219,9 +218,9 @@ const ResourcesEditorModal = (props: ResourcesEditorModalProps) => {
                         <Typography variant='overline' color='primary'><Trans i18nKey='ResourceEditor.specification' /></Typography>
                     </Grid>
                     {
-                        Object.keys(formData.datas).length ?
-                            Object.keys(formData.datas).map(key => {
-                                return <DataEditor data={formData.datas[key]} _id={key} dataModel={getDataModel(key)} onChange={handleDataChange}></DataEditor>
+                        Object.keys(formData.specs).length ?
+                            Object.keys(formData.specs).map(key => {
+                                return <DataEditor data={formData.specs[key]} id={key} dataModel={getDataModel(key)} onChange={handleDataChange}></DataEditor>
                             })
                             : <Grid item xs={12}><Typography variant='caption' color='text.disabled'><Trans i18nKey='ResourceEditor.msgNoSpecification' /></Typography></Grid>
                     }

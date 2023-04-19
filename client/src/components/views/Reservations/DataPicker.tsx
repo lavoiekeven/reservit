@@ -2,27 +2,29 @@ import { useTheme } from '@mui/material/styles';
 import { Checkbox, FormControlLabel, Grid, MenuItem, TextField, Paper, Typography, FormControl, InputLabel, ListItemText, OutlinedInput, Select, SelectChangeEvent } from '@mui/material';
 import i18next from 'i18next';
 import React, { ChangeEventHandler } from 'react'
-import { IBooleanData, IComboBoxData, IComboBoxMultipleData, IData, IDataModel, ILengthData, INumberData, IStringData, ISurfaceData, IUNIT_TYPE, IVolumeData } from '../../../data/IResource';
+import { BooleanData, ComboBoxData, ComboBoxMultipleData, Data, DataModel, LengthData, NumberData, StringData, Units, SurfaceData, VolumeData } from '../../../types/Resource';
+
+let UNIT_TYPE = ["mm", "cm", "m", "in", "ft"];
 
 interface Props {
-    _id: string,
-    dataModel: IDataModel,
-    data: IData,
+    id: string,
+    dataModel: DataModel,
+    data: Data,
     active: boolean,
-    onChange: (key: string, newData: IData) => void,
+    onChange: (key: string, newData: Data) => void,
     onActiveChange: (key: string, active: boolean) => void
 }
 
 const BooleanDataPicker = (props: Props) => {
-    const data = props.data as IBooleanData;
+    const data = props.data as BooleanData;
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newData = { ...props.data, value: e.target.value === 'true' ? true : false };
-        props.onChange(props._id, newData);
+        props.onChange(props.id, newData);
     }
 
     const handleActiveChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        props.onActiveChange(props._id, e.target.checked);
+        props.onActiveChange(props.id, e.target.checked);
     }
 
     let sValue = '';
@@ -40,7 +42,7 @@ const BooleanDataPicker = (props: Props) => {
                         <FormControlLabel control={<Checkbox checked={props.active} onChange={handleActiveChange} size='small' />} label={''} />
                     </Grid>
                     <Grid item xs={11}>
-                        <TextField disabled={!props.active} id={props._id} fullWidth label={props.dataModel?.name} size='small'
+                        <TextField disabled={!props.active} id={props.id} fullWidth label={props.dataModel?.name} size='small'
                             value={sValue} onChange={handleChange} select>
                             <MenuItem value=''></MenuItem>
                             <MenuItem value='true'>{i18next.t('OtherOptions.yes')}</MenuItem>
@@ -55,21 +57,21 @@ const BooleanDataPicker = (props: Props) => {
 
 const StringDataPicker = (props: Props) => {
 
-    const data = props.data as IStringData;
+    const data = props.data as StringData;
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newData = { ...props.data, value: e.target.value };
-        props.onChange(props._id, newData);
+        props.onChange(props.id, newData);
     }
 
     const handleActiveChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        props.onActiveChange(props._id, e.target.checked);
+        props.onActiveChange(props.id, e.target.checked);
     }
 
     return (
         <Grid item xs={6}>
             <Paper sx={{ padding: 1 }}>
-                <TextField id={props._id} fullWidth label={props.dataModel.name} size='small'
+                <TextField id={props.id} fullWidth label={props.dataModel.name} size='small'
                     value={data.value} onChange={handleChange} />
             </Paper>
         </Grid>
@@ -77,15 +79,15 @@ const StringDataPicker = (props: Props) => {
 }
 
 const NumberDataPicker = (props: Props) => {
-    const data = props.data as INumberData;
+    const data = props.data as NumberData;
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newData = { ...props.data, value: e.target.value };
-        props.onChange(props._id, newData);
+        props.onChange(props.id, newData);
     }
 
     const handleActiveChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        props.onActiveChange(props._id, e.target.checked);
+        props.onActiveChange(props.id, e.target.checked);
     }
 
     return (
@@ -96,7 +98,7 @@ const NumberDataPicker = (props: Props) => {
                         <FormControlLabel control={<Checkbox checked={props.active} onChange={handleActiveChange} size='small' />} label={''} />
                     </Grid>
                     <Grid item xs={11}>
-                        <TextField disabled={!props.active} id={props._id} fullWidth label={props.dataModel.name} size='small'
+                        <TextField disabled={!props.active} id={props.id} fullWidth label={props.dataModel.name} size='small'
                             value={props.active ? data.value : ''} onChange={handleChange} />
                     </Grid>
                 </Grid>
@@ -108,20 +110,20 @@ const NumberDataPicker = (props: Props) => {
 const LengthDataPicker = (props: Props) => {
 
     const theme = useTheme();
-    const data = props.data as ILengthData;
+    const data = props.data as LengthData;
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newData = { ...props.data, value: e.target.value };
-        props.onChange(props._id, newData);
+        props.onChange(props.id, newData);
     }
 
     const handleUnitChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newData = { ...props.data, unit: e.target.value };
-        props.onChange(props._id, newData);
+        props.onChange(props.id, newData);
     }
 
     const handleActiveChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        props.onActiveChange(props._id, e.target.checked);
+        props.onActiveChange(props.id, e.target.checked);
     }
 
     return (
@@ -129,14 +131,14 @@ const LengthDataPicker = (props: Props) => {
             <Paper sx={{ padding: 1 }}>
                 <Grid container>
                     <Grid item xs={8}>
-                        <TextField id={props._id} fullWidth label={props.dataModel.name} size='small'
+                        <TextField id={props.id} fullWidth label={props.dataModel.name} size='small'
                             value={data.value} onChange={handleChange} />
                     </Grid>
                     <Grid item xs={4}>
                         <TextField name="defaultUnit" fullWidth size='small'
                             value={data.unit}
                             onChange={handleUnitChange} select>
-                            {IUNIT_TYPE.map(item => <MenuItem key={item} value={item}>{item}</MenuItem>)}
+                            {UNIT_TYPE.map(item => <MenuItem key={item} value={item}>{item}</MenuItem>)}
                         </TextField>
                     </Grid>
                 </Grid>
@@ -147,20 +149,20 @@ const LengthDataPicker = (props: Props) => {
 
 const SurfaceDataPicker = (props: Props) => {
     const theme = useTheme();
-    const data = props.data as ISurfaceData;
+    const data = props.data as SurfaceData;
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newData = { ...props.data, [e.target.id]: e.target.value };
-        props.onChange(props._id, newData);
+        props.onChange(props.id, newData);
     }
 
     const handleUnitChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newData = { ...props.data, unit: e.target.value };
-        props.onChange(props._id, newData);
+        props.onChange(props.id, newData);
     }
 
     const handleActiveChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        props.onActiveChange(props._id, e.target.checked);
+        props.onActiveChange(props.id, e.target.checked);
     }
 
     return (
@@ -182,7 +184,7 @@ const SurfaceDataPicker = (props: Props) => {
                         <TextField name="defaultUnit" fullWidth size='small'
                             value={data.unit}
                             onChange={handleUnitChange} select>
-                            {IUNIT_TYPE.map(item => <MenuItem key={item} value={item}>{item}</MenuItem>)}
+                            {UNIT_TYPE.map(item => <MenuItem key={item} value={item}>{item}</MenuItem>)}
                         </TextField>
                     </Grid>
                 </Grid>
@@ -193,20 +195,20 @@ const SurfaceDataPicker = (props: Props) => {
 
 const VolumeDataPicker = (props: Props) => {
     const theme = useTheme();
-    const data = props.data as IVolumeData;
+    const data = props.data as VolumeData;
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newData = { ...props.data, [e.target.id]: e.target.value };
-        props.onChange(props._id, newData);
+        props.onChange(props.id, newData);
     }
 
     const handleUnitChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newData = { ...props.data, unit: e.target.value };
-        props.onChange(props._id, newData);
+        props.onChange(props.id, newData);
     }
 
     const handleActiveChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        props.onActiveChange(props._id, e.target.checked);
+        props.onActiveChange(props.id, e.target.checked);
     }
 
     return (
@@ -232,7 +234,7 @@ const VolumeDataPicker = (props: Props) => {
                         <TextField name="defaultUnit" fullWidth size='small'
                             value={data.unit}
                             onChange={handleUnitChange} select>
-                            {IUNIT_TYPE.map(item => <MenuItem key={item} value={item}>{item}</MenuItem>)}
+                            {UNIT_TYPE.map(item => <MenuItem key={item} value={item}>{item}</MenuItem>)}
                         </TextField>
                     </Grid>
                 </Grid>
@@ -242,15 +244,15 @@ const VolumeDataPicker = (props: Props) => {
 }
 
 const ComboBoxDataPicker = (props: Props) => {
-    const data = props.data as IComboBoxData;
+    const data = props.data as ComboBoxData;
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newData = { ...props.data, value: e.target.value };
-        props.onChange(props._id, newData);
+        props.onChange(props.id, newData);
     }
 
     const handleActiveChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        props.onActiveChange(props._id, e.target.checked);
+        props.onActiveChange(props.id, e.target.checked);
     }
 
     return (
@@ -261,7 +263,7 @@ const ComboBoxDataPicker = (props: Props) => {
                         <FormControlLabel control={<Checkbox checked={props.active} onChange={handleActiveChange} size='small' />} label={''} />
                     </Grid>
                     <Grid item xs={11}>
-                        <TextField disabled={!props.active} id={props._id} fullWidth label={props.dataModel?.name} size='small'
+                        <TextField disabled={!props.active} id={props.id} fullWidth label={props.dataModel?.name} size='small'
                             value={props.active ? data.value : ''} onChange={handleChange} select>
                             <MenuItem value=''></MenuItem>
                             {props.dataModel.values?.map(item => {
@@ -289,15 +291,15 @@ const ComboBoxMultipleDataPicker = (props: Props) => {
         },
     };
 
-    const data = props.data as IComboBoxMultipleData;
+    const data = props.data as ComboBoxMultipleData;
 
     const handleChange = (e: SelectChangeEvent<string[]>) => {
         const newData = { ...props.data, value: e.target.value };
-        props.onChange(props._id, newData);
+        props.onChange(props.id, newData);
     }
 
     const handleActiveChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        props.onActiveChange(props._id, e.target.checked);
+        props.onActiveChange(props.id, e.target.checked);
     }
 
     return (
@@ -305,7 +307,7 @@ const ComboBoxMultipleDataPicker = (props: Props) => {
             <Paper sx={{ padding: 1 }}>
                 <FormControl fullWidth size='small'>
                     <InputLabel id='cbm'>{props.dataModel?.name}</InputLabel>
-                    <Select size='small' fullWidth labelId='cbm' id={props._id} multiple value={data.value ? data.value : []} onChange={handleChange}
+                    <Select size='small' fullWidth labelId='cbm' id={props.id} multiple value={data.value ? data.value : []} onChange={handleChange}
                         input={<OutlinedInput label={props.dataModel?.name} />} renderValue={(selected) => selected.join(', ')} MenuProps={MenuProps}>
                         {props.dataModel.values?.map((item) => (
                             <MenuItem key={item} value={item}>

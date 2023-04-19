@@ -1,4 +1,3 @@
-import { addReservationToSchedule, updateResourceSchedules } from './../../service/ScheduleManager';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { authenticateJWT } from '../../tools/jwtTool'

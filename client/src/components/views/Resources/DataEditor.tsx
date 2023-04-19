@@ -2,21 +2,21 @@ import { useTheme } from '@mui/material/styles';
 import { Checkbox, FormControlLabel, Grid, MenuItem, TextField, Paper, Typography, FormControl, InputLabel, ListItemText, OutlinedInput, Select, SelectChangeEvent } from '@mui/material';
 import i18next from 'i18next';
 import React, { ChangeEventHandler } from 'react'
-import { IBooleanData, IComboBoxData, IComboBoxMultipleData, IData, IDataModel, ILengthData, INumberData, IStringData, ISurfaceData, IUNIT_TYPE, IVolumeData } from '../../../data/IResource';
+import { BooleanData, ComboBoxData, ComboBoxMultipleData, Data, DataModel, LengthData, NumberData, StringData, SurfaceData, VolumeData } from '../../../types/Resource';
 
 interface Props {
-    _id: string,
-    dataModel: IDataModel,
-    data: IData,
-    onChange: (key: string, newData: IData) => void
+    id: string,
+    dataModel: DataModel,
+    data: Data,
+    onChange: (key: string, newData: Data) => void
 }
 
 const BooleanDataEditor = (props: Props) => {
-    const data = props.data as IBooleanData;
+    const data = props.data as BooleanData;
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newData = { ...props.data, value: e.target.checked };
-        props.onChange(props._id, newData);
+        props.onChange(props.id, newData);
     }
 
     return (
@@ -30,17 +30,17 @@ const BooleanDataEditor = (props: Props) => {
 
 const StringDataEditor = (props: Props) => {
 
-    const data = props.data as IStringData;
+    const data = props.data as StringData;
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newData = { ...props.data, value: e.target.value };
-        props.onChange(props._id, newData);
+        props.onChange(props.id, newData);
     }
 
     return (
         <Grid item xs={6}>
             <Paper sx={{ padding: 1 }}>
-                <TextField id={props._id} fullWidth label={props.dataModel.name} size='small'
+                <TextField id={props.id} fullWidth label={props.dataModel.name} size='small'
                     value={data.value} onChange={handleChange} />
             </Paper>
         </Grid>
@@ -48,17 +48,17 @@ const StringDataEditor = (props: Props) => {
 }
 
 const NumberDataEditor = (props: Props) => {
-    const data = props.data as INumberData;
+    const data = props.data as NumberData;
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newData = { ...props.data, value: e.target.value };
-        props.onChange(props._id, newData);
+        props.onChange(props.id, newData);
     }
 
     return (
         <Grid item xs={6}>
             <Paper sx={{ padding: 1 }}>
-                <TextField id={props._id} fullWidth label={props.dataModel.name} size='small'
+                <TextField id={props.id} fullWidth label={props.dataModel.name} size='small'
                     value={data.value} onChange={handleChange} />
             </Paper>
         </Grid>
@@ -68,16 +68,16 @@ const NumberDataEditor = (props: Props) => {
 const LengthDataEditor = (props: Props) => {
 
     const theme = useTheme();
-    const data = props.data as ILengthData;
+    const data = props.data as LengthData;
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newData = { ...props.data, value: e.target.value };
-        props.onChange(props._id, newData);
+        props.onChange(props.id, newData);
     }
 
     const handleUnitChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newData = { ...props.data, unit: e.target.value };
-        props.onChange(props._id, newData);
+        props.onChange(props.id, newData);
     }
 
     return (
@@ -85,7 +85,7 @@ const LengthDataEditor = (props: Props) => {
             <Paper sx={{ padding: 1 }}>
                 <Grid container>
                     <Grid item xs={8}>
-                        <TextField id={props._id} fullWidth label={props.dataModel.name} size='small'
+                        <TextField id={props.id} fullWidth label={props.dataModel.name} size='small'
                             value={data.value} onChange={handleChange} />
                     </Grid>
                     <Grid item xs={4}>
@@ -103,16 +103,16 @@ const LengthDataEditor = (props: Props) => {
 
 const SurfaceDataEditor = (props: Props) => {
     const theme = useTheme();
-    const data = props.data as ISurfaceData;
+    const data = props.data as SurfaceData;
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newData = { ...props.data, [e.target.id]: e.target.value };
-        props.onChange(props._id, newData);
+        props.onChange(props.id, newData);
     }
 
     const handleUnitChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newData = { ...props.data, unit: e.target.value };
-        props.onChange(props._id, newData);
+        props.onChange(props.id, newData);
     }
 
     return (
@@ -145,16 +145,16 @@ const SurfaceDataEditor = (props: Props) => {
 
 const VolumeDataEditor = (props: Props) => {
     const theme = useTheme();
-    const data = props.data as IVolumeData;
+    const data = props.data as VolumeData;
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newData = { ...props.data, [e.target.id]: e.target.value };
-        props.onChange(props._id, newData);
+        props.onChange(props.id, newData);
     }
 
     const handleUnitChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newData = { ...props.data, unit: e.target.value };
-        props.onChange(props._id, newData);
+        props.onChange(props.id, newData);
     }
 
     return (
@@ -190,17 +190,17 @@ const VolumeDataEditor = (props: Props) => {
 }
 
 const ComboBoxDataEditor = (props: Props) => {
-    const data = props.data as IComboBoxData;
+    const data = props.data as ComboBoxData;
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newData = { ...props.data, value: e.target.value };
-        props.onChange(props._id, newData);
+        props.onChange(props.id, newData);
     }
 
     return (
         <Grid item xs={6}>
             <Paper sx={{ padding: 1 }}>
-                <TextField id={props._id} fullWidth label={props.dataModel?.name} size='small'
+                <TextField id={props.id} fullWidth label={props.dataModel?.name} size='small'
                     value={data.value} onChange={handleChange} select>
                     {props.dataModel.values?.map(item => {
                         return <MenuItem value={item}>{item}</MenuItem>;
@@ -223,11 +223,11 @@ const ComboBoxMultipleDataEditor = (props: Props) => {
         },
     };
 
-    const data = props.data as IComboBoxMultipleData;
+    const data = props.data as ComboBoxMultipleData;
 
     const handleChange = (e: SelectChangeEvent<string[]>) => {
         const newData = { ...props.data, value: e.target.value };
-        props.onChange(props._id, newData);
+        props.onChange(props.id, newData);
     }
 
     return (
@@ -235,7 +235,7 @@ const ComboBoxMultipleDataEditor = (props: Props) => {
             <Paper sx={{ padding: 1 }}>
                 <FormControl fullWidth size='small'>
                     <InputLabel id='cbm'>{props.dataModel?.name}</InputLabel>
-                    <Select size='small' fullWidth labelId='cbm' id={props._id} multiple value={data.value ? data.value : []} onChange={handleChange}
+                    <Select size='small' fullWidth labelId='cbm' id={props.id} multiple value={data.value ? data.value : []} onChange={handleChange}
                         input={<OutlinedInput label={props.dataModel?.name} />} renderValue={(selected) => selected.join(', ')} MenuProps={MenuProps}>
                         {props.dataModel.values?.map((item) => (
                             <MenuItem key={item} value={item}>

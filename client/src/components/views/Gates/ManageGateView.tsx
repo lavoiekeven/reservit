@@ -4,13 +4,13 @@ import Header from '../../Header';
 import i18next from 'i18next';
 import { Trans } from 'react-i18next';
 import { useState } from 'react';
-import { IUser } from '../../../data/IUser';
+import { User } from '../../../types/User';
 import { useNotify } from '../../Notify/NotifyProvider'
 import request from '../../../helpers/myAxios'
 import { useRef } from 'react';
 import { useEffect } from 'react';
 import GateEditorModal from './GateEditorModal';
-import { IGate } from '../../../data/IGate';
+import { Gate } from '../../../types/Gate';
 import EditIcon from '@mui/icons-material/Edit';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -25,9 +25,9 @@ function ManageGateView(props: ManageGateViewProps) {
     const notify = useNotify();
     //const confirm = useConfirm();
 
-    const [gates, setGates] = useState<IGate[]>([]);
+    const [gates, setGates] = useState<Gate[]>([]);
 
-    const [editGate, setEditGate] = useState<IGate | null>(null);
+    const [editGate, setEditGate] = useState<Gate | null>(null);
     const [openGateEditor, setOpenGateEditor] = useState(false);
 
     const update = () => {
@@ -53,13 +53,13 @@ function ManageGateView(props: ManageGateViewProps) {
         setOpenGateEditor(true);
     }
 
-    const handleDelete = (e: React.MouseEvent<HTMLElement>, gate: IGate) => {
+    const handleDelete = (e: React.MouseEvent<HTMLElement>, gate: Gate) => {
         /*confirm({
             description: i18next.t('GateEditor.msgConfirmDelete'),
             confirmationText: i18next.t('buttons.yes'),
             cancellationText: i18next.t('buttons.no')
         }).then(() => {
-            request().delete('/gate/' + gate._id).then((res) => {
+            request().delete('/gate/' + gate.id).then((res) => {
                 update();
             }).catch((err) => {
                 console.error(err);
@@ -67,22 +67,22 @@ function ManageGateView(props: ManageGateViewProps) {
         })*/
     }
 
-    const handleEdit = (e: React.MouseEvent<HTMLElement>, gate: IGate) => {
+    const handleEdit = (e: React.MouseEvent<HTMLElement>, gate: Gate) => {
 
     }
 
-    const handleGateOpen = (e: React.MouseEvent<HTMLElement>, gate: IGate) => {
+    const handleGateOpen = (e: React.MouseEvent<HTMLElement>, gate: Gate) => {
         e.preventDefault();
-        request().post('/gate/' + gate._id, { action: 'OPEN' }).then((res) => {
+        request().post('/gate/' + gate.id, { action: 'OPEN' }).then((res) => {
             update();
         }).catch((err) => {
             console.error(err);
         });
     }
 
-    const handleGateClose = (e: React.MouseEvent<HTMLElement>, gate: IGate) => {
+    const handleGateClose = (e: React.MouseEvent<HTMLElement>, gate: Gate) => {
         e.preventDefault();
-        request().post('/gate/' + gate._id, { action: 'CLOSE' }).then((res) => {
+        request().post('/gate/' + gate.id, { action: 'CLOSE' }).then((res) => {
             update();
         }).catch((err) => {
             console.error(err);

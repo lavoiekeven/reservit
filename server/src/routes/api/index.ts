@@ -18,7 +18,7 @@ router.use('/user', User);
 router.use('/gate', Gate);
 router.use('/reservation', Reservation);
 router.use('/resource', Resource);
-router.use('/findresourceschedule', FindResource);
+router.use('/find', FindResource);
 router.use('/resourcetype', ResourceType);
 router.use('/schedule', Schedule);
 router.use('/pricingmodel', PricingModel);

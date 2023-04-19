@@ -130,7 +130,7 @@
         "allocationType": "Fréquence de location",
         "resourceType": "Type",
         "active": "Statut",
-        "sellingModel": "Modèles de vente",
+        "pricingModel": "Modèles de vente",
         "msgNoSellingModelSelected": "Aucun modèle n'est sélectionné",
         "sellingModels": "Modèle de vente"
     },

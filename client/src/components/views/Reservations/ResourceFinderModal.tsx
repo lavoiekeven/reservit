@@ -6,11 +6,11 @@ import i18next from 'i18next';
 import { Trans } from 'react-i18next';
 import { useNotify } from '../../Notify/NotifyProvider';
 import { useEffect } from 'react';
-import { IGate } from '../../../data/IGate';
-import { IReservation } from '../../../data/IReservation';
+import { Gate } from '../../../types/Gate';
+import { Reservation } from '../../../types/Reservation';
 import { makeStyles } from '../../hooks/makeStyles';
-import { IData, IDataModel, IResource, IResourceType } from '../../../data/IResource';
-import { ISellingModel } from '../../../data/ISellingModel';
+import { Data, DataModel, Resource, ResourceType } from '../../../types/Resource';
+import { PricingModel } from '../../../types/PricingModel';
 import moment from 'moment';
 import { Country, State, City } from 'country-state-city';
 
@@ -26,9 +26,9 @@ export interface Props {
     open?: boolean,
     scheduledDate?: Date,
     duration?: number,
-    onSelect?: (resource: IResource, startDate: Date, duration: number, sellingModel: ISellingModel) => void,
+    onSelect?: (resource: Resource, startDate: Date, duration: number, pricingModel: PricingModel) => void,
     onAbort?: () => void,
-    resourceType: IResourceType | null
+    resourceType: ResourceType | null
 }
 
 const ResourceFinderModal = (props: Props) => {
@@ -36,19 +36,19 @@ const ResourceFinderModal = (props: Props) => {
     const emptyFormData: any = {
         scheduledDate: new Date(),
         duration: 1,
-        datas: {}
+        specs: {}
     }
 
     const [errors, setErrors] = useState<string[]>([]);
     const [formData, setFormData] = useState<any>(emptyFormData);
-    const [availableResources, setAvailableResources] = useState<IResource[]>([]);
-    const [sellingModel, setSellingModel] = useState<ISellingModel | null>(null);
+    const [availableResources, setAvailableResources] = useState<Resource[]>([]);
+    const [pricingModel, setSellingModel] = useState<PricingModel | null>(null);
 
     useEffect(() => {
         setFormData({
             scheduledDate: props.scheduledDate ? props.scheduledDate : formData.scheduledDate,
             duration: props.duration ? props.duration : formData.duration,
-            datas: makeResourceDatas(props.resourceType)
+            specs: makeResourceDatas(props.resourceType)
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [props.open])
@@ -83,13 +83,13 @@ const ResourceFinderModal = (props: Props) => {
         const filter: any = {
             scheduledDate: formData.scheduledDate,
             duration: formData.duration,
-            resourceType_id: props.resourceType?._id,
-            datas: {}
+            resource_type_id: props.resourceType?.id,
+            specs: {}
         }
 
-        Object.keys(formData.datas).forEach(key => {
-            if (formData.datas[key].active) {
-                filter.datas[key] = formData.datas[key];
+        Object.keys(formData.specs).forEach(key => {
+            if (formData.specs[key].active) {
+                filter.specs[key] = formData.specs[key];
             }
         })
 
@@ -100,7 +100,7 @@ const ResourceFinderModal = (props: Props) => {
             }
             else {
                 setAvailableResources(res.data.resources);
-                setSellingModel(res.data.sellingModel);
+                setSellingModel(res.data.pricingModel);
             }
         }).catch((err) => {
             notify.error(err.message);
@@ -127,26 +127,26 @@ const ResourceFinderModal = (props: Props) => {
         setFormData(newFormData);
     }
 
-    const handleDataChange = (key: string, newData: IData) => {
+    const handleDataChange = (key: string, newData: Data) => {
         const newFormData: any = { ...formData };
-        newFormData.datas[key] = newData;
+        newFormData.specs[key] = newData;
         setFormData(newFormData);
 
     }
 
     const handleActiveDataChange = (key: string, active: boolean) => {
         const newFormData: any = { ...formData };
-        newFormData.datas[key].active = active;
+        newFormData.specs[key].active = active;
         setFormData(newFormData);
     }
 
-    const getDataModel = (uuid: string): IDataModel => {
+    const getDataModel = (uuid: string): DataModel => {
         if (props.resourceType) {
-            const dataModel = props.resourceType.dataModels.find(item => item.uuid === uuid);
+            const dataModel = props.resourceType.data_models.find(item => item.uuid === uuid);
             if (dataModel)
                 return dataModel;
         }
-        return { uuid: '', order: -1, name: '', type: 'string' }
+        return { uuid: '', name: '', type: 'string' }
     }
 
     const isError = (componentId: string) => {
@@ -156,14 +156,14 @@ const ResourceFinderModal = (props: Props) => {
     let resourceOptions: any[] = [];
 
     if (props.resourceType) {
-        resourceOptions = Object.keys(formData.datas).map(key => {
-            return <DataPicker data={formData.datas[key]} _id={key} dataModel={getDataModel(key)} onChange={handleDataChange} active={formData.datas[key].active ? true : false} onActiveChange={handleActiveDataChange}></DataPicker>
+        resourceOptions = Object.keys(formData.specs).map(key => {
+            return <DataPicker data={formData.specs[key]} id={key} dataModel={getDataModel(key)} onChange={handleDataChange} active={formData.specs[key].active ? true : false} onActiveChange={handleActiveDataChange}></DataPicker>
         })
     }
 
-    const handleSelect = (resource: IResource) => {
-        if (props.onSelect && sellingModel)
-            props.onSelect(resource, formData.scheduledDate, formData.duration, sellingModel);
+    const handleSelect = (resource: Resource) => {
+        if (props.onSelect && pricingModel)
+            props.onSelect(resource, formData.scheduledDate, formData.duration, pricingModel);
         handleClear();
     }
 

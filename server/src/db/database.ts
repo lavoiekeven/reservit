@@ -64,6 +64,13 @@ export const validateDatabase = async () => {
       creation_date TIMESTAMPTZ NOT NULL DEFAULT NOW())`
     );
 
+    // TABLE reservation_inprogress
+    await client.query(
+      `CREATE TABLE IF NOT EXISTS ${schemaName}.reservation_inprogress(id TEXT DEFAULT uuid_generate_v4(), resource_id TEXT NOT NULL, 
+      client_ip_address TEXT NOT NULL, start_date timestamptz, end_date timestamptz, expiration_date timestamptz, 
+      creation_date TIMESTAMPTZ NOT NULL DEFAULT NOW())`
+    );
+
     // TABLE PricingModel
     await client.query(
       `CREATE TABLE IF NOT EXISTS ${schemaName}.pricing_model(id TEXT DEFAULT uuid_generate_v4(), name text NOT NULL, description text,
