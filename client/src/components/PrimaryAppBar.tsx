@@ -106,7 +106,7 @@ const PrimaryAppBar = (props: PrimaryAppBarProps) => {
     }
 
     const loggedUser = getLoggedUser();
-    const loggerName = loggedUser ? (loggedUser.firstName + ' ' + loggedUser.lastName) : '';
+    const loggerName = loggedUser ? (loggedUser.first_name + ' ' + loggedUser.last_name) : '';
 
     const menuId = 'primary-search-account-menu';
     const renderMenu = (

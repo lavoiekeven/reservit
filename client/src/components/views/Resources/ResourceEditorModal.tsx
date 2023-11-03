@@ -44,6 +44,7 @@ const ResourcesEditorModal = (props: ResourcesEditorModalProps) => {
         description: '',
         resource_type_id: '',
         active: true,
+        pricing_model_ids: [],
         specs: {}
     }
 
@@ -110,7 +111,7 @@ const ResourcesEditorModal = (props: ResourcesEditorModalProps) => {
             return;
         }
 
-        request()['post']('/resource', { resource: resourceToPost }).then((res) => {
+        request()['post']('/resource', resourceToPost).then((res) => {
             let createdResource = resourceToPost;
             if (!createdResource.id) {
                 createdResource.id = res.data.id;

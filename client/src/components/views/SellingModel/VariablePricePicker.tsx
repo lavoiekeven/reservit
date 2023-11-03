@@ -6,8 +6,8 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import { useState } from 'react';
 
 type Props = {
-    prices: { startDayMonth: string, price: number }[],
-    onChange: (newPrices: { startDayMonth: string, price: number }[]) => void
+    prices: { start_date: Date, end_date: Date, unit_price: number }[],
+    onChange: (newPrices: { start_date: Date, end_date: Date, unit_price: number }[]) => void
 };
 
 const VariablePricePicker = (props: Props) => {
@@ -17,7 +17,7 @@ const VariablePricePicker = (props: Props) => {
     const [price, setPrice] = useState<any>(0);
 
     const handleAddPrice = () => {
-        let newPrices = [...props.prices];
+        /*let newPrices = [...props.prices];
         let found = false;
         newPrices.forEach((item: any) => {
             if (item.startDayMonth === month.toString() + "/" + day.toString()) {
@@ -37,7 +37,7 @@ const VariablePricePicker = (props: Props) => {
                 return cp;
             });
         }
-        props.onChange(newPrices);
+        props.onChange(newPrices);*/
     }
 
     const handleRemovePrice = (startDayMonth: string) => {
@@ -56,7 +56,7 @@ const VariablePricePicker = (props: Props) => {
                 <Typography variant='caption' color='text.secondary'>{i18next.t('SellingModelEditor.variablePrices')}</Typography>
             </Grid>
             <List sx={{ minHeight: 200 }}>
-                {
+                {/*
                     props.prices.length ?
                         props.prices.map(({ startDayMonth, price }) => {
                             return <ListItem secondaryAction={<IconButton edge="end" aria-label="delete" onClick={e => handleRemovePrice(startDayMonth)}><DeleteIcon /></IconButton>}
@@ -68,7 +68,7 @@ const VariablePricePicker = (props: Props) => {
                         <ListItem dense>
                             <ListItemText primary={i18next.t('SellingModelEditor.msgAddPrice')} sx={{ color: 'text.disabled' }} />
                         </ListItem>
-                }
+                    */}
             </List>
             <Grid container xs={12} sx={{ borderTop: 1, pt: 1, borderColor: 'text.disabled' }}>
                 <Grid item xs={3}>

@@ -86,7 +86,7 @@ const GateEditorModal = (props: UserEditorModalProps) => {
             return;
         }
 
-        request()['post']('/gate', { gate: gateToPost }).then((res) => {
+        request()['post']('/gate', gateToPost).then((res) => {
             let createdGate = gateToPost;
             if (!createdGate.id) {
                 createdGate.id = res.data.id;

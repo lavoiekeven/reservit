@@ -4,6 +4,8 @@ import i18next from 'i18next';
 import React, { ChangeEventHandler } from 'react'
 import { BooleanData, ComboBoxData, ComboBoxMultipleData, Data, DataModel, LengthData, NumberData, StringData, SurfaceData, VolumeData } from '../../../types/Resource';
 
+const UNIT_TYPE = ["mm", "cm", "m", "in", "ft"];
+
 interface Props {
     id: string,
     dataModel: DataModel,
@@ -92,7 +94,7 @@ const LengthDataEditor = (props: Props) => {
                         <TextField name="defaultUnit" fullWidth size='small'
                             value={data.unit}
                             onChange={handleUnitChange} select>
-                            {IUNIT_TYPE.map(item => <MenuItem key={item} value={item}>{item}</MenuItem>)}
+                            {UNIT_TYPE.map(item => <MenuItem key={item} value={item}>{item}</MenuItem>)}
                         </TextField>
                     </Grid>
                 </Grid>
@@ -134,7 +136,7 @@ const SurfaceDataEditor = (props: Props) => {
                         <TextField name="defaultUnit" fullWidth size='small'
                             value={data.unit}
                             onChange={handleUnitChange} select>
-                            {IUNIT_TYPE.map(item => <MenuItem key={item} value={item}>{item}</MenuItem>)}
+                            {UNIT_TYPE.map(item => <MenuItem key={item} value={item}>{item}</MenuItem>)}
                         </TextField>
                     </Grid>
                 </Grid>
@@ -180,7 +182,7 @@ const VolumeDataEditor = (props: Props) => {
                         <TextField name="defaultUnit" fullWidth size='small'
                             value={data.unit}
                             onChange={handleUnitChange} select>
-                            {IUNIT_TYPE.map(item => <MenuItem key={item} value={item}>{item}</MenuItem>)}
+                            {UNIT_TYPE.map(item => <MenuItem key={item} value={item}>{item}</MenuItem>)}
                         </TextField>
                     </Grid>
                 </Grid>

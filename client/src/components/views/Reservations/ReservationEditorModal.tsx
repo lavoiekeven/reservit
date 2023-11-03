@@ -35,14 +35,14 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
     const confirm = useConfirm();
     const emptyFormData: Reservation = {
         id: '',
-        scheduledDate: moment().startOf('day').toDate(),
-        duration: 1,
+        start_date: moment().startOf('day').toDate(),
+        end_date: moment().startOf('day').add(1, 'day').toDate(),
         resource_id: '',
         resource_type_id: '',
-        billingAddress: {
+        billing_address: {
             id: '',
-            firstName: '',
-            lastName: '',
+            first_name: '',
+            last_name: '',
             address1: '',
             address2: '',
             email: '',
@@ -52,15 +52,14 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
             zipcode: '',
             phone: ''
         },
-        paymentHistory: [],
-        paymentStatus: 'unpaid',
-        cardIds: [],
+        payment_status: 'unpaid',
+        card_ids: [],
         note: '',
         bill: {
-            itemLines: [],
-            appliedTaxes: [],
-            totalPriceBeforeTaxes: 0,
-            totalPrice: 0
+            lines: [],
+            applied_taxes: [],
+            total_price_before_taxes: 0,
+            total_price: 0
         },
         status: 'planning'
     }
@@ -113,7 +112,7 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
     const handleSubmit = (e: React.FormEvent | null) => {
 
         let newErrors: string[] = [];
-        if (!formData.billing_address.firstName)
+        if (!formData.billing_address)
             newErrors.push('firstName');
         if (!formData.resource_id)
             newErrors.push('resource_id');
@@ -123,7 +122,7 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
             return;
         }
 
-        request()['post']('/reservation', { reservation: formData }).then((res) => {
+        request()['post']('/reservation', formData).then((res) => {
             let reservation = formData;
             if (!reservation.id) {
                 reservation.id = res.data.id;
@@ -205,10 +204,10 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
         const bill = makeBill(resource.name, startDate, duration, pricingModel);
         const newFormData: Reservation = {
             ...formData,
-            resource_id: resource.id,
+            resource_id: resource.id as string,
             resource_type_id: resource.resource_type_id,
-            scheduledDate: startDate,
-            duration: duration,
+            start_date: startDate,
+            end_date: moment(startDate).add(duration, 'day').toDate(),
             bill: bill
         };
         setFormData(newFormData);
@@ -224,7 +223,7 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
     }
 
     const bill: any[] = [];
-    if (formData.bill && formData.bill.itemLines.length) {
+    if (formData.bill && formData.bill.lines.length) {
         bill.push(<Grid item xs={6} sx={{ border: 1 }}>
             <Typography variant='subtitle2'><Trans i18nKey='ReservationEditorModal.listItem' /></Typography>
         </Grid>);
@@ -238,7 +237,7 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
             <Typography variant='subtitle2'><Trans i18nKey='ReservationEditorModal.sumPrice' /></Typography>
         </Grid>);
 
-        formData.bill.itemLines.forEach(item => {
+        formData.bill.lines.forEach(item => {
             bill.push(<Grid item xs={6}>
                 <Typography variant='caption'>{item.label}</Typography>
             </Grid>);
@@ -253,7 +252,7 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
             </Grid>);
         });
 
-        formData.bill.appliedTaxes.forEach(item => {
+        formData.bill.applied_taxes.forEach(item => {
             bill.push(<Grid item xs={6} />);
             bill.push(<Grid item xs={2} />);
             bill.push(<Grid item xs={2}>
@@ -270,7 +269,7 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
         bill.push(<Grid item xs={2} sx={{ borderTop: 1, borderBottom: 1 }} />);
         bill.push(<Grid item xs={2} sx={{ borderTop: 1, borderBottom: 1 }} />);
         bill.push(<Grid item xs={2} sx={{ border: 1 }}>
-            <Typography variant='caption'>{formData.bill.totalPrice}$</Typography>
+            <Typography variant='caption'>{formData.bill.total_price}$</Typography>
         </Grid>);
     }
 
@@ -289,14 +288,14 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
                         <Typography variant='overline' color='primary'><Trans i18nKey='ReservationEditorModal.when' /></Typography>
                     </Grid>
                     <Grid item xs={6}>
-                        <DatePicker disabled={formData.resource_id !== ''} openTo="month" views={['month', 'day']} label={i18next.t('ReservationEditorModal.startDate')} value={formData.scheduledDate}
-                            onChange={(newValue: any) => handleTypedDataChange('scheduledDate', newValue)} inputFormat='yyyy-MM-dd'
+                        <DatePicker disabled={formData.resource_id !== ''} openTo="month" views={['month', 'day']} label={i18next.t('ReservationEditorModal.startDate')}
+                            value={formData.start_date} onChange={(newValue: any) => handleTypedDataChange('start_date', newValue)} inputFormat='yyyy-MM-dd'
                             renderInput={(params: any) => <TextField  {...params} fullWidth helperText={null} size='small' variant="filled" />}
                         />
                     </Grid>
                     <Grid item xs={6}>
                         <TextField disabled={formData.resource_id !== ''} name="duration" fullWidth label={i18next.t('ReservationEditorModal.duration')} size='small'
-                            value={formData.duration} onChange={handleChange} variant="filled" />
+                            value={/*formData.duration*/null} onChange={handleChange} variant="filled" />
                     </Grid>
                     <Grid item xs={12}>
                         <Typography variant='overline' color='primary'><Trans i18nKey='ReservationEditorModal.what' /></Typography>
@@ -317,42 +316,42 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
                     </Grid>
 
                     <Grid item xs={6}>
-                        <TextField name="billingAddress.firstName" fullWidth label={i18next.t('Address.firstName')} size='small'
-                            value={formData.billingAddress.firstName} onChange={handleChange} variant="filled" />
+                        <TextField name="billing_address.firstName" fullWidth label={i18next.t('Address.firstName')} size='small'
+                            value={formData.billing_address.first_name} onChange={handleChange} variant="filled" />
                     </Grid>
                     <Grid item xs={6}>
-                        <TextField name="billingAddress.lastName" fullWidth label={i18next.t('Address.lastName')} size='small'
-                            value={formData.billingAddress.lastName} onChange={handleChange} variant="filled" />
+                        <TextField name="billing_address.lastName" fullWidth label={i18next.t('Address.lastName')} size='small'
+                            value={formData.billing_address.last_name} onChange={handleChange} variant="filled" />
                     </Grid>
                     <Grid item xs={12}>
-                        <TextField name="billingAddress.address1" fullWidth label={i18next.t('Address.address1')} size='small'
-                            value={formData.billingAddress.address1} onChange={handleChange} variant="filled" />
+                        <TextField name="billing_address.address1" fullWidth label={i18next.t('Address.address1')} size='small'
+                            value={formData.billing_address.address1} onChange={handleChange} variant="filled" />
                     </Grid>
                     <Grid item xs={12}>
-                        <TextField name="billingAddress.address2" fullWidth label={i18next.t('Address.address2')} size='small'
-                            value={formData.billingAddress.address2} onChange={handleChange} variant="filled" />
+                        <TextField name="billing_address.address2" fullWidth label={i18next.t('Address.address2')} size='small'
+                            value={formData.billing_address.address2} onChange={handleChange} variant="filled" />
                     </Grid>
                     <Grid item xs={4}>
-                        <TextField name="billingAddress.country" fullWidth label={i18next.t('Address.country')} size='small'
-                            value={formData.billingAddress.country} select onChange={handleChange} variant="filled" >
+                        <TextField name="billing_address.country" fullWidth label={i18next.t('Address.country')} size='small'
+                            value={formData.billing_address.country} select onChange={handleChange} variant="filled" >
                             {Country.getAllCountries().map(item => { return <MenuItem value={item.isoCode}>{item.name}</MenuItem> })}
                         </TextField>
                     </Grid>
                     <Grid item xs={4}>
-                        <TextField name="billingAddress.state" fullWidth label={i18next.t('Address.state')} size='small'
-                            value={formData.billingAddress.state} select onChange={handleChange} variant="filled" disabled={!formData.billingAddress.country}>
-                            {State.getStatesOfCountry(formData.billingAddress.country).map(item => { return <MenuItem value={item.isoCode}>{item.name}</MenuItem> })}
+                        <TextField name="billing_address.state" fullWidth label={i18next.t('Address.state')} size='small'
+                            value={formData.billing_address.state} select onChange={handleChange} variant="filled" disabled={!formData.billing_address.country}>
+                            {State.getStatesOfCountry(formData.billing_address.country).map(item => { return <MenuItem value={item.isoCode}>{item.name}</MenuItem> })}
                         </TextField>
                     </Grid>
                     <Grid item xs={4}>
-                        <TextField name="billingAddress.city" fullWidth label={i18next.t('Address.city')} size='small'
-                            value={formData.billingAddress.city} select onChange={handleChange} variant="filled" disabled={!formData.billingAddress.state}>
-                            {City.getCitiesOfState(formData.billingAddress.country, formData.billingAddress.state).map(item => { return <MenuItem value={item.name}>{item.name}</MenuItem> })}
+                        <TextField name="billing_address.city" fullWidth label={i18next.t('Address.city')} size='small'
+                            value={formData.billing_address.city} select onChange={handleChange} variant="filled" disabled={!formData.billing_address.state}>
+                            {City.getCitiesOfState(formData.billing_address.country, formData.billing_address.state).map(item => { return <MenuItem value={item.name}>{item.name}</MenuItem> })}
                         </TextField>
                     </Grid>
                     <Grid item xs={4}>
-                        <TextField name="billingAddress.zipcode" fullWidth label={i18next.t('Address.zipcode')} size='small'
-                            value={formData.billingAddress.zipcode} onChange={handleChange} variant="filled" />
+                        <TextField name="billing_address.zipcode" fullWidth label={i18next.t('Address.zipcode')} size='small'
+                            value={formData.billing_address.zipcode} onChange={handleChange} variant="filled" />
                     </Grid>
                     <Grid item xs={12}>
                         <Typography variant='overline' color='primary'><Trans i18nKey='ReservationEditorModal.price' /></Typography>
@@ -361,8 +360,8 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
 
                 </Grid>
                 <ResourceFinderModal open={openResourceFinder} resourceType={selectedResourceType}
-                    onAbort={() => { setOpenResourceFinder(false); }} onSelect={handleSelectResource} scheduledDate={formData.scheduledDate}
-                    duration={formData.duration} />
+                    onAbort={() => { setOpenResourceFinder(false); }} onSelect={handleSelectResource} scheduledDate={formData.start_date}
+                    duration={/*formData.duration*/1} />
             </DialogContent>
             <DialogActions>
                 {isEdition ? <Button variant='outlined' onClick={handleDelete}><Trans i18nKey='buttons.delete' /></Button> : null}

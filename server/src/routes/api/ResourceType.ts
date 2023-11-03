@@ -34,7 +34,7 @@ router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
 });
 
 router.post('/', authenticateJWT, async (req: Request, res: Response) => {
-    let resourceType: Resource = req.body;
+    let resourceType: ResourceType = req.body;
     let client: null | PoolClient = null;
     try {
         client = await db.getConnection();

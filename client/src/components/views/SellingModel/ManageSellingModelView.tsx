@@ -40,8 +40,6 @@ function SellingModelView(props: ManageResourceTypesViewProps) {
     const [editSellingModel, setEditSellingModel] = useState<PricingModel | null>(null);
     const [openSellingModelEditor, setOpenSellingModelEditor] = useState(false);
 
-    const [resourceTypes, setResourceTypes] = useState<ResourceType[]>([]);
-
     const handleSearch = () => {
 
         let params = { ...filter };
@@ -51,7 +49,7 @@ function SellingModelView(props: ManageResourceTypesViewProps) {
                 delete params[key];
         }
 
-        request().get('/sellingmodel', { params: params }).then((res) => {
+        request().get('/pricingmodel', { params: params }).then((res) => {
             setSellingModelRows(res.data);
         }).catch((err) => {
             setSellingModelRows([]);
@@ -69,12 +67,6 @@ function SellingModelView(props: ManageResourceTypesViewProps) {
     }, [parentRef]);
 
     useEffect(() => {
-        request().get('/resourcetype', { params: {} }).then((res) => {
-            setResourceTypes(res.data);
-        }).catch((err) => {
-            setResourceTypes([]);
-        });
-
         handleSearch();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
@@ -199,7 +191,7 @@ function SellingModelView(props: ManageResourceTypesViewProps) {
                 <Button disabled={selectedSellingModel === null} sx={{ mr: 1 }} variant='contained' onClick={handleDelete}><Trans i18nKey='buttons.delete' /></Button>
                 <Button disabled={selectedSellingModel === null} sx={{ mr: 2 }} variant='contained' onClick={handleEdit}><Trans i18nKey='buttons.edit' /></Button>
             </Box>
-            <SellingModelEditorModal open={openSellingModelEditor} resourceTypes={resourceTypes} editSellingModel={editSellingModel} onAbort={() => { setOpenSellingModelEditor(false); }} onSave={() => { setOpenSellingModelEditor(false); handleSearch(); }} />
+            <SellingModelEditorModal open={openSellingModelEditor} editSellingModel={editSellingModel} onAbort={() => { setOpenSellingModelEditor(false); }} onSave={() => { setOpenSellingModelEditor(false); handleSearch(); }} />
         </Box >
     )
 }

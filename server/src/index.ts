@@ -1,4 +1,4 @@
-import app from './server';
+import app from './Server';
 import logger from './tools/Logger';
 import db from './db'
 

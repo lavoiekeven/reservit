@@ -69,10 +69,10 @@ function ReservationView(props: ReservationViewProps) {
                     return {
                         id: item.id,
                         group: item.resource_id,
-                        title: item.billingAddress.firstName + ' ' + item.billingAddress.lastName,
-                        start_time: moment(item.scheduledDate),
-                        end_time: moment(item.scheduledDate).add(item.duration, 'days'),
-                        bgColor: colorHash.hex(item.billingAddress.firstName + ' ' + item.billingAddress.lastName),
+                        title: item.billing_address.first_name + ' ' + item.billing_address.last_name,
+                        start_time: moment(item.start_date),
+                        end_time: moment(item.end_date),
+                        bgColor: colorHash.hex(item.billing_address.first_name + ' ' + item.billing_address.last_name),
                     }
                 })
 

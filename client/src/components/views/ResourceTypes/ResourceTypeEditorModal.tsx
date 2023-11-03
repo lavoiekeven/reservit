@@ -8,8 +8,11 @@ import { useNotify } from '../../Notify/NotifyProvider';
 import { useEffect } from 'react';
 import AddIcon from '@mui/icons-material/Add'
 import DeleteIcon from '@mui/icons-material/Delete';
-import { IUNIT_TYPE, IDATA_TYPE, DataModel, ResourceType, IDataTypes, IUnits } from '../../../types/Resource';
+import { DataModel, ResourceType, DataTypes, Units } from '../../../types/Resource';
 import { v4 as uuidv4 } from 'uuid';
+
+const UNIT_TYPE = ["mm", "cm", "m", "in", "ft"];
+const DATA_TYPE = ["boolean", "string", "number", "length", "surface", "volume", "combobox", "combobox_multiple"];
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -85,14 +88,13 @@ const ResourceTypeEditorModal = (props: ResourceTypeEditorModalProps) => {
 
     const handleAddDataAttribute = () => {
         const newFormData: IFormData = { ...formData };
-        newFormData.data_models.push({ uuid: uuidv4(), order: newFormData.data_models.length, name: "", type: "string", });
+        newFormData.data_models.push({ uuid: uuidv4(), name: "", type: "string", });
         setFormData(newFormData);
     }
 
-    const handleRemoveDataAttribute = (order: number) => {
+    const handleRemoveDataAttribute = (uuid: string) => {
         let newFormData = { ...formData }
-        newFormData.data_models = newFormData.data_models.filter(item => item.order != order);
-        newFormData.data_models = newFormData.data_models.map((item, idx) => { item.order = idx; return item; })
+        newFormData.data_models = newFormData.data_models.filter(item => item.uuid != uuid);
         setFormData(newFormData);
     }
 
@@ -110,7 +112,7 @@ const ResourceTypeEditorModal = (props: ResourceTypeEditorModalProps) => {
 
         formData.data_models.forEach(item => {
             if (!item.name)
-                newErrors.push(item.order + 'name');
+                newErrors.push(item.uuid);
         })
 
         if (newErrors.length) {
@@ -118,7 +120,7 @@ const ResourceTypeEditorModal = (props: ResourceTypeEditorModalProps) => {
             return;
         }
 
-        request()['post']('/resourcetype', { resourceType: resourceToPost }).then((res) => {
+        request()['post']('/resourcetype', resourceToPost).then((res) => {
             let createdResource = resourceToPost;
             if (!createdResource.id) {
                 createdResource.id = res.data.id;
@@ -146,26 +148,26 @@ const ResourceTypeEditorModal = (props: ResourceTypeEditorModalProps) => {
         setFormData(newFormData);
     }
 
-    const handleDataChange = (order: String, attribute: string, value: string) => {
+    const handleDataChange = (uuid: string, attribute: string, value: string) => {
         const newFormData: IFormData = { ...formData };
         newFormData.data_models.forEach((item: DataModel) => {
-            if (item.order.toString() === order) {
+            if (item.uuid === uuid) {
                 if (attribute === "name")
                     item[attribute] = value;
                 else if (attribute === "type")
-                    item[attribute] = value as IDataTypes;
-                else if (attribute === "defaultUnit")
-                    item[attribute] = value as IUnits;
+                    item[attribute] = value as DataTypes;
+                else if (attribute === "default_unit")
+                    item[attribute] = value as Units;
             }
         });
         setFormData(newFormData);
     }
 
-    const handleChangePossibleValues = (order: number, value: string[]) => {
+    const handleChangePossibleValues = (uuid: string, value: string[]) => {
 
         const newFormData: IFormData = { ...formData };
         newFormData.data_models.forEach((item: DataModel) => {
-            if (item.order === order) {
+            if (item.uuid === uuid) {
                 item.values = value;
             }
         });
@@ -188,9 +190,9 @@ const ResourceTypeEditorModal = (props: ResourceTypeEditorModalProps) => {
         if (dataAttribute.type === 'length' || dataAttribute.type === 'surface' || dataAttribute.type === 'volume') {
             return [<Grid item xs={3}>
                 <TextField name="defaultUnit" fullWidth label={i18next.t('ResourceTypeEditor.defaultUnit')} size='small'
-                    value={dataAttribute.defaultUnit ? dataAttribute.defaultUnit : ''}
-                    onChange={e => handleDataChange(dataAttribute.order.toString(), "defaultUnit", e.target.value)} variant="filled" select>
-                    {IUNIT_TYPE.map(item => <MenuItem key={item} value={item}>{item}</MenuItem>)}
+                    value={dataAttribute.default_unit ? dataAttribute.default_unit : ''}
+                    onChange={e => handleDataChange(dataAttribute.uuid, "defaultUnit", e.target.value)} variant="filled" select>
+                    {UNIT_TYPE.map(item => <MenuItem key={item} value={item}>{item}</MenuItem>)}
                 </TextField>
             </Grid>,
             <Grid item xs={2} />
@@ -198,9 +200,9 @@ const ResourceTypeEditorModal = (props: ResourceTypeEditorModalProps) => {
         }
         else if (dataAttribute.type === 'combobox' || dataAttribute.type === 'combobox_multiple') {
             return <Grid item xs={5}>
-                <Autocomplete size="small" multiple id={dataAttribute.order.toString()} options={[]} freeSolo
+                <Autocomplete size="small" multiple id={dataAttribute.uuid} options={[]} freeSolo
                     value={dataAttribute.values ? dataAttribute.values : []}
-                    onChange={(event: any, value: any, reason: any, details: any) => handleChangePossibleValues(dataAttribute.order, value)}
+                    onChange={(event: any, value: any, reason: any, details: any) => handleChangePossibleValues(dataAttribute.uuid, value)}
                     onBlur={(e) => handleBarcodesBlur(dataAttribute)}
                     renderTags={(value: string[], getTagProps) =>
                         value.map((option: string, index: number) => (
@@ -246,19 +248,19 @@ const ResourceTypeEditorModal = (props: ResourceTypeEditorModalProps) => {
                         {formData.data_models.map(item => {
                             return <Grid item container spacing={1} xs={12}>
                                 <Grid item xs={3}>
-                                    <TextField id={"name" + item.order} fullWidth label={i18next.t('ResourceTypeEditor.name')} size='small'
-                                        value={item.name} onChange={e => handleDataChange(item.order.toString(), "name", e.target.value)} required variant="filled"
-                                        error={isError(item.order + 'name')} />
+                                    <TextField id={item.uuid} fullWidth label={i18next.t('ResourceTypeEditor.name')} size='small'
+                                        value={item.name} onChange={e => handleDataChange(item.uuid, "name", e.target.value)} required variant="filled"
+                                        error={isError(item.uuid)} />
                                 </Grid>
                                 <Grid item xs={3}>
                                     <TextField name="type" fullWidth label={i18next.t('ResourceTypeEditor.dataAttributeType')} size='small'
-                                        value={item.type} onChange={e => handleDataChange(item.order.toString(), "type", e.target.value)} variant="filled" select>
-                                        {IDATA_TYPE.map(item => <MenuItem key={item} value={item}>{i18next.t('DataType.' + item)}</MenuItem>)}
+                                        value={item.type} onChange={e => handleDataChange(item.uuid, "type", e.target.value)} variant="filled" select>
+                                        {DATA_TYPE.map(item => <MenuItem key={item} value={item}>{i18next.t('DataType.' + item)}</MenuItem>)}
                                     </TextField>
                                 </Grid>
                                 {getAdditionalTypeComponent(item)}
                                 <Grid item xs={1}>
-                                    <IconButton aria-label="delete" onClick={e => handleRemoveDataAttribute(item.order)} size='large'>
+                                    <IconButton aria-label="delete" onClick={e => handleRemoveDataAttribute(item.uuid)} size='large'>
                                         <DeleteIcon />
                                     </IconButton>
                                 </Grid>

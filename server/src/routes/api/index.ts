@@ -8,7 +8,7 @@ import Resource from './Resource'
 import ResourceType from './ResourceType'
 import Schedule from './Schedule'
 import PricingModel from './PricingModel'
-import FindResource from './FindResourceSchedule'
+//import FindResource from './FindResourceSchedule'
 
 const router = Router();
 
@@ -18,7 +18,7 @@ router.use('/user', User);
 router.use('/gate', Gate);
 router.use('/reservation', Reservation);
 router.use('/resource', Resource);
-router.use('/find', FindResource);
+//router.use('/find', FindResource);
 router.use('/resourcetype', ResourceType);
 router.use('/schedule', Schedule);
 router.use('/pricingmodel', PricingModel);

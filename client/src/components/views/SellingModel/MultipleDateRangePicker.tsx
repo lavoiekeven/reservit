@@ -5,11 +5,13 @@ import React from 'react';
 import { Trans } from 'react-i18next';
 import moment from 'moment';
 import { useNotify } from '../../Notify/NotifyProvider';
-import { DatePicker } from '@mui/x-date-pickers';
+//import { DatePicker } from '@mui/x-date-pickers';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import { Schedule } from '../../../types/ScheduleAvailability';
 
 type Props = {
-    dates: { startDate: Date, endDate: Date }[],
-    onChange: (newDates: { startDate: Date, endDate: Date }[]) => void
+    dates: Schedule[],
+    onChange: (newDates: Schedule[]) => void
 };
 
 const MultipleDateRangePicker = (props: Props) => {
@@ -36,36 +38,36 @@ const MultipleDateRangePicker = (props: Props) => {
 
         let added = false;
         for (let date of props.dates) {
-            let normalizedEndDate = moment(date.endDate).add(1, 'minute').startOf('day').toDate();
-            if (date.startDate <= startDateToAdd && normalizedEndDate >= endDateToCheck) {
+            let normalizedEndDate = moment(date.end_date).add(1, 'minute').startOf('day').toDate();
+            if (date.start_date <= startDateToAdd && normalizedEndDate >= endDateToCheck) {
                 added = true; // Smaller than what exists.
             }
-            else if (date.startDate <= startDateToAdd && normalizedEndDate >= startDateToAdd && normalizedEndDate <= endDateToCheck) {
-                date.endDate = endDateToAdd;
+            else if (date.start_date <= startDateToAdd && normalizedEndDate >= startDateToAdd && normalizedEndDate <= endDateToCheck) {
+                date.end_date = endDateToAdd;
                 added = true; // endDate Bigger
             }
-            else if (date.startDate <= endDateToCheck && normalizedEndDate >= endDateToCheck && date.startDate >= startDateToAdd) {
-                date.startDate = startDateToAdd;
+            else if (date.start_date <= endDateToCheck && normalizedEndDate >= endDateToCheck && date.start_date >= startDateToAdd) {
+                date.start_date = startDateToAdd;
                 added = true; // endDate Bigger
             }
-            if (date.startDate >= startDateToAdd && normalizedEndDate <= endDateToCheck) {
-                date.startDate = startDateToAdd;
-                date.endDate = endDateToAdd;
+            if (date.start_date >= startDateToAdd && normalizedEndDate <= endDateToCheck) {
+                date.start_date = startDateToAdd;
+                date.end_date = endDateToAdd;
                 added = true; // Bigger than what exists.
             }
         }
 
         if (!added)
-            props.dates.push({ startDate: startDateToAdd, endDate: endDateToAdd });
+            props.dates.push({ start_date: startDateToAdd, end_date: endDateToAdd });
 
-        let newDates = props.dates.sort((a, b) => { return a.startDate.getTime() - b.startDate.getTime(); })
+        let newDates = props.dates.sort((a, b) => { return a.start_date.getTime() - b.start_date.getTime(); })
         //check over lapping date
         let newDates2 = []
         for (let idx = 0; idx < newDates.length; idx++) {
             if (idx > 0) {
-                if (newDates2[idx - 1].endDate > newDates[idx].startDate) {
-                    if (newDates2[idx - 1].endDate < newDates[idx].endDate)
-                        newDates2[idx - 1].endDate = newDates[idx].endDate;
+                if (newDates2[idx - 1].end_date > newDates[idx].start_date) {
+                    if (newDates2[idx - 1].end_date < newDates[idx].end_date)
+                        newDates2[idx - 1].end_date = newDates[idx].end_date;
                 }
                 else
                     newDates2.push(newDates[idx]);
@@ -86,8 +88,8 @@ const MultipleDateRangePicker = (props: Props) => {
             setEndDate(startDate);
     }
 
-    const handleDeleteChip = (entryToRemove: { startDate: Date, endDate: Date }) => {
-        let newDates = props.dates.filter(item => (item.startDate != entryToRemove.startDate && item.startDate != entryToRemove.endDate));
+    const handleDeleteChip = (entryToRemove: Schedule) => {
+        let newDates = props.dates.filter(item => (item.start_date != entryToRemove.start_date && item.start_date != entryToRemove.end_date));
         props.onChange(newDates);
     }
 
@@ -102,9 +104,9 @@ const MultipleDateRangePicker = (props: Props) => {
             <Grid item xs={12} sx={{ mt: 1, height: 100 }}>
                 {
                     props.dates.map(item => {
-                        let formattedDate = moment(item.startDate).format('YYYY-MM-DD');
-                        if (item.endDate && moment(item.startDate).add(1, 'day') < moment(item.endDate))
-                            formattedDate += ' - ' + moment(item.endDate).format('YYYY-MM-DD');
+                        let formattedDate = moment(item.start_date).format('YYYY-MM-DD');
+                        if (item.end_date && moment(item.start_date).add(1, 'day') < moment(item.end_date))
+                            formattedDate += ' - ' + moment(item.end_date).format('YYYY-MM-DD');
                         return <Chip color='warning' label={formattedDate} sx={{ mr: 1, mb: 1 }} onDelete={(e) => handleDeleteChip(item)} />;
                     })
                 }
@@ -118,19 +120,23 @@ const MultipleDateRangePicker = (props: Props) => {
                 <Popover id={id} open={open} anchorEl={anchorEl} onClose={handleClose}
                     anchorOrigin={{ vertical: 'center', horizontal: 'center' }}
                     transformOrigin={{ vertical: 'center', horizontal: 'center' }}>
-                    <Box sx={{ p: 2 }}>
+                    < Grid container sx={{ p: 2 }} spacing={1}>
+                        <Grid item xs={12}>
+                            <DatePicker openTo="year" views={['year', 'month', 'day']} label={i18next.t('MultipleDateRangePicker.from')}
+                                value={startDate} onChange={(newValue: any) => setStartDate(newValue)} inputFormat='yyyy-MM-dd'
+                                renderInput={(params: any) => <TextField  {...params} helperText={null} size='small' sx={{ width: 100 }} />}
+                            />
+                        </Grid>
+                        <Grid item xs={12}>
+                            <DatePicker disabled={startDate === null}
+                                openTo="year" views={['year', 'month', 'day']} label={i18next.t('MultipleDateRangePicker.to')}
+                                value={endDate} onChange={(newValue: any) => handleSetEndDate(newValue)} inputFormat='yyyy-MM-dd'
+                                renderInput={(params: any) => <TextField {...params} helperText={null} size='small' sx={{ width: 100 }} />}
+                            />
+                        </Grid>
+                        <Grid item xs={12}><Button variant='contained' color='primary' onClick={handleAddDateRange}><Trans i18nKey='buttons.add' /></Button></Grid>
 
-                        <DatePicker openTo="year" views={['year', 'month', 'day']} label={i18next.t('MultipleDateRangePicker.from')}
-                            value={startDate} onChange={(newValue: any) => setStartDate(newValue)} inputFormat='yyyy-MM-dd'
-                            renderInput={(params: any) => <TextField  {...params} helperText={null} size='small' sx={{ mr: 1 }} />}
-                        />
-                        <DatePicker disabled={startDate === null}
-                            openTo="year" views={['year', 'month', 'day']} label={i18next.t('MultipleDateRangePicker.to')}
-                            value={endDate} onChange={(newValue: any) => handleSetEndDate(newValue)} inputFormat='yyyy-MM-dd'
-                            renderInput={(params: any) => <TextField {...params} helperText={null} size='small' sx={{ mr: 1 }} />}
-                        />
-                        <Button variant='contained' color='primary' onClick={handleAddDateRange}><Trans i18nKey='buttons.add' /></Button>
-                    </Box>
+                    </Grid>
                 </Popover>
             </Grid>
         </Grid >

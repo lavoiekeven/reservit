@@ -11,7 +11,6 @@ router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
     let client: null | PoolClient = null;
     try {
         client = await db.getConnection();
-        await client.query('BEGIN');
         if (req.params.id) {
             let resource = await db.resources.findOne({ id: req.params.id }, client);
             return res.json(resource);
@@ -20,10 +19,8 @@ router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
             let resources = await db.resources.find(req.query, null, client);
             res.json(resources);
         }
-        await client.query('COMMIT');
     }
     catch (err: any) {
-        await client.query('ROLLBACK');
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
     } finally {
         if (client)

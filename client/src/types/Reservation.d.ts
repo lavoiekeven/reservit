@@ -50,11 +50,11 @@ export interface Reservation extends Schedule {
     id?: string,
     resource_id: string,
     resource_type_id: string,
-    billing_address: string | Address,
+    billing_address: Address,
     payment_status: PaymentStatus,
     card_ids: string[],
     note: string,
-    bill: string | Bill,
+    bill: Bill,
     status: ReservationStatus,
     creation_date?: Date,
     team_id?: string

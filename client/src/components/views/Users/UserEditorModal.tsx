@@ -82,8 +82,8 @@ const UserEditorModal = (props: UserEditorModalProps) => {
                 id: user.id,
                 email: user.email,
                 username: user.username ? user.username : '',
-                firstName: user.firstName,
-                lastName: user.lastName,
+                firstName: user.first_name,
+                lastName: user.last_name,
                 newPassword: '',
                 newPasswordConfirm: ''
             };
@@ -114,8 +114,8 @@ const UserEditorModal = (props: UserEditorModalProps) => {
     const handleSubmit = (e: React.FormEvent | null) => {
         const userToPost: User = {
             email: formData.email,
-            firstName: formData.firstName,
-            lastName: formData.lastName,
+            first_name: formData.firstName,
+            last_name: formData.lastName,
             username: formData.username
         };
 
