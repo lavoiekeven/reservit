@@ -24,8 +24,8 @@ var doit: any;
 interface UserRow {
     user: User,
     id?: string,
-    firstName?: string,
-    lastName?: string,
+    first_name?: string,
+    last_name?: string,
     email?: string,
     username?: string
 }
@@ -38,7 +38,7 @@ function ManageUserView(props: ManageUserViewProps) {
     //const confirm = useConfirm();
     const parentRef = useRef<HTMLDivElement>(null);
 
-    const initialFilter: any = { firstName: '', lastName: '', email: '', username: '' }
+    const initialFilter: any = { first_name: '', last_name: '', email: '', username: '' }
     const [gridRef, setGridRef] = useState<MutableRefObject<TypeComputedProps> | null>(null);
     const [filter, setFilter] = useState<any>(initialFilter);
     const [userRows, setUserRows] = useState<UserRow[]>([]);
@@ -137,8 +137,8 @@ function ManageUserView(props: ManageUserViewProps) {
         parentHeight = parentRef.current.offsetHeight;
 
     const columns = [
-        { name: 'firstName', defaultFlex: 1, header: i18next.t('ManageUserView.firstName') },
-        { name: 'lastName', defaultFlex: 1, header: i18next.t('ManageUserView.lastName') },
+        { name: 'first_name', defaultFlex: 1, header: i18next.t('ManageUserView.first_name') },
+        { name: 'last_name', defaultFlex: 1, header: i18next.t('ManageUserView.last_name') },
         { name: 'email', defaultFlex: 1, header: i18next.t('ManageUserView.email') },
         { name: 'username', defaultFlex: 1, header: i18next.t('ManageUserView.username') },
         { name: 'status', header: i18next.t('ManageUserView.status'), defaultWidth: 80 }
@@ -170,12 +170,12 @@ function ManageUserView(props: ManageUserViewProps) {
                     <Paper sx={{ width: maxViewWidth, p: 2 }}>
                         <Grid container spacing={1}>
                             <Grid item xs={4}>
-                                <TextField id="firstName" fullWidth label={i18next.t('ManageUserView.firstName')} size='small'
-                                    value={filter.firstName} onChange={handleChange} variant="outlined" onKeyDown={handleKeyPress} />
+                                <TextField id="first_name" fullWidth label={i18next.t('ManageUserView.first_name')} size='small'
+                                    value={filter.first_name} onChange={handleChange} variant="outlined" onKeyDown={handleKeyPress} />
                             </Grid>
                             <Grid item xs={4}>
-                                <TextField id="lastName" fullWidth label={i18next.t('ManageUserView.lastName')} size='small'
-                                    value={filter.lastName} onChange={handleChange} variant="outlined" onKeyDown={handleKeyPress} />
+                                <TextField id="last_name" fullWidth label={i18next.t('ManageUserView.last_name')} size='small'
+                                    value={filter.last_name} onChange={handleChange} variant="outlined" onKeyDown={handleKeyPress} />
                             </Grid>
                             <Grid item xs={4}>
                                 <TextField id="username" fullWidth label={i18next.t('ManageUserView.username')} size='small'

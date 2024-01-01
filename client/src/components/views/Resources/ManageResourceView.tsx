@@ -43,7 +43,7 @@ function ManageResourceView(props: ManageResourceViewProps) {
     const [openResourceEditor, setOpenResourceEditor] = useState(false);
 
     const [resourceTypes, setResourceTypes] = useState<ResourceType[]>([]);
-    const [sellingModels, setSellingModels] = useState<PricingModel[]>([]);
+    const [pricingModels, setPricingModels] = useState<PricingModel[]>([]);
 
     const updateFilterValue = () => {
         request().get('/resourcetype', { params: {} }).then((res) => {
@@ -52,10 +52,10 @@ function ManageResourceView(props: ManageResourceViewProps) {
             setResourceTypes([]);
         });
 
-        request().get('/sellingmodel', { params: {} }).then((res) => {
-            setSellingModels(res.data);
+        request().get('/pricingmodel', { params: {} }).then((res) => {
+            setPricingModels(res.data);
         }).catch((err) => {
-            setSellingModels([]);
+            setPricingModels([]);
         });
     }
 
@@ -236,7 +236,7 @@ function ManageResourceView(props: ManageResourceViewProps) {
                 <Button disabled={selectedResource === null} sx={{ mr: 1 }} variant='contained' onClick={handleDelete}><Trans i18nKey='buttons.delete' /></Button>
                 <Button disabled={selectedResource === null} sx={{ mr: 2 }} variant='contained' onClick={handleEdit}><Trans i18nKey='buttons.edit' /></Button>
             </Box>
-            <ResourceEditorModal open={openResourceEditor} resourceTypes={resourceTypes} sellingModels={sellingModels} editResource={editResource}
+            <ResourceEditorModal open={openResourceEditor} resourceTypes={resourceTypes} pricingModels={pricingModels} editResource={editResource}
                 onAbort={() => { setOpenResourceEditor(false); }} onSave={() => { setOpenResourceEditor(false); handleSearch(); }} />
         </Box >
     )

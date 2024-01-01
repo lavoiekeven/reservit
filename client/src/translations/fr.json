@@ -28,8 +28,8 @@
     },
     "ManageUserView": {
         "title": "Gestion des utilisateurs",
-        "firstName": "Prénom",
-        "lastName": "Nom",
+        "first_name": "Prénom",
+        "last_name": "Nom",
         "displayName": "Nom d'affichage",
         "email": "Courriel",
         "role": "Type d'utilisateur",
@@ -50,8 +50,8 @@
         "msgUserCreated": "L'utilisateur a été créé",
         "titleCreateUser": "Créer un utilisateur",
         "titleEditUser": "Modifier un utilisateur",
-        "firstName": "Prénom",
-        "lastName": "Nom",
+        "first_name": "Prénom",
+        "last_name": "Nom",
         "displayName": "Nom d'affichage",
         "email": "Courriel",
         "role": "Type d'utilisateur",
@@ -169,7 +169,7 @@
         "attributes": "Attributs supplémentaires",
         "name": "Nom",
         "description": "Description",
-        "defaultUnit": "Unité de mesure par défaut",
+        "default_unit": "Unité de mesure par défaut",
         "dataAttributeType": "Type de composant",
         "possibleValues": "Valeurs possibles"
     },
@@ -307,8 +307,8 @@
         "msgDeleted": "Réservation supprimée"
     },
     "Address": {
-        "firstName": "Prénom",
-        "lastName": "Nom",
+        "first_name": "Prénom",
+        "last_name": "Nom",
         "phone": "Numéro de téléphone",
         "address1": "Adresse postale",
         "address2": "Appartement, suite, unité, bâtiment",

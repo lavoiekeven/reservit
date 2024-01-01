@@ -24,8 +24,8 @@ import { DatePicker } from '@mui/x-date-pickers';
 
 export interface Props {
     open?: boolean,
-    scheduledDate?: Date,
-    duration?: number,
+    startDate?: Date,
+    endDate?: Date,
     onSelect?: (resource: Resource, startDate: Date, duration: number, pricingModel: PricingModel) => void,
     onAbort?: () => void,
     resourceType: ResourceType | null
@@ -34,8 +34,8 @@ export interface Props {
 const ResourceFinderModal = (props: Props) => {
     const notify = useNotify();
     const emptyFormData: any = {
-        scheduledDate: new Date(),
-        duration: 1,
+        startDate: new Date(),
+        endDate: new Date(),
         specs: {}
     }
 
@@ -46,8 +46,8 @@ const ResourceFinderModal = (props: Props) => {
 
     useEffect(() => {
         setFormData({
-            scheduledDate: props.scheduledDate ? props.scheduledDate : formData.scheduledDate,
-            duration: props.duration ? props.duration : formData.duration,
+            startDate: props.startDate ? props.startDate : formData.startDate,
+            endDate: props.endDate ? props.endDate : formData.endDate,
             specs: makeResourceDatas(props.resourceType)
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -70,10 +70,10 @@ const ResourceFinderModal = (props: Props) => {
     const handleFindReservation = () => {
         let newErrors: string[] = [];
         if (!formData.scheduledDate)
-            newErrors.push('scheduledDate');
+            newErrors.push('startDate');
 
         if (!formData.duration)
-            newErrors.push('duration');
+            newErrors.push('endDate');
 
         if (newErrors.length) {
             setErrors(newErrors);

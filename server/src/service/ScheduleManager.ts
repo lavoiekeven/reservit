@@ -8,19 +8,16 @@ import moment from 'moment';
 import { PoolClient } from 'pg';
 
 export const updateResourceSchedules = async (resource_id: string, client: PoolClient): Promise<boolean> => {
-    try {
-        let resource = await db.resources.findOne({ id: resource_id }, client);
-        if (resource) {
-            let reservations = await db.reservations.find({ resource_id: resource_id, end_date: { $gte: moment().startOf('day').toDate() } }, { start_date: 1 }, client);
-            let pricingModels = await db.pricingModels.find({ id: { $in: resource.pricing_model_ids } }, { start_date: 1 }, client);
 
-            if (pricingModels && pricingModels.length)
-                await createSchedule(pricingModels, resource, reservations, client);
+    let resource = await db.resources.findOne({ id: resource_id }, client);
+    if (resource && resource.pricing_model_ids.length) {
+        let reservations = await db.reservations.find({ resource_id: resource_id, end_date: { $gte: moment().startOf('day').toDate() } }, { start_date: 1 }, client);
+        let pricingModels = await db.pricingModels.find({ id: { $in: resource.pricing_model_ids } }, { start_date: 1 }, client);
 
-            return true;
-        }
-    } catch (err) {
-        logger.error(err);
+        if (pricingModels && pricingModels.length)
+            await createSchedule(pricingModels, resource, reservations, client);
+
+        return true;
     }
 
     return false;

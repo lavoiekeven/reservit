@@ -135,7 +135,7 @@ const LengthDataPicker = (props: Props) => {
                             value={data.value} onChange={handleChange} />
                     </Grid>
                     <Grid item xs={4}>
-                        <TextField name="defaultUnit" fullWidth size='small'
+                        <TextField name="default_unit" fullWidth size='small'
                             value={data.unit}
                             onChange={handleUnitChange} select>
                             {UNIT_TYPE.map(item => <MenuItem key={item} value={item}>{item}</MenuItem>)}
@@ -151,8 +151,9 @@ const SurfaceDataPicker = (props: Props) => {
     const theme = useTheme();
     const data = props.data as SurfaceData;
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const newData = { ...props.data, [e.target.id]: e.target.value };
+    const handleValueChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const newData = { ...props.data };
+        newData.value[e.target.id] = e.target.value;
         props.onChange(props.id, newData);
     }
 
@@ -174,14 +175,14 @@ const SurfaceDataPicker = (props: Props) => {
                     </Grid>
                     <Grid item xs={4}>
                         <TextField id='length' fullWidth label={i18next.t('UnitType.length')} size='small'
-                            value={data.length} onChange={handleChange} />
+                            value={data.value.length} onChange={handleValueChange} />
                     </Grid>
                     <Grid item xs={4}>
                         <TextField id='width' fullWidth label={i18next.t('UnitType.width')} size='small'
-                            value={data.width} onChange={handleChange} />
+                            value={data.value.width} onChange={handleValueChange} />
                     </Grid>
                     <Grid item xs={4}>
-                        <TextField name="defaultUnit" fullWidth size='small'
+                        <TextField name="default_unit" fullWidth size='small'
                             value={data.unit}
                             onChange={handleUnitChange} select>
                             {UNIT_TYPE.map(item => <MenuItem key={item} value={item}>{item}</MenuItem>)}
@@ -197,8 +198,9 @@ const VolumeDataPicker = (props: Props) => {
     const theme = useTheme();
     const data = props.data as VolumeData;
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const newData = { ...props.data, [e.target.id]: e.target.value };
+    const handleValueChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const newData = { ...props.data };
+        newData.value[e.target.id] = e.target.value;
         props.onChange(props.id, newData);
     }
 
@@ -220,18 +222,18 @@ const VolumeDataPicker = (props: Props) => {
                     </Grid>
                     <Grid item xs={3} >
                         <TextField id='length' fullWidth label={i18next.t('UnitType.length')} size='small'
-                            value={data.length} onChange={handleChange} />
+                            value={data.value.length} onChange={handleValueChange} />
                     </Grid>
                     <Grid item xs={3}>
                         <TextField id='width' fullWidth label={i18next.t('UnitType.width')} size='small'
-                            value={data.width} onChange={handleChange} />
+                            value={data.value.width} onChange={handleValueChange} />
                     </Grid>
                     <Grid item xs={3}>
                         <TextField id='height' fullWidth label={i18next.t('UnitType.height')} size='small'
-                            value={data.height} onChange={handleChange} />
+                            value={data.value.height} onChange={handleValueChange} />
                     </Grid>
                     <Grid item xs={3}>
-                        <TextField name="defaultUnit" fullWidth size='small'
+                        <TextField name="default_unit" fullWidth size='small'
                             value={data.unit}
                             onChange={handleUnitChange} select>
                             {UNIT_TYPE.map(item => <MenuItem key={item} value={item}>{item}</MenuItem>)}

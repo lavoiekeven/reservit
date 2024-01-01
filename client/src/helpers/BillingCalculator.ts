@@ -1,12 +1,12 @@
 import moment from 'moment';
-import { ITaxes, IAppliedTaxes, IBill, itemPriceLine } from './../types/IReservation';
+import { Taxes, AppliedTaxes, Bill, ItemPriceLine } from './../types/Reservation';
 import { PricingModel } from './../types/PricingModel';
 
-const TPS: ITaxes = { name: 'TPS', ratioValue: 0.05 };
-const TVQ: ITaxes = { name: 'TVQ', ratioValue: 0.09975 };
+const TPS: Taxes = { name: 'TPS', ratio_value: 0.05 };
+const TVQ: Taxes = { name: 'TVQ', ratio_value: 0.09975 };
 
-export const makeBill = (itemLabel: string, startDate: Date, duration: number, pricingModel: PricingModel): IBill => {
-    const itemLines: itemPriceLine[] = [];
+export const makeBill = (itemLabel: string, startDate: Date, duration: number, pricingModel: PricingModel): Bill => {
+    const itemLines: ItemPriceLine[] = [];
     let totalPriceBeforeTaxes = 0;
 
     const forceNumber = (data: any) => {
@@ -29,21 +29,18 @@ export const makeBill = (itemLabel: string, startDate: Date, duration: number, p
     for (let i = 0; i < duration; i++) {
         const date = moment(startDate).add(i, 'days');
 
-        let price = forceNumber(pricingModel.basePrice);
-        for (let dailyPrice of pricingModel.dailyPrices) {
-            const dayMonth = dailyPrice.startDayMonth.split('/');
-            const month = parseInt(dayMonth[0]);
-            const day = parseInt(dayMonth[1]);
-            if (date.month() > month || (date.month() === month && date.day() >= day))
-                price = forceNumber(dailyPrice.price);
+        let price = forceNumber(pricingModel.default_unit_price);
+        for (let dailyPrice of pricingModel.custom_unit_prices) {
+            if (moment(dailyPrice.start_date) <= date && moment(dailyPrice.end_date) >= date)
+                price = forceNumber(dailyPrice.unit_price);
         }
 
         addItemPriceLine(price);
     }
 
     const appliedTaxes = [
-        { ...TPS, price: TPS.ratioValue ? (totalPriceBeforeTaxes * TPS.ratioValue) : 0 },
-        { ...TVQ, price: TVQ.ratioValue ? (totalPriceBeforeTaxes * TVQ.ratioValue) : 0 }
+        { ...TPS, price: TPS.ratio_value ? (totalPriceBeforeTaxes * TPS.ratio_value) : 0 },
+        { ...TVQ, price: TVQ.ratio_value ? (totalPriceBeforeTaxes * TVQ.ratio_value) : 0 }
     ];
 
     let totalPrice = totalPriceBeforeTaxes;
@@ -56,10 +53,10 @@ export const makeBill = (itemLabel: string, startDate: Date, duration: number, p
     totalPrice = parseFloat(totalPrice.toFixed(2));
 
     return {
-        itemLines,
-        appliedTaxes,
-        totalPriceBeforeTaxes,
-        totalPrice
+        lines: itemLines,
+        applied_taxes: appliedTaxes,
+        total_price_before_taxes: totalPriceBeforeTaxes,
+        total_price: totalPrice
     }
 
 }

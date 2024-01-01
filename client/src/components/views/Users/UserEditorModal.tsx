@@ -56,8 +56,8 @@ interface IFormData {
     id: string,
     email: string,
     username: string,
-    firstName: string,
-    lastName: string,
+    first_name: string,
+    last_name: string,
     newPassword: string,
     newPasswordConfirm: string
 }
@@ -66,7 +66,7 @@ const UserEditorModal = (props: UserEditorModalProps) => {
     const { classes } = useStyles();
     const notify = useNotify();
     const emptyFormData: IFormData = {
-        id: '', email: '', username: '', newPassword: '', newPasswordConfirm: '', firstName: '', lastName: ''
+        id: '', email: '', username: '', newPassword: '', newPasswordConfirm: '', first_name: '', last_name: ''
 
     }
 
@@ -82,8 +82,8 @@ const UserEditorModal = (props: UserEditorModalProps) => {
                 id: user.id,
                 email: user.email,
                 username: user.username ? user.username : '',
-                firstName: user.firstName,
-                lastName: user.lastName,
+                first_name: user.first_name,
+                last_name: user.last_name,
                 newPassword: '',
                 newPasswordConfirm: ''
             };
@@ -114,8 +114,8 @@ const UserEditorModal = (props: UserEditorModalProps) => {
     const handleSubmit = (e: React.FormEvent | null) => {
         const userToPost: User = {
             email: formData.email,
-            firstName: formData.firstName,
-            lastName: formData.lastName,
+            first_name: formData.first_name,
+            last_name: formData.last_name,
             username: formData.username
         };
 
@@ -169,8 +169,8 @@ const UserEditorModal = (props: UserEditorModalProps) => {
             case 'username':
             case 'newPassword':
             case 'newPasswordConfirm':
-            case 'firstName':
-            case 'lastName':
+            case 'first_name':
+            case 'last_name':
                 newFormData[event.target.id] = event.target.value;
                 break;
             default:
@@ -202,12 +202,12 @@ const UserEditorModal = (props: UserEditorModalProps) => {
                             <Typography className={classes.groupHeader} variant='overline' color='primary'><Trans i18nKey='UserEditor.general' /></Typography>
                             <Grid container spacing={1} className={classes.generalFields}>
                                 <Grid item xs={12}>
-                                    <TextField id="firstName" fullWidth label={i18next.t('UserEditor.firstName')} size='small'
-                                        value={formData.firstName} onChange={handleChange} variant="filled" required error={isError('firstName', true)} />
+                                    <TextField id="first_name" fullWidth label={i18next.t('UserEditor.first_name')} size='small'
+                                        value={formData.first_name} onChange={handleChange} variant="filled" required error={isError('first_name', true)} />
                                 </Grid>
                                 <Grid item xs={12}>
-                                    <TextField id="lastName" fullWidth label={i18next.t('UserEditor.lastName')} size='small'
-                                        value={formData.lastName} onChange={handleChange} variant="filled" required error={isError('lastName', true)} />
+                                    <TextField id="last_name" fullWidth label={i18next.t('UserEditor.last_name')} size='small'
+                                        value={formData.last_name} onChange={handleChange} variant="filled" required error={isError('last_name', true)} />
                                 </Grid>
                                 <Grid item xs={12}>
                                     <TextField id="username" fullWidth label={i18next.t('UserEditor.username')} size='small'

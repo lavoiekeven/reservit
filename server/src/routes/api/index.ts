@@ -8,7 +8,7 @@ import Resource from './Resource'
 import ResourceType from './ResourceType'
 import Schedule from './Schedule'
 import PricingModel from './PricingModel'
-import FindResource from './FindResourceSchedule'
+import FindResource from './FindResource'
 
 const router = Router();
 

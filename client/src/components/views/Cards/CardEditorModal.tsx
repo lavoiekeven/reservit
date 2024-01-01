@@ -168,8 +168,8 @@ const UserEditorModal = (props: UserEditorModalProps) => {
             case 'username':
             case 'newPassword':
             case 'newPasswordConfirm':
-            case 'firstName':
-            case 'lastName':
+            case 'first_name':
+            case 'last_name':
                 newFormData[event.target.id] = event.target.value;
                 break;
             default:

@@ -18,15 +18,15 @@ export const makeResourceDatas = (resourceType: ResourceType | null | undefined)
                     specs[item.uuid] = ndata as Data;
                     break;
                 case "length":
-                    const ledata: LengthData = { type: item.type, value: "", unit: item.defaultUnit ? item.defaultUnit : 'm' };
+                    const ledata: LengthData = { type: item.type, value: "", unit: item.default_unit ? item.default_unit : 'm' };
                     specs[item.uuid] = ledata as Data;
                     break;
                 case "surface":
-                    const sudata: SurfaceData = { type: item.type, width: "", length: '', unit: item.defaultUnit ? item.defaultUnit : 'm' };
+                    const sudata: SurfaceData = { type: item.type, value: { width: "", length: '' }, unit: item.default_unit ? item.default_unit : 'm' };
                     specs[item.uuid] = sudata as Data;
                     break;
                 case "volume":
-                    const vdata: VolumeData = { type: item.type, width: "", length: '', height: '', unit: item.defaultUnit ? item.defaultUnit : 'm' };
+                    const vdata: VolumeData = { type: item.type, value: { width: "", length: '', height: '' }, unit: item.default_unit ? item.default_unit : 'm' };
                     specs[item.uuid] = vdata as Data;
                     break;
                 case "combobox":

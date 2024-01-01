@@ -12,6 +12,6 @@ export default {
         password: process.env.SU_PASSWORD || 'C@mping2315'
     },
     db: {
-        url: process.env.DB_URL || 'postgresql://postgres:imagemsoft@localhost:5432/postgres'
+        url: process.env.DB_URL || 'postgresql://postgres:example@localhost:5432/postgres'
     }
 };

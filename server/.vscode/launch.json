@@ -15,8 +15,7 @@
                 "run-script",
                 "start:dev"
             ],
-            "env": {
-            },
+            "env": {},
             "sourceMaps": true
         },
         {

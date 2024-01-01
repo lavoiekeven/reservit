@@ -9,7 +9,7 @@ import ManageUserView from "./components/views/Users/ManageUserView"
 import ManageGateView from "./components/views/Gates/ManageGateView"
 import ManageCardView from "./components/views/Cards/ManageCardView"
 import ReservationView from "./components/views/Reservations/ReservationsView"
-import SellingModelView from "./components/views/SellingModel/ManageSellingModelView"
+import SellingModelView from "./components/views/PricingModel/ManagePricingModelView"
 import { User } from './types/User';
 import { createTheme, ThemeProvider, CssBaseline, Button, Container, useScrollTrigger, Toolbar, Box } from '@mui/material';
 

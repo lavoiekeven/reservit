@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { useNotify } from '../../Notify/NotifyProvider'
 import request from '../../../helpers/myAxios'
 import { useEffect, useRef } from 'react';
-import SellingModelEditorModal from './SellingModelEditorModal';
+import PricingModelEditorModal from './PricingModelEditorModal';
 
 import StyledReactDataGrid, { handleExportToCsv } from '../../tables/StyledReactDataGrid'
 import { useCallback } from 'react';
@@ -51,7 +51,7 @@ function SellingModelView(props: ManageResourceTypesViewProps) {
                 delete params[key];
         }
 
-        request().get('/sellingmodel', { params: params }).then((res) => {
+        request().get('/pricingmodel', { params: params }).then((res) => {
             setSellingModelRows(res.data);
         }).catch((err) => {
             setSellingModelRows([]);
@@ -115,7 +115,7 @@ function SellingModelView(props: ManageResourceTypesViewProps) {
                 confirmationText: i18next.t('buttons.yes'),
                 cancellationText: i18next.t('buttons.no')
             }).then(() => {
-                request().delete('/resourcetype/' + selectedSellingModel.id).then((res) => {
+                request().delete('/pricingmodel/' + selectedSellingModel.id).then((res) => {
                     handleSearch();
                     notify.success(i18next.t('SellingModelView.msgResourceDeleted'));
                 }).catch((err) => {
@@ -142,8 +142,8 @@ function SellingModelView(props: ManageResourceTypesViewProps) {
         {
             name: 'activeDates', defaultFlex: 1, header: i18next.t('SellingModelView.activeDates'),
             render: ({ data }: any) => {
-                return moment(data.startDate).format('YYYY-MM-DD') + ' ' + i18next.t('SellingModelView.to') + ' ' +
-                    moment(data.endDate).format('YYYY-MM-DD');
+                return moment(data.start_date).format('YYYY-MM-DD') + ' ' + i18next.t('SellingModelView.to') + ' ' +
+                    moment(data.end_date).format('YYYY-MM-DD');
             }
         }
     ];
@@ -199,7 +199,7 @@ function SellingModelView(props: ManageResourceTypesViewProps) {
                 <Button disabled={selectedSellingModel === null} sx={{ mr: 1 }} variant='contained' onClick={handleDelete}><Trans i18nKey='buttons.delete' /></Button>
                 <Button disabled={selectedSellingModel === null} sx={{ mr: 2 }} variant='contained' onClick={handleEdit}><Trans i18nKey='buttons.edit' /></Button>
             </Box>
-            <SellingModelEditorModal open={openSellingModelEditor} resourceTypes={resourceTypes} editSellingModel={editSellingModel} onAbort={() => { setOpenSellingModelEditor(false); }} onSave={() => { setOpenSellingModelEditor(false); handleSearch(); }} />
+            <PricingModelEditorModal open={openSellingModelEditor} resourceTypes={resourceTypes} editSellingModel={editSellingModel} onAbort={() => { setOpenSellingModelEditor(false); }} onSave={() => { setOpenSellingModelEditor(false); handleSearch(); }} />
         </Box >
     )
 }

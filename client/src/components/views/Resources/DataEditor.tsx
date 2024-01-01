@@ -3,6 +3,7 @@ import { Checkbox, FormControlLabel, Grid, MenuItem, TextField, Paper, Typograph
 import i18next from 'i18next';
 import React, { ChangeEventHandler } from 'react'
 import { BooleanData, ComboBoxData, ComboBoxMultipleData, Data, DataModel, LengthData, NumberData, StringData, SurfaceData, VolumeData } from '../../../types/Resource';
+const UNIT_TYPE = ["mm", "cm", "m", "in", "ft"];
 
 interface Props {
     id: string,
@@ -89,10 +90,10 @@ const LengthDataEditor = (props: Props) => {
                             value={data.value} onChange={handleChange} />
                     </Grid>
                     <Grid item xs={4}>
-                        <TextField name="defaultUnit" fullWidth size='small'
+                        <TextField name="default_unit" fullWidth size='small'
                             value={data.unit}
                             onChange={handleUnitChange} select>
-                            {IUNIT_TYPE.map(item => <MenuItem key={item} value={item}>{item}</MenuItem>)}
+                            {UNIT_TYPE.map(item => <MenuItem key={item} value={item}>{item}</MenuItem>)}
                         </TextField>
                     </Grid>
                 </Grid>
@@ -124,17 +125,17 @@ const SurfaceDataEditor = (props: Props) => {
                     </Grid>
                     <Grid item xs={4}>
                         <TextField id='length' fullWidth label={i18next.t('UnitType.length')} size='small'
-                            value={data.length} onChange={handleChange} />
+                            value={data.value.length} onChange={handleChange} />
                     </Grid>
                     <Grid item xs={4}>
                         <TextField id='width' fullWidth label={i18next.t('UnitType.width')} size='small'
-                            value={data.width} onChange={handleChange} />
+                            value={data.value.width} onChange={handleChange} />
                     </Grid>
                     <Grid item xs={4}>
-                        <TextField name="defaultUnit" fullWidth size='small'
+                        <TextField name="default_unit" fullWidth size='small'
                             value={data.unit}
                             onChange={handleUnitChange} select>
-                            {IUNIT_TYPE.map(item => <MenuItem key={item} value={item}>{item}</MenuItem>)}
+                            {UNIT_TYPE.map(item => <MenuItem key={item} value={item}>{item}</MenuItem>)}
                         </TextField>
                     </Grid>
                 </Grid>
@@ -166,21 +167,21 @@ const VolumeDataEditor = (props: Props) => {
                     </Grid>
                     <Grid item xs={3} >
                         <TextField id='length' fullWidth label={i18next.t('UnitType.length')} size='small'
-                            value={data.length} onChange={handleChange} />
+                            value={data.value.length} onChange={handleChange} />
                     </Grid>
                     <Grid item xs={3}>
                         <TextField id='width' fullWidth label={i18next.t('UnitType.width')} size='small'
-                            value={data.width} onChange={handleChange} />
+                            value={data.value.width} onChange={handleChange} />
                     </Grid>
                     <Grid item xs={3}>
                         <TextField id='height' fullWidth label={i18next.t('UnitType.height')} size='small'
-                            value={data.height} onChange={handleChange} />
+                            value={data.value.height} onChange={handleChange} />
                     </Grid>
                     <Grid item xs={3}>
-                        <TextField name="defaultUnit" fullWidth size='small'
+                        <TextField name="default_unit" fullWidth size='small'
                             value={data.unit}
                             onChange={handleUnitChange} select>
-                            {IUNIT_TYPE.map(item => <MenuItem key={item} value={item}>{item}</MenuItem>)}
+                            {UNIT_TYPE.map(item => <MenuItem key={item} value={item}>{item}</MenuItem>)}
                         </TextField>
                     </Grid>
                 </Grid>

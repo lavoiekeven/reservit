@@ -34,7 +34,7 @@ function ReservationView(props: ReservationViewProps) {
     const [openReservationEditor, setOpenReservationEditor] = useState(false);
     const [editReservation, setEditReservation] = useState<Reservation | null>(null);
 
-    const initialFilter: any = { firstName: '', lastName: '', email: '', username: '' }
+    const initialFilter: any = { first_name: '', last_name: '', email: '', username: '' }
     const [filter, setFilter] = useState<any>(initialFilter);
     const [visibleTime, setVisibleTime] = useState<{ start: Moment, end: Moment }>({ start: moment().startOf("month"), end: moment().endOf("month") });
 
@@ -66,13 +66,19 @@ function ReservationView(props: ReservationViewProps) {
             request().get('/reservation', { params: { resource_type_id: resources[0].resource_type_id } }).then((res) => {
                 const groups = resources.map(item => { return { id: item.id, title: item.name } });
                 const items = res.data.map((item: Reservation) => {
+                    let name = '';
+                    if (typeof (item.billing_address) == "string")
+                        name = item.billing_address;
+                    else
+                        name = item.billing_address.first_name + ' ' + item.billing_address.last_name;
+
                     return {
                         id: item.id,
                         group: item.resource_id,
-                        title: item.billingAddress.firstName + ' ' + item.billingAddress.lastName,
-                        start_time: moment(item.scheduledDate),
-                        end_time: moment(item.scheduledDate).add(item.duration, 'days'),
-                        bgColor: colorHash.hex(item.billingAddress.firstName + ' ' + item.billingAddress.lastName),
+                        title: name,
+                        start_date: moment(item.start_date),
+                        end_date: moment(item.end_date),
+                        bgColor: colorHash.hex(name),
                     }
                 })
 

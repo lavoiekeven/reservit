@@ -37,17 +37,21 @@ export interface LengthData extends Data {
 export interface SurfaceData extends Data {
     type: "surface",
     formOperator?: null | "=" | ">" | "<" | ">=" | "<=" | '!=',
-    length: string | null,
-    width: string | null,
+    value: {
+        length: string | null,
+        width: string | null,
+    }
     unit: Units
 }
 
 export interface VolumeData extends Data {
     type: "volume",
     formOperator?: null | "=" | ">" | "<" | ">=" | "<=" | '!=',
-    length: string | null,
-    width: string | null,
-    height: string | null,
+    value: {
+        length: string | null,
+        width: string | null,
+        height: string | null
+    },
     unit: Units
 }
 

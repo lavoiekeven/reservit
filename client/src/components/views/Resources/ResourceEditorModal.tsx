@@ -15,6 +15,7 @@ import ListPicker from './ListPicker';
 import { PricingModel } from '../../../types/PricingModel';
 import moment from 'moment';
 import { makeResourceDatas } from '../../../helpers/ResourceMaker';
+import PricingModelPicker from './PricingModelPicker';
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -33,7 +34,7 @@ export interface ResourcesEditorModalProps {
     onAbort?: () => void,
     editResource?: Resource | null,
     resourceTypes: ResourceType[],
-    sellingModels: PricingModel[]
+    pricingModels: PricingModel[]
 }
 
 const ResourcesEditorModal = (props: ResourcesEditorModalProps) => {
@@ -44,7 +45,8 @@ const ResourcesEditorModal = (props: ResourcesEditorModalProps) => {
         description: '',
         resource_type_id: '',
         active: true,
-        specs: {}
+        specs: {},
+        pricing_model_ids: []
     }
 
     const [errors, setErrors] = useState<string[]>([]);
@@ -110,7 +112,7 @@ const ResourcesEditorModal = (props: ResourcesEditorModalProps) => {
             return;
         }
 
-        request()['post']('/resource', { resource: resourceToPost }).then((res) => {
+        request()['post']('/resource', resourceToPost).then((res) => {
             let createdResource = resourceToPost;
             if (!createdResource.id) {
                 createdResource.id = res.data.id;
@@ -158,6 +160,12 @@ const ResourcesEditorModal = (props: ResourcesEditorModalProps) => {
     const handleStatusCheckChange = (event: any) => {
         const newFormData: any = { ...formData };
         newFormData.status = event.target.checked ? 'enabled' : 'disabled';
+        setFormData(newFormData);
+    }
+
+    const handlePriceModelChange = (newPricingModeldIds: string[]) => {
+        const newFormData: any = { ...formData };
+        newFormData.pricing_model_ids = newPricingModeldIds;
         setFormData(newFormData);
     }
 
@@ -213,6 +221,9 @@ const ResourcesEditorModal = (props: ResourcesEditorModalProps) => {
                                 {props.resourceTypes.map(item => { return <MenuItem value={item.id}>{item.name}</MenuItem> })}
                             </TextField>
                         </Grid>
+                    </Grid>
+                    <Grid item container xs={6} spacing={1}>
+                        <PricingModelPicker pricingModels={props.pricingModels} pricingModelIds={formData.pricing_model_ids as string[]} onChange={handlePriceModelChange} />
                     </Grid>
                     <Grid item xs={12}>
                         <Typography variant='overline' color='primary'><Trans i18nKey='ResourceEditor.specification' /></Typography>
