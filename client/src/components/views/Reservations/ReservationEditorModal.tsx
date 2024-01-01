@@ -122,7 +122,7 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
             return;
         }
 
-        request()['post']('/reservation', { reservation: formData }).then((res) => {
+        request()['post']('/reservation', formData).then((res) => {
             let reservation = formData;
             if (!reservation.id) {
                 reservation.id = res.data.id;

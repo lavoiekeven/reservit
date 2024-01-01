@@ -30,11 +30,12 @@ export const makeBill = (itemLabel: string, startDate: Date, duration: number, p
         const date = moment(startDate).add(i, 'days');
 
         let price = forceNumber(pricingModel.default_unit_price);
-        for (let dailyPrice of pricingModel.custom_unit_prices) {
-            if (moment(dailyPrice.start_date) <= date && moment(dailyPrice.end_date) >= date)
-                price = forceNumber(dailyPrice.unit_price);
-        }
+        for (let customPrice of pricingModel.custom_unit_prices) {
 
+            if (moment(customPrice.start_date) <= date && moment(customPrice.end_date) >= date) {
+                price = forceNumber(customPrice.unit_price);
+            }
+        }
         addItemPriceLine(price);
     }
 

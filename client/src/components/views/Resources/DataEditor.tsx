@@ -5,6 +5,8 @@ import React, { ChangeEventHandler } from 'react'
 import { BooleanData, ComboBoxData, ComboBoxMultipleData, Data, DataModel, LengthData, NumberData, StringData, SurfaceData, VolumeData } from '../../../types/Resource';
 const UNIT_TYPE = ["mm", "cm", "m", "in", "ft"];
 
+const UNIT_TYPE = ["mm", "cm", "m", "in", "ft"];
+
 interface Props {
     id: string,
     dataModel: DataModel,

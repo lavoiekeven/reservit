@@ -12,8 +12,8 @@ export const authenticateJWT = (req: Request, res: Response, next: NextFunction)
         jwt.verify(token, config.jwt.secret, (err, tokenData: any) => {
             if (err)
                 return res.sendStatus(403);
-            if (tokenData?.user)
-                req.token_user = (tokenData.user as User);
+            /*if (tokenData?.user)
+                req.token_user = (tokenData.user as User);*/
             next();
         });
     } else

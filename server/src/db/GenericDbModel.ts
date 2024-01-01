@@ -36,10 +36,10 @@ export class GenericDbModel<ModelType> {
 
   ///////////////////////////////////////////////////////////////////////////////
   ///
-  insert = async (newUser: any, client: Client | PoolClient): Promise<ModelType | null> => {
+  insert = async (newValue: any, client: Client | PoolClient): Promise<ModelType | null> => {
     let [insertStatement, params] = pgTool.generateInsertQuery(
       `${schemaName}.${this.tableName}`,
-      newUser
+      newValue
     );
     let res = await (client ?? db.pool).query(
       `${insertStatement} RETURNING *`,
