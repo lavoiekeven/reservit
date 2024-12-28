@@ -1,7 +1,7 @@
 import { Gate } from '../../types/Gate';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
-import { authenticateJWT } from '../../tools/jwtTool'
+import { authenticateJWT } from '../../tools/JwtTool'
 const router = Router();
 import db from '../../db';
 

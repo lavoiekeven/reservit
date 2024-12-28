@@ -7,6 +7,30 @@ import logger from '../tools/Logger';
 import moment from 'moment';
 import { PoolClient } from 'pg';
 
+const init = async () => {
+    let client: null | PoolClient = null;
+    try {
+        client = await db.getConnection();
+        await client.query('BEGIN');
+
+        let resources = await db.resources.find({}, { creation_date: 1 }, client);
+        for (let resource of resources)
+            await updateResourceSchedules(resource.id, client);
+
+        await client.query('COMMIT');
+    }
+    catch (err: any) {
+        logger.error(err);
+
+        await client.query('ROLLBACK');
+    } finally {
+        if (client)
+            client.release();
+    }
+}
+
+init();
+
 export const updateResourceSchedules = async (resource_id: string, client: PoolClient): Promise<boolean> => {
 
     let resource = await db.resources.findOne({ id: resource_id }, client);
@@ -19,9 +43,10 @@ export const updateResourceSchedules = async (resource_id: string, client: PoolC
 
         return true;
     }
-
+    else {
+        await db.scheduleAvailabilities.delete({ resource_id: resource_id }, client);
+    }
     return false;
-
 }
 
 const substractSchedule = (schedules: Schedule[], substractBy: Schedule): Schedule[] => {
@@ -33,7 +58,6 @@ const substractSchedule = (schedules: Schedule[], substractBy: Schedule): Schedu
         const scEndDate = moment(schedule.end_date);
         const subStartDate = moment(substractBy.start_date);
         const subEndDate = moment(substractBy.end_date);
-
 
         if (scStartDate >= subStartDate && scEndDate <= subEndDate) { //All
         }
@@ -57,7 +81,8 @@ const substractSchedule = (schedules: Schedule[], substractBy: Schedule): Schedu
 }
 
 interface PricingSchedule extends Schedule {
-    pricing_model_id: string
+    pricing_model_id: string,
+    allow_online_reservation: boolean
 }
 
 const createSchedule = async (pricingModels: PricingModel[], resource: Resource, reservations: Reservation[], client: PoolClient): Promise<ScheduleAvailability[]> => {
@@ -66,12 +91,24 @@ const createSchedule = async (pricingModels: PricingModel[], resource: Resource,
         let lastEndDate: Date | null = null;
         for (let pricingModel of pricingModels) {
             if (!lastEndDate || lastEndDate < pricingModel.end_date) {
+
+                if (pricingModel.type == 'daily') {
+                    pricingModel.start_date = moment(pricingModel.start_date).startOf('day').toDate();
+                    pricingModel.end_date = moment(pricingModel.end_date).endOf('day').toDate();
+                }
+
                 let startDate = pricingModel.start_date;
+
                 if (lastEndDate && lastEndDate > pricingModel.start_date)
                     startDate = moment(lastEndDate).add(1, 's').toDate();
 
                 if (pricingModel.end_date) {
-                    let schedule: PricingSchedule[] = [{ start_date: startDate, end_date: pricingModel.end_date, pricing_model_id: pricingModel.id }];
+                    let schedule: PricingSchedule[] = [{
+                        start_date: startDate,
+                        end_date: pricingModel.end_date,
+                        pricing_model_id: pricingModel.id,
+                        allow_online_reservation: pricingModel.allow_online_reservation
+                    }];
 
                     if (pricingModel.unavailable_dates.length) {
                         for (let unavailable_date of pricingModel.unavailable_dates)
@@ -91,8 +128,7 @@ const createSchedule = async (pricingModels: PricingModel[], resource: Resource,
             return {
                 ...newSchedule,
                 resource_id: resource.id,
-                resource_type_id: resource.resource_type_id,
-                allow_online_reservation: true
+                resource_type_id: resource.resource_type_id
             }
         });
 
@@ -159,6 +195,8 @@ export const addReservationToSchedule = async (reservation: Reservation, client:
             if (afterSchedules.length >= 1)
                 await addEventToScheduleAvailabilities(afterSchedules, reservation, client);
         }
+
+        await db.reservations.insert(reservation, client);
 
         return true;
     } catch (err) {

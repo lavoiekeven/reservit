@@ -1,6 +1,6 @@
+import moment from 'moment';
 import { User } from "../types/User";
-import { setToken } from './myAxios'
-import moment from 'moment'
+import { setToken } from './myAxios';
 
 export const setUserSession = (user: User, token: string, expiresIn: number) => {
     if (expiresIn > 0)

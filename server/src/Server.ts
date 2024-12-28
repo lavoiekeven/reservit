@@ -1,17 +1,20 @@
 import cookieParser from 'cookie-parser';
+import helmet from 'helmet';
 import morgan from 'morgan';
 import path from 'path';
-import helmet from 'helmet';
 
 import cors from 'cors';
 
-import express, { Request, Response, NextFunction } from 'express';
+import express, { NextFunction, Request, Response } from 'express';
 import 'express-async-errors';
 
+import StatusCodes from 'http-status-codes';
 import BaseRouter from './routes';
 import logger from './tools/Logger';
-import StatusCodes from 'http-status-codes';
 import { User } from './types/User';
+
+const requestIp = require('request-ip');
+
 
 declare global {
     namespace Express {
@@ -25,6 +28,7 @@ declare global {
 const app = express();
 
 app.use(cors());
+app.use(requestIp.mw());
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));

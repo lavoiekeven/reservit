@@ -1,10 +1,11 @@
 import { ScheduleAvailability } from './../../types/ScheduleAvailability';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
-import { authenticateJWT } from '../../tools/jwtTool'
+import { authenticateJWT } from '../../tools/JwtTool'
 const router = Router();
 import db from '../../db';
 import { PoolClient } from 'pg';
+import logger from '../../tools/Logger';
 
 router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
     let client: null | PoolClient = null;
@@ -23,6 +24,8 @@ router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
         await client.query('COMMIT');
     }
     catch (err: any) {
+        logger.error(err);
+
         await client.query('ROLLBACK');
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
     } finally {
@@ -51,6 +54,8 @@ router.post('/', authenticateJWT, async (req: Request, res: Response) => {
         await client.query('COMMIT');
     }
     catch (err: any) {
+        logger.error(err);
+
         await client.query('ROLLBACK');
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
     } finally {
@@ -71,6 +76,8 @@ router.delete('/:id(*)', authenticateJWT, async (req: Request, res: Response) =>
         await client.query('COMMIT');
     }
     catch (err: any) {
+        logger.error(err);
+
         await client.query('ROLLBACK');
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
     } finally {

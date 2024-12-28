@@ -1,4 +1,7 @@
 ///////////////////////////////////////////////////////////////////////////////
+
+import moment from "moment";
+
 ///
 export const generateWhereClause = (whereParams: any[]): [string, any[]] => {
   let idx = 1;
@@ -14,11 +17,16 @@ export const generateWhereClause = (whereParams: any[]): [string, any[]] => {
         continue;
       else if (typeof val === 'string' || typeof val === 'boolean' || typeof val === 'number') {
         condition = key + ' = $' + idx;
-        params.push(val);
+        params.push(validateValue(val));
         idx++;
       } else {
+        if (val.$jsonb_arr_includes !== undefined) {
+          params.push('["' + validateValue(val.$jsonb_arr_includes) + '"]');
+          condition += key + `::JSONB @> $${idx}`;
+          idx++;
+        }
         if (val.$ne !== undefined) {
-          params.push(val.$ne);
+          params.push(validateValue(val.$ne));
           condition += key + ' != $' + idx;
           idx++;
         }
@@ -26,7 +34,7 @@ export const generateWhereClause = (whereParams: any[]): [string, any[]] => {
           if (condition)
             condition += " AND ";
 
-          params.push(val.$lt);
+          params.push(validateValue(val.$lt));
           condition += key + ' < $' + idx;
           idx++;
         }
@@ -34,7 +42,7 @@ export const generateWhereClause = (whereParams: any[]): [string, any[]] => {
           if (condition)
             condition += " AND ";
 
-          params.push(val.$lte);
+          params.push(validateValue(val.$lte));
           condition += key + ' <= $' + idx;
           idx++;
         }
@@ -42,7 +50,7 @@ export const generateWhereClause = (whereParams: any[]): [string, any[]] => {
           if (condition)
             condition += " AND ";
 
-          params.push(val.$gt);
+          params.push(validateValue(val.$gt));
           condition += key + ' > $' + idx;
           idx++;
         }
@@ -50,7 +58,7 @@ export const generateWhereClause = (whereParams: any[]): [string, any[]] => {
           if (condition)
             condition += " AND ";
 
-          params.push(val.$gte);
+          params.push(validateValue(val.$gte));
           condition += key + ' >= $' + idx;
           idx++;
         }
@@ -61,7 +69,7 @@ export const generateWhereClause = (whereParams: any[]): [string, any[]] => {
           condition += key + ' IN (';
           for (let i in val.$in) {
             if (i != '0') condition += ', ';
-            params.push(val.$in[i]);
+            params.push(validateValue(val.$in[i]));
             condition += '$' + idx;
             idx++;
           }
@@ -74,7 +82,7 @@ export const generateWhereClause = (whereParams: any[]): [string, any[]] => {
           condition += key + ' NOT IN (';
           for (let i in val.$nin) {
             if (i != '0') condition += ', ';
-            params.push(val.$nin[i]);
+            params.push(validateValue(val.$nin[i]));
             condition += '$' + idx;
             idx++;
           }
@@ -94,6 +102,9 @@ export const generateWhereClause = (whereParams: any[]): [string, any[]] => {
 ///////////////////////////////////////////////////////////////////////////////
 ///
 const validateValue = (value: any) => {
+  if (value instanceof Date) {
+    return moment(value).format('YYYY-MM-DD HH:mm:ss');
+  }
   if (typeof value === 'object' || Array.isArray(value)) {
     return JSON.stringify(value);
   }

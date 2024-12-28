@@ -1,12 +1,13 @@
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
-import { authenticateJWT } from '../../tools/jwtTool'
+import { authenticateJWT } from '../../tools/JwtTool'
 const router = Router();
 import db from '../../db';
 import { Reservation } from '../../types/Reservation';
 import * as ScheduleManager from '../../service/ScheduleManager'
 import { PoolClient } from 'pg';
-import { equalDateTime } from '../../tools/compare';
+import { equalDateTime } from '../../tools/CompareHelper';
+import logger from '../../tools/Logger';
 
 router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
     let client: null | PoolClient = null;
@@ -25,6 +26,8 @@ router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
         await client.query('COMMIT');
     }
     catch (err: any) {
+        logger.error(err);
+
         await client.query('ROLLBACK');
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
     } finally {
@@ -34,7 +37,7 @@ router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
 });
 
 router.post('/', authenticateJWT, async (req: Request, res: Response) => {
-    let reservation: Reservation = req.body.reservation;
+    let reservation: Reservation = req.body;
     let client: null | PoolClient = null;
     try {
         client = await db.getConnection();
@@ -67,6 +70,8 @@ router.post('/', authenticateJWT, async (req: Request, res: Response) => {
         await client.query('COMMIT');
     }
     catch (err: any) {
+        logger.error(err);
+
         await client.query('ROLLBACK');
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
     } finally {
@@ -86,12 +91,14 @@ router.delete('/:id(*)', authenticateJWT, async (req: Request, res: Response) =>
 
             let sqlRes = await db.reservations.delete({ id: req.params.id }, client);
             if (reservation)
-                ScheduleManager.removeReservationFromSchedule(reservation, client);
+                await ScheduleManager.removeReservationFromSchedule(reservation, client);
             res.status(StatusCodes.OK).send('Done');
         }
         await client.query('COMMIT');
     }
     catch (err: any) {
+        logger.error(err);
+
         await client.query('ROLLBACK');
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
     } finally {

@@ -2,7 +2,7 @@ import { Reservation } from '../src/types/Reservation';
 import { Resource, ResourceType } from '../src/types/Resource';
 import { client, initTestHelper, token } from './test_helper.spec';
 import { PricingModel } from '../src/types/PricingModel';
-import { equalDateTime } from '../src/tools/compare'
+import { equalDateTime } from '../src/tools/CompareHelper'
 
 import chai, { assert } from 'chai';
 import db from '../src/db';
@@ -89,7 +89,7 @@ describe('ScheduleManager', () => {
         reservation = {
           resource_id: resource?.id!,
           resource_type_id: resourceType?.id!,
-          billing_address: {
+          customer: {
             first_name: '',
             last_name: '',
             address1: '',
@@ -119,7 +119,7 @@ describe('ScheduleManager', () => {
         reservation1 = {
           resource_id: resource?.id!,
           resource_type_id: resourceType?.id!,
-          billing_address: {
+          customer: {
             first_name: '',
             last_name: '',
             address1: '',
@@ -149,7 +149,7 @@ describe('ScheduleManager', () => {
         reservation2 = {
           resource_id: resource?.id!,
           resource_type_id: resourceType?.id!,
-          billing_address: {
+          customer: {
             first_name: '',
             last_name: '',
             address1: '',
@@ -236,7 +236,7 @@ describe('ScheduleManager', () => {
       await scheduleManager.addReservationToSchedule({
         resource_id: resource?.id!,
         resource_type_id: resourceType?.id!,
-        billing_address: {
+        customer: {
           first_name: '',
           last_name: '',
           address1: '',
@@ -288,7 +288,7 @@ describe('ScheduleManager', () => {
       await scheduleManager.addReservationToSchedule({
         resource_id: resource?.id!,
         resource_type_id: resourceType?.id!,
-        billing_address: {
+        customer: {
           first_name: '',
           last_name: '',
           address1: '',

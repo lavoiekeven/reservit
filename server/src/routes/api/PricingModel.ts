@@ -1,11 +1,14 @@
+import { Resource } from './../../types/Resource.d';
 import { PricingModel } from '../../types/PricingModel';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
-import { authenticateJWT } from '../../tools/jwtTool'
+import { authenticateJWT } from '../../tools/JwtTool'
 const router = Router();
 import db from '../../db';
 import moment from 'moment';
 import { PoolClient } from 'pg';
+import logger from '../../tools/Logger';
+import * as ScheduleManager from '../../service/ScheduleManager'
 
 router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
 
@@ -27,6 +30,8 @@ router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
         await client.query('COMMIT');
     }
     catch (err: any) {
+        logger.error(err);
+
         await client.query('ROLLBACK');
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
     } finally {
@@ -45,6 +50,12 @@ router.post('/', authenticateJWT, async (req: Request, res: Response) => {
 
         if (pricingModel.id) {
             let sqlRes = await db.pricingModels.update(pricingModel, { id: pricingModel.id }, client);
+
+            let resources = await db.resources.find({ pricing_model_ids: { $jsonb_arr_includes: pricingModel.id } }, null, client);
+
+            for (let resource of resources)
+                await ScheduleManager.updateResourceSchedules(resource.id, client);
+
             res.json(pricingModel);
         }
         else {
@@ -59,6 +70,8 @@ router.post('/', authenticateJWT, async (req: Request, res: Response) => {
         await client.query('COMMIT');
     }
     catch (err: any) {
+        logger.error(err);
+
         await client.query('ROLLBACK');
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
     } finally {
@@ -76,6 +89,11 @@ router.delete('/:id(*)', authenticateJWT, async (req: Request, res: Response) =>
             let userExists = await db.pricingModels.findOne({ id: req.params.id }, client);
             if (userExists) {
                 await db.pricingModels.delete({ id: req.params.id }, client);
+
+                let resources = await db.resources.find({ pricing_model_ids: { $jsonb_arr_includes: req.params.id } }, null, client);
+                for (let resource of resources)
+                    await ScheduleManager.updateResourceSchedules(resource.id, client);
+
                 res.status(StatusCodes.OK).send('Done');
             }
             else
@@ -84,6 +102,8 @@ router.delete('/:id(*)', authenticateJWT, async (req: Request, res: Response) =>
         await client.query('COMMIT');
     }
     catch (err: any) {
+        logger.error(err);
+
         await client.query('ROLLBACK');
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
     } finally {

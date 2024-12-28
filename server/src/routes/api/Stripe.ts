@@ -1,0 +1,114 @@
+import { Customer } from './../../types/Reservation.d';
+import { Router } from 'express';
+
+import db from '../../db';
+import * as ScheduleManager from '../../service/ScheduleManager';
+const router = Router();
+
+import { PoolClient } from 'pg';
+import logger from '../../tools/Logger';
+import { Reservation } from '../../types/Reservation';
+import { sendHtmlMail } from '../../tools/MailJet';
+
+import * as fs from 'fs';
+import * as path from 'path';
+import moment from 'moment';
+import configs from '../../config';
+import * as myStripe from '../../service/StripeManager';
+import Stripe from 'stripe';
+
+const paymentIntentSucceeded = async (paymentIntent: Stripe.PaymentIntent, client: PoolClient) => {
+    let reservationSessionId = paymentIntent.metadata.reservation_session_id;
+    logger.info("Receive Stripe feedback for reservation_session_id : " + reservationSessionId);
+
+    let reservationSession = await db.reservationSessions.findOne({ id: reservationSessionId }, client);
+    let resource = await db.resources.findOne({ id: reservationSession.resource_id }, client);
+
+    let reservation: Reservation = {
+        ref: reservationSession.ref,
+        reservation_session_id: reservationSession.id,
+        resource_id: reservationSession.resource_id,
+        resource_type_id: resource.resource_type_id,
+        customer: reservationSession.customer,
+        payment_status: 'paid',
+        card_ids: [],
+        note: '',
+        status: 'ordered',
+        start_date: reservationSession.start_date,
+        end_date: reservationSession.end_date,
+    }
+
+    ScheduleManager.addReservationToSchedule(reservation, client);
+}
+
+const invoiceCreated = async (invoice: Stripe.Invoice, client: PoolClient) => {
+
+    let reservation = await db.reservations.findOne({ reservation_session_id: invoice.metadata.reservation_session_id }, client);
+    if (reservation) {
+        reservation.invoice = invoice as any;
+        await db.reservations.update(reservation, { id: reservation.id }, client);
+
+        let resource = await db.resources.findOne({ id: reservation.resource_id }, client);
+
+        const htmlFilePath = path.join(configs.workingDirectory, '/template/email_confirmation.html');
+        let htmlContent = fs.readFileSync(htmlFilePath, 'utf-8');
+        let customerName = '';
+        if (reservation.customer)
+            customerName = reservation.customer.first_name + " " + reservation.customer.last_name;
+
+        htmlContent = htmlContent.replaceAll('[customer_name]', customerName);
+        htmlContent = htmlContent.replaceAll('[company_name]', configs.company.name);
+        htmlContent = htmlContent.replaceAll('[company_email]', configs.company.email);
+        htmlContent = htmlContent.replaceAll('[company_website]', configs.company.website);
+        htmlContent = htmlContent.replaceAll('[company_phone]', configs.company.phone);
+        htmlContent = htmlContent.replaceAll('[reservation_ref]', reservation.ref.toString());
+        htmlContent = htmlContent.replaceAll('[reservation_start_date]', moment(reservation.start_date).format("YYYY-MM-DD"));
+        htmlContent = htmlContent.replaceAll('[reservation_end_date]', moment(reservation.start_date).add(1, 'days').format("YYYY-MM-DD"));
+        htmlContent = htmlContent.replaceAll('[resource_name]', resource.name);
+        htmlContent = htmlContent.replaceAll('[resource_note]', resource.description);
+        htmlContent = htmlContent.replaceAll('[invoice_number]', reservation.invoice.number);
+        htmlContent = htmlContent.replaceAll('[invoice_url]', reservation.invoice.hosted_invoice_url);
+
+        try {
+            sendHtmlMail(reservation.customer.email, configs.email.reservationSubject, htmlContent);
+        } catch (err) { }
+    }
+}
+
+router.post('/webhook', async (req, res) => {
+    const event = req.body;
+
+    logger.info("Receive Stripe feedback.");
+
+    let client: null | PoolClient = null;
+    try {
+        client = await db.getConnection();
+        await client.query('BEGIN');
+
+        // Handle the event
+        if (event.type == 'payment_intent.succeeded') {
+            const paymentIntent: Stripe.PaymentIntent = event.data.object;
+            await paymentIntentSucceeded(paymentIntent, client);
+        }
+        else if (event.type == 'invoice.created') {
+            const invoice: Stripe.Invoice = event.data.object;
+            await invoiceCreated(invoice, client);
+        }
+
+        await client.query('COMMIT');
+
+    } catch (err: any) {
+        logger.error(err);
+
+        await client.query('ROLLBACK');
+    }
+    finally {
+        if (client)
+            client.release();
+    }
+
+    // Return a response to acknowledge receipt of the event
+    res.json({ received: true });
+});
+
+export default router;

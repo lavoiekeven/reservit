@@ -1,21 +1,21 @@
+import AccountCircleIcon from '@mui/icons-material/AccountCircle';
+import ExitToAppIcon from '@mui/icons-material/ExitToApp';
+import SettingsIcon from '@mui/icons-material/Settings';
+import KeyIcon from '@mui/icons-material/VpnKey';
+import AppBar from '@mui/material/AppBar';
+import IconButton from '@mui/material/IconButton';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
+import Toolbar from '@mui/material/Toolbar';
+import Typography from '@mui/material/Typography';
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { makeStyles } from "./hooks/makeStyles";
-import AppBar from '@mui/material/AppBar';
-import Toolbar from '@mui/material/Toolbar';
-import IconButton from '@mui/material/IconButton';
-import Typography from '@mui/material/Typography';
-import MenuItem from '@mui/material/MenuItem';
-import Menu from '@mui/material/Menu';
-import AccountCircleIcon from '@mui/icons-material/AccountCircle';
-import SettingsIcon from '@mui/icons-material/Settings';
-import ExitToAppIcon from '@mui/icons-material/ExitToApp';
-import KeyIcon from '@mui/icons-material/VpnKey';
 
 import { Trans } from 'react-i18next';
 
-import { isUserLoggedIn, getLoggedUser } from '../helpers/session';
-import { Box, Button } from '@mui/material';
+import { Button } from '@mui/material';
+import { getLoggedUser, isUserLoggedIn } from '../helpers/session';
 import ChangePasswordModal from './ChangePasswordModal';
 
 import Logo from '../images/logo-only.png';

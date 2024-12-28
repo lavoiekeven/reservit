@@ -26,7 +26,7 @@ export const validateDatabase = async () => {
     // TABLE USER
     await client.query(
       `CREATE TABLE IF NOT EXISTS ${schemaName}."user" (id TEXT DEFAULT uuid_generate_v4(), username text NOT NULL, first_name text NOT NULL, 
-      last_name text NOT NULL, email text NOT NULL, password text NOT NULL, creation_date timestamptz NOT NULL DEFAULT now(),
+      last_name text NOT NULL, email text NOT NULL, password text NOT NULL, creation_date timestamp NOT NULL DEFAULT now(),
       CONSTRAINT user_pkey PRIMARY KEY (id), team_id TEXT, CONSTRAINT user_username_key UNIQUE (username))`
     );
 
@@ -38,45 +38,45 @@ export const validateDatabase = async () => {
 
     // TABLE Resource type
     await client.query(
-      `CREATE TABLE IF NOT EXISTS ${schemaName}.resource_type(id TEXT DEFAULT uuid_generate_v4(), name text NOT NULL, description text, 
-      data_models json, team_id TEXT, creation_date TIMESTAMPTZ NOT NULL DEFAULT NOW())`
+      `CREATE TABLE IF NOT EXISTS ${schemaName}.resource_type(id TEXT DEFAULT uuid_generate_v4(), name text NOT NULL, alias text, description text, 
+      data_models json, team_id TEXT, creation_date timestamp NOT NULL DEFAULT NOW())`
     );
 
     // TABLE Resource
     await client.query(
       `CREATE TABLE IF NOT EXISTS ${schemaName}.resource(id TEXT DEFAULT uuid_generate_v4(), name text NOT NULL, description text, 
       resource_type_id TEXT NOT NULL, active bool NOT NULL DEFAULT true, specs json, pricing_model_ids json, team_id TEXT,
-      creation_date TIMESTAMPTZ NOT NULL DEFAULT NOW())`
+      creation_date timestamp NOT NULL DEFAULT NOW())`
     );
 
     // TABLE schedule_availability
     await client.query(
-      `CREATE TABLE IF NOT EXISTS ${schemaName}.schedule_availability(id TEXT DEFAULT uuid_generate_v4(), start_date timestamptz NOT NULL, 
-      end_date timestamptz NOT NULL DEFAULT now(), resource_id TEXT NOT NULL, allow_online_reservation bool NOT NULL DEFAULT true,
-      pricing_model_id TEXT, resource_type_id TEXT NOT NULL, team_id TEXT, creation_date TIMESTAMPTZ NOT NULL DEFAULT NOW())`
+      `CREATE TABLE IF NOT EXISTS ${schemaName}.schedule_availability(id TEXT DEFAULT uuid_generate_v4(), start_date timestamp NOT NULL, 
+      end_date timestamp NOT NULL DEFAULT now(), resource_id TEXT NOT NULL, allow_online_reservation bool NOT NULL DEFAULT true,
+      pricing_model_id TEXT, resource_type_id TEXT NOT NULL, team_id TEXT, creation_date timestamp NOT NULL DEFAULT NOW())`
     );
 
     // TABLE reservation
     await client.query(
-      `CREATE TABLE IF NOT EXISTS ${schemaName}.reservation(id TEXT DEFAULT uuid_generate_v4(), resource_id TEXT NOT NULL, 
-      resource_type_id TEXT NOT NULL, billing_address json, payment_status text not null,card_ids json, note text, 
-      bill json, status text not null, start_date timestamptz, end_date timestamptz, team_id TEXT,
-      creation_date TIMESTAMPTZ NOT NULL DEFAULT NOW())`
+      `CREATE TABLE IF NOT EXISTS ${schemaName}.reservation(id TEXT DEFAULT uuid_generate_v4() PRIMARY KEY, ref SERIAL, 
+      reservation_session_id TEXT, resource_id TEXT NOT NULL, resource_type_id TEXT NOT NULL, customer json, 
+      payment_status text not null,card_ids json, note text, invoice json, status text not null, start_date timestamp, end_date timestamp, 
+      team_id TEXT, stripe_session_id TEXT, creation_date timestamp NOT NULL DEFAULT NOW())`
     );
 
-    // TABLE reservation_inprogress
+    // TABLE reservation_session
     await client.query(
-      `CREATE TABLE IF NOT EXISTS ${schemaName}.reservation_inprogress(id TEXT DEFAULT uuid_generate_v4(), resource_id TEXT NOT NULL, 
-      client_ip_address TEXT NOT NULL, start_date timestamptz, end_date timestamptz, expiration_date timestamptz, 
-      creation_date TIMESTAMPTZ NOT NULL DEFAULT NOW())`
+      `CREATE TABLE IF NOT EXISTS ${schemaName}.reservation_session(id TEXT DEFAULT uuid_generate_v4() PRIMARY KEY, ref SERIAL, 
+      resource_id TEXT NOT NULL, customer json, client_ip_address TEXT NOT NULL, start_date timestamp, end_date timestamp, 
+      expiration_date timestamp, pricing_model_id TEXT,stripe_session_id TEXT, creation_date timestamp NOT NULL DEFAULT NOW())`
     );
 
     // TABLE PricingModel
     await client.query(
       `CREATE TABLE IF NOT EXISTS ${schemaName}.pricing_model(id TEXT DEFAULT uuid_generate_v4(), name text NOT NULL, description text,
-      allow_online_reservation bool NOT NULL DEFAULT true, type TEXT NOT NULL, start_date timestamptz, end_date timestamptz,
+      allow_online_reservation bool NOT NULL DEFAULT true, type TEXT NOT NULL, start_date timestamp, end_date timestamp,
       unavailable_dates json, default_unit_price numeric, custom_unit_prices json, team_id TEXT,
-      creation_date TIMESTAMPTZ NOT NULL DEFAULT NOW())`
+      creation_date timestamp NOT NULL DEFAULT NOW())`
     );
   }
   catch (err) {

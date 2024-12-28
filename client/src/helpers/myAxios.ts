@@ -1,14 +1,11 @@
-import axios from "axios"
-import config from '../config'
+import axios from "axios";
 
 var instance = axios.create({
-    baseURL: config.api.URL,
     timeout: 10000
 });
 
 export const setToken = (token: string) => {
     instance = axios.create({
-        baseURL: config.api.URL,
         timeout: 10000,
         headers: { Authorization: 'Bearer ' + token }
     });
@@ -22,6 +19,8 @@ const checkToken = () => {
 }
 checkToken();
 
-export default () => {
+const Instance = () => {
     return instance;
 }
+
+export default Instance;

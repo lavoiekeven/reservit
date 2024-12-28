@@ -73,7 +73,7 @@ export interface Resource {
     description: string,
     resource_type_id: string,
     active: boolean,
-    pricing_model_ids: string | string[],
+    pricing_model_ids: string[],
     specs: { [x: string]: Data }
     creation_date?: Date,
     team_id?: string
@@ -82,6 +82,7 @@ export interface Resource {
 export interface DataModel {
     uuid: string,
     name: string,
+    alias?: string,
     type: DataTypes,
     default_unit?: Units,
     values?: string[]
@@ -90,6 +91,7 @@ export interface DataModel {
 
 export interface ResourceType {
     id?: string,
+    alias?: string,
     name: string,
     description: string,
     data_models: DataModel[]

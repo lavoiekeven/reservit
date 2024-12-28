@@ -1,61 +1,38 @@
 import React from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import './App.css';
-import Navigator from './components/Navigator';
-import { setUserSession, isUserLoggedIn, setThemeType } from './helpers/session'
+import { isUserLoggedIn, setThemeType, setUserSession } from './helpers/session';
 
-import Login from "./components/views/Login"
-import ManageUserView from "./components/views/Users/ManageUserView"
-import ManageGateView from "./components/views/Gates/ManageGateView"
-import ManageCardView from "./components/views/Cards/ManageCardView"
-import ReservationView from "./components/views/Reservations/ReservationsView"
-import SellingModelView from "./components/views/PricingModel/ManagePricingModelView"
+import { Box, createTheme, CssBaseline, ThemeProvider, useScrollTrigger } from '@mui/material';
 import { User } from './types/User';
-import { createTheme, ThemeProvider, CssBaseline, Button, Container, useScrollTrigger, Toolbar, Box } from '@mui/material';
 
-import { NotifyProvider } from './components/Notify/NotifyProvider'
-import { Navigate } from 'react-router-dom';
-
-import { ConfirmProvider } from './components/modals/ConfirmModal';
-import ManageResourceView from './components/views/Resources/ManageResourceView';
-import ManageResourceTypeView from './components/views/ResourceTypes/ManageResourceTypeView';
 import { LocalizationProvider } from '@mui/x-date-pickers';
-import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { NotifyProvider } from './components/Notify/NotifyProvider';
+import { ConfirmProvider } from './components/modals/ConfirmModal';
+import Login from './components/views/Admin/Login';
 
-interface Props {
-  /**
-   * Injected by the documentation to work in an iframe.
-   * You won't need it on your project.
-   */
-  window?: () => Window;
-  children?: React.ReactElement;
-}
-
-function ElevationScroll(props: any) {
-  // Note that you normally won't need to set the window ref as useScrollTrigger
-  // will default to window.
-  // This is only being set here because the demo is in an iframe.
-  const trigger = useScrollTrigger({
-    disableHysteresis: true,
-    threshold: 0,
-    target: window ? props.window() : undefined,
-  });
-
-  return React.cloneElement(props.children, {
-    elevation: trigger ? 4 : 0,
-  });
-}
+import { AdapterMoment } from '@mui/x-date-pickers/AdapterMoment';
+import Navigator from './components/Navigator';
+import ManageCardView from './components/views/Admin/Cards/ManageCardView';
+import ManageGateView from './components/views/Admin/Gates/ManageGateView';
+import ManagePricingModelView from "./components/views/Admin/PricingModel/ManagePricingModelView";
+import ReservationView from './components/views/Admin/Reservations/ReservationsView';
+import ManageResourceTypeView from './components/views/Admin/ResourceTypes/ManageResourceTypeView';
+import ManageResourceView from './components/views/Admin/Resources/ManageResourceView';
+import ManageUserView from './components/views/Admin/Users/ManageUserView';
+import CampFieldReservationCompleted from './components/views/Public/CampFieldReservationCompletedView';
+import PublicReservation from './components/views/Public/CampFieldReservationView';
 
 let theme = createTheme({
   palette: {
-    mode: 'dark',
+    mode: 'light',
     primary: {
       main: '#21A651',
     },
-    secondary: {
+    /*secondary: {
       main: '#0679FF',
     },
-    background: {
+    /*background: {
       default: '#263340',
       paper: '#1D2833'
     }
@@ -85,11 +62,11 @@ let theme = createTheme({
   mixins: {
     toolbar: {
       minHeight: 48,
-    },
+    },*/
   },
 });
 
-theme = {
+/*theme = {
   ...theme,
   components: {
     MuiDrawer: {
@@ -199,9 +176,9 @@ theme = {
       },
     },
   },
-};
+};*/
 
-const App = (props: Props) => {
+const App = () => {
 
   const drawerWidth = 256;
 
@@ -218,45 +195,45 @@ const App = (props: Props) => {
     forceUpdate();
   }
 
-  const handleThemeChange = (type: 'dark' | 'light') => {
-    setThemeType(type);
-    forceUpdate();
-  }
-
   const PrivateRoute = ({ children }: any) => {
     const auth = isUserLoggedIn();
-    return auth ? children : <Navigate to="/login" />;
+    return auth ? children : <Navigate to="/admin/login" />;
   }
 
   const HomeRoute = () => {
     const auth = isUserLoggedIn();
-    return auth ? <Navigate to="/reservations" /> : <Navigate to="/login" />;
+    return auth ? <Navigate to="/admin/reservations" /> : <Navigate to="/admin/login" />;
   }
 
   return (
     <ThemeProvider theme={theme}>
       <Box sx={{ display: 'flex', minHeight: '100vh' }}>
         <CssBaseline />
-        <LocalizationProvider dateAdapter={AdapterDateFns}>
+        <LocalizationProvider dateAdapter={AdapterMoment}>
           <ConfirmProvider>
             <BrowserRouter >
               <NotifyProvider>
-                <Box component="nav" sx={{ width: { sm: drawerWidth }, flexShrink: { sm: 0 } }}>
-                  <Navigator PaperProps={{ style: { width: drawerWidth } }}
-                    sx={{ display: { sm: 'block', xs: 'none' } }} />
-                </Box>
+                {(isUserLoggedIn() && window.location.pathname.startsWith("/admin")) ?
+                  <Box component="nav" sx={{ width: { sm: drawerWidth }, flexShrink: { sm: 0 } }}>
+                    <Navigator onLogout={onLogout} PaperProps={{ style: { width: drawerWidth } }}
+                      sx={{ display: { sm: 'block', xs: 'none' } }} />
+                  </Box>
+                  : null
+                }
                 <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', width: { sm: `calc(100% - ${drawerWidth}px)` } }}>
                   <Box component="main" sx={{ flex: 1 }}>
                     <Routes>
-                      <Route path="/login" element={<Login onLogin={onLogin} />} />
-                      <Route path="/users" element={<PrivateRoute><ManageUserView /></PrivateRoute>} />
-                      <Route path="/cards" element={<PrivateRoute><ManageCardView /></PrivateRoute>} />
-                      <Route path="/gates" element={<PrivateRoute><ManageGateView /></PrivateRoute>} />
-                      <Route path="/resources" element={<PrivateRoute><ManageResourceView /></PrivateRoute>} />
-                      <Route path="/reservations" element={<PrivateRoute><ReservationView /></PrivateRoute>} />
-                      <Route path="/SellingModel" element={<PrivateRoute><SellingModelView /></PrivateRoute>} />
-                      <Route path="/resourcetypes" element={<PrivateRoute><ManageResourceTypeView /></PrivateRoute>} />
-                      <Route path="/" element={<HomeRoute />} />
+                      <Route path="/admin" element={<HomeRoute />} />
+                      <Route path="/admin/login" element={<Login onLogin={onLogin} />} />
+                      <Route path="/admin/users" element={<PrivateRoute><ManageUserView /></PrivateRoute>} />
+                      <Route path="/admin/cards" element={<PrivateRoute><ManageCardView /></PrivateRoute>} />
+                      <Route path="/admin/gates" element={<PrivateRoute><ManageGateView /></PrivateRoute>} />
+                      <Route path="/admin/resources" element={<PrivateRoute><ManageResourceView /></PrivateRoute>} />
+                      <Route path="/admin/reservations" element={<PrivateRoute><ReservationView /></PrivateRoute>} />
+                      <Route path="/admin/pricingmodels" element={<PrivateRoute><ManagePricingModelView /></PrivateRoute>} />
+                      <Route path="/admin/resourcetypes" element={<PrivateRoute><ManageResourceTypeView /></PrivateRoute>} />
+                      <Route path="/completed" element={<CampFieldReservationCompleted />} />
+                      <Route path="*" element={<PublicReservation />} />
                     </Routes>
                   </Box>
                 </Box>

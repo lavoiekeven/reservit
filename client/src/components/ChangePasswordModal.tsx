@@ -1,11 +1,10 @@
-import React, { useState } from 'react';
-import { Dialog, DialogTitle, DialogContent, Grid, TextField, DialogActions, Button, Typography } from '@mui/material';
-import request from '../helpers/myAxios'
+import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Grid, TextField, Typography } from '@mui/material';
 import i18next from 'i18next';
+import { useState } from 'react';
+import request from '../helpers/myAxios';
 
-import { Trans } from 'react-i18next';
 import { useEffect } from 'react';
-import { AxiosError } from 'axios';
+import { Trans } from 'react-i18next';
 import { useNotify } from './Notify/NotifyProvider';
 
 export interface ChangePasswordModalProps {
@@ -55,7 +54,7 @@ const ChangePasswordModal = (props: ChangePasswordModalProps) => {
             setErrors(newErrors);
             return;
         }
-        request().post('/user/changepassword', { id: props.userId, oldPassword: data.oldPassword, newPassword: data.newPassword })
+        request().post('/api/user/changepassword', { id: props.userId, oldPassword: data.oldPassword, newPassword: data.newPassword })
             .then(() => {
 
                 notify.success(i18next.t('ChangePassword.msgPasswordChanged'));

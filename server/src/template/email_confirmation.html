@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+
+        .email-container {
+            max-width: 600px;
+            margin: 0 auto;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            background-color: #4CAF50;
+            color: #fff;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .reservation-details {
+            background-color: #f9f9f9;
+            padding: 15px;
+            margin: 20px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .footer {
+            background-color: #f4f4f4;
+            text-align: center;
+            padding: 10px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .footer a {
+            color: #4CAF50;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="email-container">
+        <div class="header">
+            <h1>Votre reservation au [company_name]</h1>
+        </div>
+        <div class="content">
+            <p>[customer_name],</p>
+
+            <p>Merci d'avoir choisi [company_name].</p>
+
+            <div class="reservation-details">
+                <h2>Détails de la réservation</h2>
+                <p><strong>Numéro de référence:</strong> [reservation_ref]</p>
+                <p><strong>Emplacement:</strong> [resource_name]</p>
+                <p><strong></strong>Information additionnelle: [resource_note]</p>
+                <p><strong>Date d'arrivée:</strong> [reservation_start_date]</p>
+                <p><strong>Date du départ:</strong> [reservation_end_date]</p>
+                <p><strong>Facture:</strong> <a href="[invoice_url]">[invoice_number]</a></p>
+            </div>
+
+            <p>Si vous avez des questions, contactez-nous : <a href="mailto:[company_email]">[company_email]</a> or call
+                us at
+                [company_phone].</p>
+
+            <p>Nous sommes impatients de vous accueillir.</p>
+
+            <p>Au plaisir,<br>L'équipe de [company_name]</p>
+        </div>
+        <div class="footer">
+            <p>&copy; 2024 [company_name]. All rights reserved.</p>
+            <p><a href="[company_website]">Visiter notre site internet</a></p>
+        </div>
+    </div>
+</body>
+
+</html>

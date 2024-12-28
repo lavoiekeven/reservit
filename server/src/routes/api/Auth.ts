@@ -50,6 +50,8 @@ router.post('/', async (req: Request, res: Response) => {
 
         await client.query('COMMIT');
     } catch (err: any) {
+        logger.error(err);
+
         await client.query('ROLLBACK');
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
     }

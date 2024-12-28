@@ -1,11 +1,12 @@
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
-import { authenticateJWT } from '../../tools/jwtTool'
+import { authenticateJWT } from '../../tools/JwtTool'
 const router = Router();
 import db from '../../db';
 import { cryptPassword, comparePassword } from '../../tools/PasswordTool';
 import { User } from '../../types/User';
 import { PoolClient } from 'pg';
+import logger from '../../tools/Logger';
 
 
 router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
@@ -23,6 +24,8 @@ router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
         }
     }
     catch (err: any) {
+        logger.error(err);
+
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
     } finally {
         if (client)
@@ -62,6 +65,8 @@ router.post('/:id(*)/changepassword/', authenticateJWT, async (req: Request, res
         await client.query('COMMIT');
     }
     catch (err: any) {
+        logger.error(err);
+
         await client.query('ROLLBACK');
         res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
     } finally {
@@ -121,6 +126,8 @@ router.post('/', authenticateJWT, async (req: Request, res: Response) => {
         }
     }
     catch (err: any) {
+        logger.error(err);
+
         await client.query('ROLLBACK');
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
     } finally {
@@ -148,6 +155,8 @@ router.delete('/:id(*)', authenticateJWT, async (req: Request, res: Response) =>
         await client.query('COMMIT');
     }
     catch (err: any) {
+        logger.error(err);
+
         await client.query('ROLLBACK');
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
     } finally {

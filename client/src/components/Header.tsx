@@ -1,8 +1,6 @@
-import { Box, Grid, Typography } from "@mui/material";
-import React from "react";
-import { getThemeType } from '../helpers/session'
-import { makeStyles } from "./hooks/makeStyles";
+import { Box, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
+import React from "react";
 
 interface HeaderProps {
     title: string,

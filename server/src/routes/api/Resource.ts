@@ -1,11 +1,65 @@
+import { Resource } from './../../types/Resource.d';
+import { PricingModel } from './../../types/PricingModel.d';
+import { ScheduleAvailability } from './../../types/ScheduleAvailability.d';
+
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
-import { authenticateJWT } from '../../tools/jwtTool'
+import { authenticateJWT } from '../../tools/JwtTool'
 const router = Router();
 import db from '../../db';
-import { Resource } from '../../types/Resource';
 import * as ScheduleManager from '../../service/ScheduleManager'
 import { PoolClient } from 'pg';
+import logger from '../../tools/Logger';
+import moment from 'moment';
+
+interface SearchResourceResult {
+    resources: Resource[],
+    scheduleAvailabilities: ScheduleAvailability[],
+    pricingModels: PricingModel[]
+};
+
+
+router.get('/search', authenticateJWT, async (req: Request, res: Response) => {
+    let client: null | PoolClient = null;
+    let result: SearchResourceResult = { resources: [], scheduleAvailabilities: [], pricingModels: [] };
+
+    const { schedule_start_date, duration, resource_type_id } = req.query;
+
+    const startDate = moment(schedule_start_date as string).startOf('day').toDate();
+    const endDate = moment(schedule_start_date as string).subtract(1, 'days').endOf('day').add(parseInt(duration as string), 'days').toDate();
+
+    try {
+        client = await db.getConnection();
+
+        result.resources = await db.resources.find({ resource_type_id }, { name: 1 }, client);
+
+        result.scheduleAvailabilities = await db.scheduleAvailabilities.find({
+            resource_type_id,
+            start_date: { $lte: startDate },
+            end_date: { $gte: endDate }
+        }, null, client);
+
+        result.pricingModels = await db.pricingModels.find({}, null, client);
+
+        result.pricingModels.filter((pricingModel) => {
+            for (let resource of result.resources) {
+                if (resource.pricing_model_ids.includes(pricingModel.id))
+                    return true;
+            }
+            return false;
+        });
+
+        res.json(result);
+    }
+    catch (err: any) {
+        logger.error(err);
+
+        return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+    } finally {
+        if (client)
+            client.release();
+    }
+});
 
 router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
     let client: null | PoolClient = null;
@@ -21,6 +75,8 @@ router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
         }
     }
     catch (err: any) {
+        logger.error(err);
+
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
     } finally {
         if (client)
@@ -49,6 +105,8 @@ router.post('/', authenticateJWT, async (req: Request, res: Response) => {
         await client.query('COMMIT');
     }
     catch (err: any) {
+        logger.error(err);
+
         await client.query('ROLLBACK');
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
     } finally {
@@ -66,6 +124,8 @@ router.delete('/:id(*)', authenticateJWT, async (req: Request, res: Response) =>
             let userExists = await db.resources.findOne({ id: req.params.id }, client);
             if (userExists) {
                 await db.resources.delete({ id: req.params.id }, client);
+                await ScheduleManager.updateResourceSchedules(req.params.id, client);
+
                 res.status(StatusCodes.OK).send('Done');
             }
             else
@@ -74,6 +134,8 @@ router.delete('/:id(*)', authenticateJWT, async (req: Request, res: Response) =>
         await client.query('COMMIT');
     }
     catch (err: any) {
+        logger.error(err);
+
         await client.query('ROLLBACK');
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
     } finally {

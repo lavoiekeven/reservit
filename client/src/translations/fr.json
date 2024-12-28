@@ -101,7 +101,8 @@
         "open": "Ouvrir",
         "addAttribute": "Ajouter un attribut",
         "assignSellingModel": "Assigner un modèle",
-        "reserve": "Réserver"
+        "reserve": "Réserver",
+        "confirm": "Confirmer"
     },
     "Navigator": {
         "mysite": "Mon site",
@@ -140,7 +141,8 @@
         "description": "Description",
         "active": "Statut",
         "msgCantDelete": "Il n'est pas possible de supprimer un type de ressource utilisé par une ressource.",
-        "msgConfirmDelete": "Voulez-vous vraiment supprimer ce type de ressource?"
+        "msgConfirmDelete": "Voulez-vous vraiment supprimer ce type de ressource?",
+        "alias": "Alias"
     },
     "SellingModelView": {
         "title": "Modèles de vente",
@@ -149,7 +151,8 @@
         "activeDates": "Date d'activation",
         "msgCantDelete": "Il n'est pas possible de supprimer ce modèle car utilisé par une ressource.",
         "msgConfirmDelete": "Voulez-vous vraiment supprimer ce modèle ce vente?",
-        "to": "au"
+        "to": "au",
+        "allowOnlineReservation": "Réservation en ligne"
     },
     "ResourceEditor": {
         "titleCreateResource": "Ajout d'une ressource",
@@ -171,7 +174,8 @@
         "description": "Description",
         "default_unit": "Unité de mesure par défaut",
         "dataAttributeType": "Type de composant",
-        "possibleValues": "Valeurs possibles"
+        "possibleValues": "Valeurs possibles",
+        "alias": "Alias"
     },
     "SellingModelEditor": {
         "titleCreate": "Ajout d'un modèle de vente",
@@ -190,7 +194,8 @@
         "exceptions": "Dates non-disponibles",
         "variablePrices": "Prix variable",
         "basePrice": "Prix de base",
-        "resourceType": "Ressources touchées"
+        "resourceType": "Ressources touchées",
+        "allowOnlineReservation": "Permettre la réservation en ligne"
     },
     "SellingSchedule": {
         "daily": "Journalier",
@@ -306,7 +311,7 @@
         "msgConfirmDelete": "Voulez-vous vraiment supprimer cette réservation?",
         "msgDeleted": "Réservation supprimée"
     },
-    "Address": {
+    "Customer": {
         "first_name": "Prénom",
         "last_name": "Nom",
         "phone": "Numéro de téléphone",
@@ -315,6 +320,56 @@
         "country": "Pays",
         "city": "Ville",
         "state": "Province/Territoire",
-        "zipcode": "Code postal"
+        "zipcode": "Code postal",
+        "email": "Courriel"
+    },
+    "PublicReservation": {
+        "arrivalDate": "Date d'arrivée",
+        "sleepCount": "Nombre de nuitées",
+        "services": "Services",
+        "rvType": "Type d'équipement",
+        "adultCount": "Nombre d'adultes",
+        "childCount": "Nombre d'enfants",
+        "service3": "3 services (Eau-Électr.-Égouts)",
+        "service2": "2 services (Eau-Électricité)",
+        "service1": "1 service (Eau)",
+        "rvTypeTent": "Tente",
+        "rvTypeTentTrailer": "Tente-roulotte",
+        "rvTypeTrailer": "Roulotte",
+        "rvTypeCampingCar": "Motorisé",
+        "rvLength": "Longeur de l'équipement",
+        "rvLength15": "Plus petit ou égale à 15 pi. (4.6 m. ou -)",
+        "rvLength25": "Entre 16 et 25 pi. (4.9 m. <-> 7.6 m.)",
+        "rvLength35": "Entre 26 et 35 pi. (7.9 m. <-> 10.7 m.)",
+        "rvLength50": "Plus de 36 pi. (11 m. ou +)",
+        "msgMustSelectArrivalDate": "Vous devez sélectionner une date d'arrivée.",
+        "msgMustSelectSleepCount": "Vous devez sélectionner un nombre de nuitée.",
+        "msgNoCampingFieldFound": "Il n'y a aucun terrain de disponible.",
+        "reserve": "Réserver",
+        "electricity": "Électricité",
+        "water": "Eau",
+        "sewer": "Égout",
+        "pricePerDay": "$/jour",
+        "msgLockFailed": "Impossible de verrouiller le terrain de camping",
+        "firstName": "Prénom",
+        "lastName": "Nom",
+        "email": "Courriel",
+        "phone": "Téléphone",
+        "customerInfo": "Information du client",
+        "reservationDetails": "Détails de la réservation",
+        "unitPrice": "Prix unitaire",
+        "totalPrice": "Prix total",
+        "leavingDate": "Date du départ",
+        "titleCheckout": "Réservation",
+        "resourceName": "Nom",
+        "remainingTime": "Temps restant",
+        "msgThanksForReservation": "Merci pour votre réservation !",
+        "msgSuccessReservation": "Votre réservation a été confirmée avec succès. Vous receverez un confirmation par courriel sous peu. Nous sommes impatients de vous accueillir.",
+        "referenceNumber": "Numéro de référence",
+        "msgContactUs": "Si vous avez des questions, contactez-nous :",
+        "msgReservationNotFound": "Réservation introuvable",
+        "location": "Emplacement",
+        "note": "Information additionnelle",
+        "msgReservationNotYetProcessed": "Réservation en cours de traitement..."
     }
 }

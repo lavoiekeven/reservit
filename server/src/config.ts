@@ -1,5 +1,32 @@
-
-export default {
+const configs = {
+    workingDirectory: __dirname,
+    company:
+    {
+        name: process.env.COMPANY_NAME || 'Camping Domaine Lavoie',
+        email: process.env.COMPANY_EMAIL || 'info@campingdomainelavoie.com',
+        website: process.env.COMPANY_WEBSITE || 'https://campingdomainelavoie.com',
+        phone: process.env.COMPANY_PHONE || '1(418)321-2315'
+    },
+    email:
+    {
+        reservationSubject: process.env.EMAIL_RESERVATION_SUBJECT || 'Confirmation de la réservation au Camping Domaine Lavoie'
+    },
+    host:
+    {
+        url: process.env.HOST_URL,
+    },
+    stripe:
+    {
+        privateKey: process.env.STRIPE_PKEY || 'sk_test_51QXvvIBRw986g9gU4CI8cDn4vGWx1PknkdIfsbnawuOdzACIx8NpWDtNQKz6iXVyCDnQKSPl3ckPIuaEqklMjIv100HPmpW69p',
+        webhookUrl: process.env.STRIPE_WEBHOOK_URL || ((process.env.HOST_URL || 'https://62b0-107-159-74-19.ngrok-free.app') + '/api/stripe/webhook'),
+    },
+    mailjet:
+    {
+        apiKey: process.env.MAILJET_APIKEY || '9899107f3df2801333412ae84b6b5763',
+        secret: process.env.MAILJET_SECRET || '25a45fbb22f1b25b10dd92bfc829d0ef',
+        emailSender: process.env.MAILJET_EMAIL_SENDER || "noreply@campingdomainelavoie.com",
+        emailSenderName: process.env.MAILJET_EMAIL_SENDER_NAME || process.env.COMPANY_NAME || 'Camping Domaine Lavoie'
+    },
     jwt: {
         secret: 'camping_domaine_lavoie',
         expires_in: 28800000,
@@ -15,3 +42,7 @@ export default {
         url: process.env.DB_URL || 'postgresql://postgres:example@localhost:5432/postgres'
     }
 };
+
+
+
+export default configs;

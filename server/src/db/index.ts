@@ -1,4 +1,4 @@
-import { Reservation } from '../types/Reservation';
+import { Reservation, ReservationSession } from '../types/Reservation';
 import Pool from 'pg-pool';
 import { PoolClient } from 'pg';
 import config from '../config'
@@ -40,6 +40,7 @@ export default {
     init: () => database.validateDatabase(),
     getConnection: getConnection,
     reservations: new GenericDbModel<Reservation>('reservation'),
+    reservationSessions: new GenericDbModel<ReservationSession>('reservation_session'),
     users: new GenericDbModel<User>('user'),
     cards: new GenericDbModel<Card>('card'),
     pricingModels: new GenericDbModel<PricingModel>('pricing_model'),
