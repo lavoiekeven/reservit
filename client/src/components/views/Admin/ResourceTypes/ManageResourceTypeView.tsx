@@ -57,8 +57,8 @@ function ManageResourceTypeView() {
     useEffect(() => {
         setColDefs([
             { headerName: i18next.t('ManageResourceTypeView.name'), valueGetter: p => p.data?.name },
-            { headerName: i18next.t('ManageResourceTypeView.alias'), valueGetter: p => p.data?.description },
-            { headerName: i18next.t('ManageResourceTypeView.description'), valueGetter: p => p.data?.alias, flex: 1 },
+            { headerName: i18next.t('ManageResourceTypeView.alias'), valueGetter: p => p.data?.alias },
+            { headerName: i18next.t('ManageResourceTypeView.description'), valueGetter: p => p.data?.description, flex: 1 },
         ]);
 
         handleSearch();

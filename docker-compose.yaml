@@ -1,43 +1,10 @@
 version: '3'
 services:
-  reservit:
-    build: ./
-    image: registry.imagemsoft.com/keven/reservit:latest
-    restart: always
-    environment:
-     - TZ=America/Montreal
-     - NODE_ENV=production
-     - PORT=3000
-     - COMPANY_NAME=Camping Domaine Lavoie
-     - COMPANY_EMAIL=info@campingdomainelavoie.com
-     - COMPANY_WEBSITE=https://campingdomainelavoie.com
-     - COMPANY_PHONE=1(418)321-2315
-     - EMAIL_RESERVATION_SUBJECT=Confirmation de la réservation au Camping Domaine Lavoie
-     - HOST_URL=https://reservation.campingdomainelavoie.com
-     - STRIPE_PKEY=sk_test_51QXvvIBRw986g9gU4CI8cDn4vGWx1PknkdIfsbnawuOdzACIx8NpWDtNQKz6iXVyCDnQKSPl3ckPIuaEqklMjIv100HPmpW69p
-     - MAILJET_APIKEY=9899107f3df2801333412ae84b6b5763
-     - MAILJET_SECRET=25a45fbb22f1b25b10dd92bfc829d0ef
-     - MAILJET_EMAIL_SENDER=noreply@campingdomainelavoie.com
-     - SU_USERNAME=cdl
-     - SU_PASSWORD=C@mping2315
-     - DB_URL=postgresql://postgres:example@db:5432/postgres
-    ports:
-     - "3000:3000"
   db:
     image: postgres
     restart: always
     environment:
       POSTGRES_PASSWORD: example
-    #ports:
-    #  - 5432:5432
-  proxy:
-    image: 'jc21/nginx-proxy-manager:latest'
-    restart: unless-stopped
     ports:
-      - '80:80'
-      - '81:81'
-      - '443:443'
-    volumes:
-      - ./data:/data
-      - ./letsencrypt:/etc/letsencrypt
+      - 5432:5432
     

@@ -34,15 +34,18 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
+logger.info('NODE_ENV: ' + process.env.NODE_ENV);
+console.log('NODE_ENV: ' + process.env.NODE_ENV);
+
 // Show routes called in console during development
 if (process.env.NODE_ENV === 'development') {
     app.use(morgan('dev'));
 }
 
 // Security
-if (process.env.NODE_ENV === 'production') {
-    app.use(helmet());
-}
+//if (process.env.NODE_ENV === 'production') {
+//    app.use(helmet());
+//}
 
 // Add APIs
 app.use('/', BaseRouter);

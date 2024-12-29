@@ -233,12 +233,12 @@ const ResourceTypeEditorModal = (props: ResourceTypeEditorModalProps) => {
                             <Typography sx={{}} variant='overline' color='primary'><Trans i18nKey='ResourceTypeEditor.general' /></Typography>
                         </Grid>
                         <Grid size={12}>
-                            <TextField id={"alias"} fullWidth label={i18next.t('ResourceTypeEditor.alias')} size='small'
-                                value={formData.alias} onChange={handleChange} variant="filled" />
-                        </Grid>
-                        <Grid size={12}>
                             <TextField id="name" fullWidth label={i18next.t('ResourceTypeEditor.name')} size='small'
                                 value={formData.name} onChange={handleChange} variant="filled" required error={isError('name')} />
+                        </Grid>
+                        <Grid size={12}>
+                            <TextField id={"alias"} fullWidth label={i18next.t('ResourceTypeEditor.alias')} size='small'
+                                value={formData.alias} onChange={handleChange} variant="filled" />
                         </Grid>
                         <Grid size={12}>
                             <TextField id="description" fullWidth label={i18next.t('ResourceTypeEditor.description')} size='small' multiline

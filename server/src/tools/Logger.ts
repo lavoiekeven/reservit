@@ -1,60 +1,68 @@
-/**
- * Setup the winston logger.
- *
- * Documentation: https://github.com/winstonjs/winston
- */
-
+import configs from '../config';
 import { createLogger, format, transports } from 'winston';
+import DailyRotateFile from 'winston-daily-rotate-file';
+import path from 'path';
+import fs from 'fs';
 
 // Import Functions
-const { File, Console } = transports;
+const { Console } = transports;
+
+const logFolder = configs.workingDirectory + '/logs';
 
 // Init Logger
 const logger = createLogger({
     level: 'info',
 });
 
-/**
- * For production write to all logs with level `info` and below
- * to `combined.log. Write all logs error (and below) to `error.log`.
- * For development, print to the console.
- */
-if (process.env.NODE_ENV === 'production') {
-
-    const fileFormat = format.combine(
-        format.timestamp(),
-        format.json(),
-    );
-    const errTransport = new File({
-        filename: './logs/error.log',
-        format: fileFormat,
-        level: 'error',
-    });
-    const infoTransport = new File({
-        filename: './logs/combined.log',
-        format: fileFormat,
-    });
-    logger.add(errTransport);
-    logger.add(infoTransport);
-
-} else {
-
-    const errorStackFormat = format((info: any) => {
-        if (info.stack) {
-            // tslint:disable-next-line:no-console
-            console.log(info.stack);
-            return false;
-        }
-        return info;
-    });
-    const consoleTransport = new Console({
-        format: format.combine(
-            format.colorize(),
-            format.simple(),
-            errorStackFormat(),
-        ),
-    });
-    logger.add(consoleTransport);
+if (!fs.existsSync(logFolder)) {
+    try {
+        fs.mkdirSync(logFolder);
+    } catch (error) { }
 }
+
+const myFormat = format.printf(({ level, message, timestamp, ...metadata }: any) => {
+    let msg = timestamp + ' ' + '[' + level.toUpperCase() + ']: ';
+    msg = msg.padEnd(29, ' ');
+    if (typeof (message) === 'object')
+        msg += JSON.stringify(message);
+    else
+        msg += message;
+
+    if (metadata) {
+        msg += ' ';
+        msg += JSON.stringify(metadata);
+    }
+
+    return msg
+});
+
+logger.add(new (DailyRotateFile)({
+    filename: path.join(logFolder, '%DATE%.log'),
+    format: format.combine(
+        format.splat(),
+        format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
+        myFormat
+    )
+}));
+
+const errorStackFormat = format((info: any) => {
+    if (info.stack) {
+        // tslint:disable-next-line:no-console
+        console.log(info.stack);
+        return false;
+    }
+    return info;
+});
+const consoleTransport = new Console({
+    format: format.combine(
+        format.colorize(),
+        format.splat(),
+        format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
+        myFormat,
+        errorStackFormat(),
+    ),
+});
+logger.add(consoleTransport);
+
 
 export default logger;

@@ -21,10 +21,13 @@ FROM node:23.5.0
 WORKDIR /reservit
 
 COPY ./server ./
+RUN rm -rf ./build
+
 RUN npm install --force
 RUN npm run build
 
-COPY ./server/build/src .
+COPY ./server/build .
+RUN cp -R ./src/template ./
 
 EXPOSE 3000
 

@@ -132,10 +132,10 @@ const CampFieldReservationModal = (props: CampFieldReservationModalProps) => {
                     {!customer &&
                         <Grid2 size={{ xs: 12, sm: 7 }} sx={{ border: 1, p: 1, borderRadius: 1 }}>
                             <Typography display={'inline-flex'} variant='subtitle1' sx={{ mt: '2px', minWidth: "200px" }}>{i18next.t('PublicReservation.customerInfo')}</Typography>
-                            <TextField defaultValue='test' id="first_name" inputRef={firstNameInput} label={i18next.t('PublicReservation.firstName')} variant="outlined" sx={{ mt: 1 }} size='small' fullWidth required />
-                            <TextField defaultValue='test1' id="last_name" inputRef={lastNameInput} label={i18next.t('PublicReservation.lastName')} variant="outlined" sx={{ mt: 1 }} size='small' fullWidth required />
-                            <TextField defaultValue='1234567890' id="phone" inputRef={phoneInput} label={i18next.t('PublicReservation.phone')} variant="outlined" sx={{ mt: 1 }} size='small' fullWidth required />
-                            <TextField defaultValue='lavoiekeven.qc@gmail.com' id="email" inputRef={emailInput} label={i18next.t('PublicReservation.email')} variant="outlined" sx={{ mt: 1 }} size='small' fullWidth required />
+                            <TextField id="first_name" inputRef={firstNameInput} label={i18next.t('PublicReservation.firstName')} variant="outlined" sx={{ mt: 1 }} size='small' fullWidth required />
+                            <TextField id="last_name" inputRef={lastNameInput} label={i18next.t('PublicReservation.lastName')} variant="outlined" sx={{ mt: 1 }} size='small' fullWidth required />
+                            <TextField id="phone" inputRef={phoneInput} label={i18next.t('PublicReservation.phone')} variant="outlined" sx={{ mt: 1 }} size='small' fullWidth required />
+                            <TextField id="email" inputRef={emailInput} label={i18next.t('PublicReservation.email')} variant="outlined" sx={{ mt: 1 }} size='small' fullWidth required />
                         </Grid2>
                     }
 
