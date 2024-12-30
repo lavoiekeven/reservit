@@ -1,4 +1,3 @@
-import { Customer } from './../../types/Reservation.d';
 import { Router } from 'express';
 
 import db from '../../db';
@@ -7,19 +6,22 @@ const router = Router();
 
 import { PoolClient } from 'pg';
 import logger from '../../tools/Logger';
-import { Reservation } from '../../types/Reservation';
 import { sendHtmlMail } from '../../tools/MailJet';
+import { Reservation } from '../../types/Reservation';
 
 import * as fs from 'fs';
-import * as path from 'path';
 import moment from 'moment';
-import configs from '../../config';
-import * as myStripe from '../../service/StripeManager';
+import * as path from 'path';
 import Stripe from 'stripe';
+import configs from '../../config';
 
 const paymentIntentSucceeded = async (paymentIntent: Stripe.PaymentIntent, client: PoolClient) => {
     let reservationSessionId = paymentIntent.metadata.reservation_session_id;
     logger.info("Receive Stripe feedback for reservation_session_id : " + reservationSessionId);
+
+    let payment_total = paymentIntent.amount;
+    let payment_deposit = paymentIntent.amount_received;
+    let payment_taxes = 0;
 
     let reservationSession = await db.reservationSessions.findOne({ id: reservationSessionId }, client);
     let resource = await db.resources.findOne({ id: reservationSession.resource_id }, client);
@@ -31,12 +33,18 @@ const paymentIntentSucceeded = async (paymentIntent: Stripe.PaymentIntent, clien
         resource_type_id: resource.resource_type_id,
         customer: reservationSession.customer,
         payment_status: 'paid',
+        payment_total,
+        payment_deposit,
+        payment_taxes,
         card_ids: [],
         note: '',
         status: 'ordered',
         start_date: reservationSession.start_date,
         end_date: reservationSession.end_date,
     }
+
+    if (paymentIntent.metadata.line_items)
+        reservation.line_items = JSON.parse(paymentIntent.metadata.line_items);
 
     ScheduleManager.addReservationToSchedule(reservation, client);
 }
@@ -46,6 +54,17 @@ const invoiceCreated = async (invoice: Stripe.Invoice, client: PoolClient) => {
     let reservation = await db.reservations.findOne({ reservation_session_id: invoice.metadata.reservation_session_id }, client);
     if (reservation) {
         reservation.invoice = invoice as any;
+        reservation.payment_total = invoice.total;
+        reservation.payment_deposit = invoice.amount_paid;
+        reservation.payment_taxes = invoice.tax;
+
+        if (invoice.amount_remaining === 0)
+            reservation.payment_status = 'paid';
+        else if (invoice.amount_paid > 0)
+            reservation.payment_status = 'unpaid_with_deposit';
+        else
+            reservation.payment_status = 'unpaid';
+
         await db.reservations.update(reservation, { id: reservation.id }, client);
 
         let resource = await db.resources.findOne({ id: reservation.resource_id }, client);

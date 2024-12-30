@@ -6,6 +6,7 @@ import i18next from 'i18next';
 import moment from 'moment';
 import { useState } from 'react';
 import { Schedule } from '../../../../types/ScheduleAvailability';
+import React from 'react';
 
 type UnitPriceSchedule = { start_date: Date, end_date: Date, unit_price: number };
 type Props = {
@@ -84,12 +85,11 @@ const VariablePricePicker = (props: Props) => {
                         }} sx={{ pr: 1 }} />
                 </Grid>
                 <Grid item xs={4}>
-                    <DatePicker openTo="year" views={['year', 'month', 'day']} label={i18next.t('MultipleDateRangePicker.from')}
+                    <DatePicker label={i18next.t('MultipleDateRangePicker.from')}
                         value={moment(startDate)} onChange={(newValue: any) => setStartDate(newValue)} format='YYYY-MM-DD'
                     /></Grid>
                 <Grid item xs={4}>
-                    <DatePicker disabled={startDate === null}
-                        openTo="year" views={['year', 'month', 'day']} label={i18next.t('MultipleDateRangePicker.to')}
+                    <DatePicker disabled={startDate === null} label={i18next.t('MultipleDateRangePicker.to')}
                         value={moment(endDate)} onChange={(newValue: any) => setEndDate(newValue)} format='YYYY-MM-DD'
                     />
                 </Grid>

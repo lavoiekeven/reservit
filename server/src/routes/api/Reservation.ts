@@ -1,3 +1,4 @@
+import { PricingModel } from './../../types/PricingModel.d';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { authenticateJWT } from '../../tools/JwtTool'
@@ -8,6 +9,42 @@ import * as ScheduleManager from '../../service/ScheduleManager'
 import { PoolClient } from 'pg';
 import { equalDateTime } from '../../tools/CompareHelper';
 import logger from '../../tools/Logger';
+import { makeInvoice } from '../../tools/InvoiceCreator';
+import moment from 'moment';
+
+router.get('/invoice', authenticateJWT, async (req: Request, res: Response) => {
+    let resource_id: string = req.query.resource_id as string;
+    let duration: number = parseInt(req.query.duration as string);
+    let startDate = moment(req.query.start_date as string);
+
+    let client: null | PoolClient = null;
+    try {
+        client = await db.getConnection();
+
+        let resource = await db.resources.findOne({ id: resource_id }, client);
+        let pricingModel: PricingModel | null = null;
+        for (let pricingModelId of resource.pricing_model_ids) {
+            let pm = await db.pricingModels.findOne({ id: pricingModelId }, client);
+            if (moment(pm.start_date) <= startDate && moment(pm.end_date) >= startDate)
+                pricingModel = pm;
+        }
+
+        let invoice: any = {};
+        if (pricingModel) {
+            invoice = makeInvoice(pricingModel, duration, 'unpaid');
+            res.json(invoice);
+        }
+        else
+            res.status(StatusCodes.NOT_FOUND).json({ error: 'Pricing model not found' });
+    }
+    catch (err: any) {
+        logger.error(err);
+        return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+    } finally {
+        if (client)
+            client.release();
+    }
+});
 
 router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
     let client: null | PoolClient = null;
@@ -43,11 +80,17 @@ router.post('/', authenticateJWT, async (req: Request, res: Response) => {
         client = await db.getConnection();
         await client.query('BEGIN');
 
+
+
         if (reservation.id) {
             let oldReservation = await db.reservations.findOne({ id: reservation.id }, client);
             if (oldReservation) {
-                let sqlRes = await db.reservations.update(reservation, { id: reservation.id }, client);
 
+                reservation.payment_deposit = reservation.payment_deposit || 0;
+                reservation.payment_taxes = reservation.payment_taxes || 0;
+                reservation.payment_total = reservation.payment_total || 0;
+
+                let sqlRes = await db.reservations.update(reservation, { id: reservation.id }, client);
                 if (!equalDateTime(oldReservation.start_date, reservation.start_date) || !equalDateTime(oldReservation.end_date, reservation.end_date)) {
                     ScheduleManager.updateResourceSchedules(reservation.resource_id, client);
 

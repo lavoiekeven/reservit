@@ -100,8 +100,8 @@ function ManageUserView(props: ManageUserViewProps) {
         if (selectedUser) {
             confirm({
                 description: i18next.t('ManageUserView.msgConfirmDelete'),
-                confirmationText: i18next.t('buttons.yes'),
-                cancellationText: i18next.t('buttons.no')
+                confirmationText: i18next.t('Buttons.yes'),
+                cancellationText: i18next.t('Buttons.no')
             }).then(() => {
                 request().delete('/api/user/' + selectedUser.id).then((res) => {
                     handleSearch();
@@ -136,7 +136,7 @@ function ManageUserView(props: ManageUserViewProps) {
     return (
         <Box style={{ display: 'flex', height: '100%', width: '100%', flexFlow: 'column' }}>
             <Header title={i18next.t("ManageUserView.title")} >
-                <Button sx={{ ml: 2, mr: 2 }} variant='contained' color='primary' onClick={handleAdd}><Trans i18nKey='buttons.add' /></Button>
+                <Button sx={{ ml: 2, mr: 2 }} variant='contained' color='primary' onClick={handleAdd}><Trans i18nKey='Buttons.add' /></Button>
             </Header>
             <Box sx={{ px: 2, pt: 2, pb: 1, width: '100%' }}>
                 <Paper sx={{ p: 1, width: '100%' }} elevation={3}>
@@ -159,8 +159,8 @@ function ManageUserView(props: ManageUserViewProps) {
                         </Grid>
 
                         <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-                            <Button variant='contained' onClick={handleSearch}><Trans i18nKey='buttons.search' /></Button>
-                            <Button style={{ marginLeft: '8px' }} variant='outlined' onClick={handleReset}><Trans i18nKey='buttons.reset' /></Button>
+                            <Button variant='contained' onClick={handleSearch}><Trans i18nKey='Buttons.search' /></Button>
+                            <Button style={{ marginLeft: '8px' }} variant='outlined' onClick={handleReset}><Trans i18nKey='Buttons.reset' /></Button>
                         </Grid>
                     </Grid>
                 </Paper>
@@ -180,8 +180,8 @@ function ManageUserView(props: ManageUserViewProps) {
             </Box>
             <Box sx={{ display: 'flex', pb: 1, justifyContent: 'flex-end' }}>
                 <Box style={{ flexGrow: 1 }} />
-                <Button disabled={selectedUser ? false : true} sx={{ ml: '8px' }} variant='contained' onClick={handleDelete}><Trans i18nKey='buttons.delete' /></Button>
-                <Button disabled={selectedUser ? false : true} sx={{ ml: '8px' }} variant='contained' onClick={handleEdit}><Trans i18nKey='buttons.edit' /></Button>
+                <Button disabled={selectedUser ? false : true} sx={{ ml: '8px' }} variant='contained' onClick={handleDelete}><Trans i18nKey='Buttons.delete' /></Button>
+                <Button disabled={selectedUser ? false : true} sx={{ ml: '8px' }} variant='contained' onClick={handleEdit}><Trans i18nKey='Buttons.edit' /></Button>
             </Box>
             <UserEditorModal open={openUserEditor} editUser={editUsers} onAbort={() => { setOpenUserEditor(false); }} onSave={() => { setOpenUserEditor(false); handleSearch(); }} />
         </Box >

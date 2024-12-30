@@ -60,8 +60,9 @@ export const validateDatabase = async () => {
     await client.query(
       `CREATE TABLE IF NOT EXISTS ${schemaName}.reservation(id TEXT DEFAULT uuid_generate_v4() PRIMARY KEY, ref SERIAL, 
       reservation_session_id TEXT, resource_id TEXT NOT NULL, resource_type_id TEXT NOT NULL, customer json, 
-      payment_status text not null,card_ids json, note text, invoice json, status text not null, start_date timestamp, end_date timestamp, 
-      team_id TEXT, stripe_session_id TEXT, creation_date timestamp NOT NULL DEFAULT NOW())`
+      payment_status text not null, card_ids json, note text, line_items json, invoice json, status text not null, start_date timestamp, 
+      payment_total numeric, payment_deposit numeric, payment_taxes numeric, end_date timestamp, team_id TEXT, 
+      stripe_session_id TEXT, creation_date timestamp NOT NULL DEFAULT NOW())`
     );
 
     // TABLE reservation_session
@@ -75,7 +76,7 @@ export const validateDatabase = async () => {
     await client.query(
       `CREATE TABLE IF NOT EXISTS ${schemaName}.pricing_model(id TEXT DEFAULT uuid_generate_v4(), name text NOT NULL, description text,
       allow_online_reservation bool NOT NULL DEFAULT true, type TEXT NOT NULL, start_date timestamp, end_date timestamp,
-      unavailable_dates json, default_unit_price numeric, custom_unit_prices json, team_id TEXT,
+      unavailable_dates json, default_unit_price numeric, custom_unit_prices json, custom_fees json, team_id TEXT,
       creation_date timestamp NOT NULL DEFAULT NOW())`
     );
   }

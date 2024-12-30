@@ -100,8 +100,8 @@ const ChangePasswordModal = (props: ChangePasswordModalProps) => {
                 </Grid>
             </DialogContent>
             <DialogActions>
-                <Button variant='contained' color='primary' onClick={handleSave}><Trans i18nKey='buttons.save' /></Button>
-                <Button variant='outlined' color='primary' onClick={() => props.onClose()}><Trans i18nKey='buttons.cancel' /></Button>
+                <Button variant='contained' color='primary' onClick={handleSave}><Trans i18nKey='Buttons.save' /></Button>
+                <Button variant='outlined' color='primary' onClick={() => props.onClose()}><Trans i18nKey='Buttons.cancel' /></Button>
             </DialogActions>
         </Dialog >
     )

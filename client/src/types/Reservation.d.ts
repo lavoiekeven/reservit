@@ -22,23 +22,34 @@ export interface Price {
     unit_amount: number
 }
 
+export interface PriceData {
+    unit_amount: number,
+    currency: 'CAD' | 'USD',
+    product_data: {
+        name: string
+    },
+}
+
 export interface LineItem {
     description: string,
-    price: Price
+    amount_excluding_tax: number,
+    unit_amount_excluding_tax: number,
     quantity: number
 }
 
 export interface Invoice {
+    amount_paid: number,
+    amount_remaining: number,
     total_excluding_tax: number,
     total: number,
     tax: number,
     status: string,
-    number: string,
+    number?: string,
     lines: {
         data: LineItem[]
     },
-    hosted_invoice_url: string,
-    customer: string
+    hosted_invoice_url?: string,
+    customer?: string
 }
 
 export interface Reservation extends Schedule {
@@ -50,9 +61,13 @@ export interface Reservation extends Schedule {
     resource_type_id: string,
     customer: Customer,
     payment_status: PaymentStatus,
+    payment_deposit?: number,
+    payment_total?: number,
+    payment_taxes?: number,
     card_ids: string[],
     note: string,
     invoice?: Invoice,
+    line_items?: LineItem[],
     stripe_session_id?: string,
     status: ReservationStatus,
     creation_date?: Date,

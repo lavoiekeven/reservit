@@ -105,7 +105,7 @@ const ResourceFinderModal = (props: Props) => {
                 <Typography display={'inline-flex'} variant='subtitle2' sx={{ mt: '4px', ml: 1, mr: 1 }}>{campField.description}</Typography>
                 <Box sx={{ textAlign: 'right', flexGrow: 1 }}>
                     <Typography display={'inline-flex'} variant='subtitle1' sx={{ mt: '2px', pr: 1 }}>{campField.unitPrice + i18next.t('PublicReservation.pricePerDay')}</Typography>
-                    {pricingModel && <Button variant='contained' size='small' onClick={() => handleSelect(campField, pricingModel)}><Trans i18nKey='buttons.select' /></Button>}
+                    {pricingModel && <Button variant='contained' size='small' onClick={() => handleSelect(campField, pricingModel)}><Trans i18nKey='Buttons.select' /></Button>}
                 </Box>
             </Box>
         }
@@ -114,7 +114,7 @@ const ResourceFinderModal = (props: Props) => {
                 <Typography display={'inline-flex'} variant='subtitle1' sx={{ mt: '2px', minWidth: "200px" }}>{resource.name}</Typography>
                 <Typography display={'inline-flex'} variant='subtitle2' sx={{ mt: '4px', ml: 1, mr: 1 }}>{resource.description}</Typography>
                 <Box sx={{ textAlign: 'right', flexGrow: 1 }}>
-                    {pricingModel && <Button variant='contained' size='small' onClick={() => handleSelect(resource, pricingModel)}><Trans i18nKey='buttons.select' /></Button>}
+                    {pricingModel && <Button variant='contained' size='small' onClick={() => handleSelect(resource, pricingModel)}><Trans i18nKey='Buttons.select' /></Button>}
                 </Box>
             </Box>
         }

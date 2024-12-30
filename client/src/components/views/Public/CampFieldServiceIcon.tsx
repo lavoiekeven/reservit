@@ -5,6 +5,7 @@ import { CampField } from "../../../types/CampField";
 import BoltIcon from '@mui/icons-material/Bolt';
 import WaterIcon from '@mui/icons-material/Water';
 import HvacIcon from '@mui/icons-material/Hvac';
+import React from "react";
 
 export const getElectricityIcon = (campField: CampField) => {
     if (campField && campField.electricity > 0) {

@@ -7,7 +7,7 @@ import moment from 'moment';
 import { useEffect } from 'react';
 import { Trans } from 'react-i18next';
 import { PricingModel } from '../../../../types/PricingModel';
-import { Customer, Reservation } from '../../../../types/Reservation';
+import { Customer, PaymentStatus, Reservation } from '../../../../types/Reservation';
 import { Resource, ResourceType } from '../../../../types/Resource';
 import { useNotify } from '../../../Notify/NotifyProvider';
 
@@ -16,7 +16,6 @@ import TravelExploreIcon from '@mui/icons-material/TravelExplore';
 import { DatePicker } from '@mui/x-date-pickers';
 import { useConfirm } from '../../../modals/ConfirmModal';
 import ResourceFinderModal from './ResourceFinderModal';
-import { makeInvoice } from '../../../../helpers/InvoiceCreator';
 
 export interface ReservationEditorModalProps {
     open?: boolean,
@@ -30,7 +29,7 @@ export interface ReservationEditorModalProps {
 const ReservationEditorModal = (props: ReservationEditorModalProps) => {
     const notify = useNotify();
     const confirm = useConfirm();
-    const emptyFormData: Reservation = {
+    const emptyReservation: Reservation = {
         id: '',
         start_date: moment().startOf('day').toDate(),
         end_date: moment().startOf('day').add(1, 'd').toDate(),
@@ -56,12 +55,11 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
     }
 
     let defaultDuration = 1;
-    if (props.editReservation) {
+    /*if (props.editReservation) {
         defaultDuration = moment(props.editReservation.end_date).diff(moment(props.editReservation.start_date), 'days') + 1;
-    }
+    }*/
 
-    const [errors, setErrors] = useState<string[]>([]);
-    const [formData, setFormData] = useState<Reservation>(emptyFormData);
+    const [reservation, setReservation] = useState<Reservation>(emptyReservation);
     const [duration, setDuration] = useState<number>(defaultDuration);
 
     const [selectedResourceType, setSelectedResourceType] = useState<ResourceType | null>(null);
@@ -70,10 +68,12 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
     const [selectedResource, setSelectedResource] = useState<Resource | null>(null);
 
     const loadReservation = (reservation: Reservation) => {
-        setFormData(reservation);
+        setReservation(reservation);
 
         let resourceType = props.resourceTypes.find(item => item.id === reservation.resource_type_id);
         setSelectedResourceType(resourceType ? resourceType : null);
+
+        setDuration(moment(reservation.end_date).diff(moment(reservation.start_date), 'days') + 1);
 
         request().get('/api/resource/' + reservation.resource_id, {}).then((res) => {
             setSelectedResource(res.data);
@@ -95,9 +95,35 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [props.editReservation])
 
+    useEffect(() => {
+
+        if (selectedResource && duration && reservation.start_date) {
+
+            if (props.open && reservation.payment_status != 'paid') {
+                const params = {
+                    resource_id: selectedResource?.id,
+                    start_date: moment(reservation.start_date).startOf('day').format("YYYY-MM-DDTHH:mm:ss"),
+                    duration: duration
+                };
+
+                request().get('/api/reservation/invoice', { params }).then((res) => {
+                    setReservation(prev => {
+                        return {
+                            ...prev,
+                            invoice: res.data
+                        }
+                    });
+                }).catch((err) => {
+                });
+            }
+        }
+
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [selectedResource, duration])
+
     const handleClear = () => {
-        setErrors([]);
-        setFormData(emptyFormData);
+        setReservation(emptyReservation);
+        setDuration(1);
     }
 
     const handleAbort = () => {
@@ -110,24 +136,23 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
         if (e)
             e.preventDefault();
 
-        if (!formData.customer.first_name) {
+        if (!reservation.customer.first_name) {
             notify.error(i18next.t('ReservationEditorModal.msgFirstNameRequired'));
             return;
         }
-        if (!formData.resource_id) {
+        if (!reservation.resource_id) {
             notify.error(i18next.t('ReservationEditorModal.msgResourceRequired'));
             return;
         }
-        if (!formData.start_date) {
+        if (!reservation.start_date) {
             notify.error(i18next.t('ReservationEditorModal.msgStartDateRequired'));
             return;
         }
 
-        formData.start_date = moment(formData.start_date).startOf('day').format("YYYY-MM-DDTHH:mm:ssZ");
-        formData.end_date = moment(formData.start_date).add(duration - 1, 'days').endOf('day').format("YYYY-MM-DDTHH:mm:ssZ");
+        reservation.start_date = moment(reservation.start_date).startOf('day').format("YYYY-MM-DDTHH:mm:ssZ");
+        reservation.end_date = moment(reservation.start_date).add(duration - 1, 'days').endOf('day').format("YYYY-MM-DDTHH:mm:ssZ");
 
-        request().post('/api/reservation', formData).then((res) => {
-            let reservation = formData;
+        request().post('/api/reservation', reservation).then((res) => {
             if (!reservation.id) {
                 reservation.id = res.data.id;
             }
@@ -145,10 +170,10 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
     const handleDelete = () => {
         confirm({
             description: i18next.t('ReservationEditorModal.msgConfirmDelete'),
-            confirmationText: i18next.t('buttons.yes'),
-            cancellationText: i18next.t('buttons.no')
+            confirmationText: i18next.t('Buttons.yes'),
+            cancellationText: i18next.t('Buttons.no')
         }).then(() => {
-            request().delete('/api/reservation/' + formData.id).then((res) => {
+            request().delete('/api/reservation/' + reservation.id).then((res) => {
 
                 if (props.onAbort)
                     props.onAbort();
@@ -163,7 +188,7 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
     }
 
     const handleChange = (event: any) => {
-        const newFormData: any = { ...formData };
+        const newFormData: any = { ...reservation };
         let keys = event.target.name.split('.');
         if (keys.length === 0)
             keys = event.target.id.split('.');
@@ -172,14 +197,14 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
             newFormData[keys[0]] = event.target.value;
         else if (keys.length === 2)
             newFormData[keys[0]][keys[1]] = event.target.value;
-        setFormData(newFormData);
+        setReservation(newFormData);
     }
 
     const handleTypedDataChange = (field: string, value: any) => {
-        const newFormData: any = { ...formData };
+        const newFormData: any = { ...reservation };
 
         newFormData[field] = value;
-        setFormData(newFormData);
+        setReservation(newFormData);
     }
 
     const handleTypeChange = (event: any) => {
@@ -193,35 +218,24 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
 
     const handleClearResource = () => {
         const newFormData: Reservation = {
-            ...formData,
+            ...reservation,
             resource_id: ''
         };
-        setFormData(newFormData);
+        setReservation(newFormData);
         setSelectedResource(null);
     }
 
     const handleSelectResource = (resource: Resource, pricingModel: PricingModel | null) => {
         const newFormData: Reservation = {
-            ...formData,
+            ...reservation,
             resource_id: resource.id as string,
             resource_type_id: resource.resource_type_id
         };
 
-        if (pricingModel)
-            newFormData.invoice = makeInvoice(duration, pricingModel);
-
-        setFormData(newFormData);
+        setReservation(newFormData);
         setSelectedResource(resource);
         setOpenResourceFinder(false);
     }
-
-    const isError = (componentId: string, isRequired: boolean) => {
-        if (isRequired)
-            return errors.includes(componentId);
-        return false;
-    }
-
-
 
     const validateNumber = (value: any): any => {
         if (value === "")
@@ -231,96 +245,133 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
         return value;
     }
 
-    const formatPrice = (price: number) => {
-        return (price / 100).toFixed(2).replace('.', ',') + ' $';
+    const formatPrice = (price?: number) => {
+        if (price)
+            return (price / 100).toFixed(2).replace('.', ',') + ' $';
+        return 0;
+    }
+
+    const formatOrder = () => {
+        let uiItems: any = [];
+        if (reservation.invoice) {
+            for (let item of reservation.invoice.lines.data) {
+                uiItems.push(
+                    <Grid size={{ xs: 12 }}>
+                        <Typography variant='body2'>{item.description} : {formatPrice(item.amount_excluding_tax)}</Typography>
+                    </Grid>
+                )
+            }
+
+            uiItems.push(<Typography variant='body2' sx={{ borderTop: 1 }}>{i18next.t('ReservationEditorModal.subTotal') + " : " + formatPrice(reservation.invoice.total_excluding_tax)}</Typography>);
+            uiItems.push(<Typography variant='body2' sx={{ borderTop: 1 }}>{i18next.t('ReservationEditorModal.taxes') + " : " + formatPrice(reservation.invoice.tax)}</Typography>);
+            uiItems.push(<Typography variant='body2' sx={{ borderTop: 1 }}>{i18next.t('ReservationEditorModal.total') + " : " + formatPrice(reservation.invoice.total)}</Typography>);
+            uiItems.push(<Typography variant='body2'>{i18next.t('ReservationEditorModal.amountRemaining') + " : " + formatPrice(reservation.invoice.amount_remaining)}</Typography>);
+            if (reservation?.invoice?.hosted_invoice_url)
+                uiItems.push(<Link href={reservation.invoice.hosted_invoice_url}>Facture: {reservation.invoice?.number}</Link>);
+
+        }
+
+        return uiItems;
     }
 
     return (
-        <Dialog open={props.open ? true : false} fullWidth>
+        <Dialog open={props.open ? true : false} maxWidth='md' fullWidth>
             <DialogTitle id="form-dialog-title">{isEdition ? <Trans i18nKey='ReservationEditorModal.titleEdit' /> : <Trans i18nKey='ReservationEditorModal.titleCreate' />}</DialogTitle>
             <DialogContent>
-                <Grid container spacing={1} sx={{ mt: 1 }}>
-                    <Grid size={{ xs: 12 }}>
-                        <TextField name="resource_type_id" value={selectedResourceType?.id} label={i18next.t('ReservationEditorModal.resourceType')}
-                            onChange={handleTypeChange} select fullWidth size='small'>
-                            {props.resourceTypes.map(item => { return <MenuItem value={item.id}>{item.name}</MenuItem> })}
-                        </TextField>
-                    </Grid>
-                    <Grid size={{ xs: 12 }} sx={{ pl: 1, backgroundColor: 'lightgreen' }}>
-                        <Typography variant='overline'><Trans i18nKey='ReservationEditorModal.when' /></Typography>
-                    </Grid>
-                    <Grid size={{ xs: 6 }}>
-                        <DatePicker openTo="month" views={['month', 'day']} slotProps={{ textField: { size: 'small', fullWidth: true } }}
-                            label={i18next.t('ReservationEditorModal.startDate')} value={moment(formData.start_date)}
-                            onChange={(newValue: any) => handleTypedDataChange('start_date', newValue)} format='YYYY-MM-DD'
-                        />
-                    </Grid>
-                    <Grid size={{ xs: 6 }}>
-                        <TextField id="outlined-basic" label={i18next.t('ReservationEditorModal.duration')}
-                            variant="outlined" size='small' type='number'
-                            fullWidth onChange={(event: any) => setDuration(validateNumber(event.target.value))} value={duration} />
-                    </Grid>
-                    <Grid size={{ xs: 12 }} sx={{ pl: 1, backgroundColor: 'lightgreen' }}>
-                        <Typography variant='overline'><Trans i18nKey='ReservationEditorModal.what' /></Typography>
-                    </Grid>
-                    <Grid size={{ xs: 10 }} sx={{ border: 1, borderRadius: 1, p: 0.5, m: 0 }}>
-                        <Typography variant='body1'>{formData.resource_id ? selectedResource?.name : ''}</Typography>
-                    </Grid>
-                    <Grid size={{ xs: 2 }}>
-                        <Stack direction="row" spacing={1} sx={{ justifyContent: "flex-end", alignItems: "center" }}>
-                            <IconButton sx={{ borderRadius: 1, border: 1, p: '4px' }} onClick={handleClearResource} disabled={formData.resource_id === ''}>
-                                <ClearIcon />
-                            </IconButton>
-                            <IconButton sx={{ ml: 1, borderRadius: 1, border: 1, p: '4px' }} onClick={handleFindResource} disabled={formData.resource_id !== ''}>
-                                <TravelExploreIcon />
-                            </IconButton>
-                        </Stack>
-                    </Grid>
-                    <Grid size={{ xs: 12 }} sx={{ pl: 1, backgroundColor: 'lightgreen' }}>
-                        <Typography variant='overline'><Trans i18nKey='ReservationEditorModal.who' /></Typography>
-                    </Grid>
+                <Grid container spacing={1}>
+                    <Grid size={{ xs: 7 }}>
+                        <Grid container spacing={1} sx={{ mt: 1, border: 1, p: 1, borderRadius: 1 }}>
+                            <Grid size={{ xs: 12 }}>
+                                <TextField name="resource_type_id" value={selectedResourceType?.id} label={i18next.t('ReservationEditorModal.resourceType')}
+                                    onChange={handleTypeChange} select fullWidth size='small'>
+                                    {props.resourceTypes.map(item => { return <MenuItem value={item.id}>{item.name}</MenuItem> })}
+                                </TextField>
+                            </Grid>
+                            <Grid size={{ xs: 12 }} sx={{ pl: 1, backgroundColor: 'lightgreen' }}>
+                                <Typography variant='overline'><Trans i18nKey='ReservationEditorModal.when' /></Typography>
+                            </Grid>
+                            <Grid size={{ xs: 6 }}>
+                                <DatePicker slotProps={{ textField: { size: 'small', fullWidth: true } }}
+                                    label={i18next.t('ReservationEditorModal.startDate')} value={moment(reservation.start_date)}
+                                    onChange={(newValue: any) => handleTypedDataChange('start_date', newValue)} format='YYYY-MM-DD'
+                                />
+                            </Grid>
+                            <Grid size={{ xs: 6 }}>
+                                <TextField id="outlined-basic" label={i18next.t('ReservationEditorModal.duration')}
+                                    variant="outlined" size='small' type='number'
+                                    fullWidth onChange={(event: any) => setDuration(validateNumber(event.target.value))} value={duration} />
+                            </Grid>
+                            <Grid size={{ xs: 12 }} sx={{ pl: 1, backgroundColor: 'lightgreen' }}>
+                                <Typography variant='overline'><Trans i18nKey='ReservationEditorModal.what' /></Typography>
+                            </Grid>
+                            <Grid size={{ xs: 10 }} sx={{ border: 1, borderRadius: 1, p: 0.5, m: 0 }}>
+                                <Typography variant='body1'>{reservation.resource_id ? selectedResource?.name : ''}</Typography>
+                            </Grid>
+                            <Grid size={{ xs: 2 }}>
+                                <Stack direction="row" spacing={1} sx={{ justifyContent: "flex-end", alignItems: "center" }}>
+                                    <IconButton sx={{ borderRadius: 1, border: 1, p: '4px' }} onClick={handleClearResource} disabled={reservation.resource_id === ''}>
+                                        <ClearIcon />
+                                    </IconButton>
+                                    <IconButton sx={{ ml: 1, borderRadius: 1, border: 1, p: '4px' }} onClick={handleFindResource} >
+                                        <TravelExploreIcon />
+                                    </IconButton>
+                                </Stack>
+                            </Grid>
+                            <Grid size={{ xs: 12 }} sx={{ pl: 1, backgroundColor: 'lightgreen' }}>
+                                <Typography variant='overline'><Trans i18nKey='ReservationEditorModal.who' /></Typography>
+                            </Grid>
 
-                    <Grid size={{ xs: 6 }}>
-                        <TextField name="customer.first_name" fullWidth label={i18next.t('Customer.first_name')} size='small'
-                            value={(formData.customer as Customer).first_name} onChange={handleChange} variant="outlined" />
+                            <Grid size={{ xs: 6 }}>
+                                <TextField name="customer.first_name" fullWidth label={i18next.t('Customer.first_name')} size='small'
+                                    value={(reservation.customer as Customer).first_name} onChange={handleChange} variant="outlined" required />
+                            </Grid>
+                            <Grid size={{ xs: 6 }}>
+                                <TextField name="customer.last_name" fullWidth label={i18next.t('Customer.last_name')} size='small'
+                                    value={(reservation.customer as Customer).last_name} onChange={handleChange} variant="outlined" />
+                            </Grid>
+                            <Grid size={{ xs: 12 }}>
+                                <TextField name="customer.email" fullWidth label={i18next.t('Customer.email')} size='small'
+                                    value={(reservation.customer as Customer).email} onChange={handleChange} variant="outlined" />
+                            </Grid>
+                            <Grid size={{ xs: 12 }}>
+                                <TextField name="customer.phone" fullWidth label={i18next.t('Customer.phone')} size='small'
+                                    value={(reservation.customer as Customer).phone} onChange={handleChange} variant="outlined" />
+                            </Grid>
+                            <Grid size={{ xs: 4 }}>
+                                <TextField name="customer.zipcode" fullWidth label={i18next.t('Customer.zipcode')} size='small'
+                                    value={(reservation.customer as Customer).zipcode} onChange={handleChange} variant="outlined" />
+                            </Grid>
+                        </Grid>
                     </Grid>
-                    <Grid size={{ xs: 6 }}>
-                        <TextField name="customer.last_name" fullWidth label={i18next.t('Customer.last_name')} size='small'
-                            value={(formData.customer as Customer).last_name} onChange={handleChange} variant="outlined" />
-                    </Grid>
-                    <Grid size={{ xs: 12 }}>
-                        <TextField name="customer.email" fullWidth label={i18next.t('Customer.email')} size='small'
-                            value={(formData.customer as Customer).email} onChange={handleChange} variant="outlined" />
-                    </Grid>
-                    <Grid size={{ xs: 12 }}>
-                        <TextField name="customer.phone" fullWidth label={i18next.t('Customer.phone')} size='small'
-                            value={(formData.customer as Customer).phone} onChange={handleChange} variant="outlined" />
-                    </Grid>
-                    <Grid size={{ xs: 4 }}>
-                        <TextField name="customer.zipcode" fullWidth label={i18next.t('Customer.zipcode')} size='small'
-                            value={(formData.customer as Customer).zipcode} onChange={handleChange} variant="outlined" />
-                    </Grid>
-                    <Grid size={{ xs: 12 }} sx={{ pl: 1, backgroundColor: 'lightgreen' }}>
-                        <Typography variant='overline' ><Trans i18nKey='ReservationEditorModal.price' /></Typography>
-                    </Grid>
+                    <Grid size={{ xs: 5 }}>
+                        <Grid container spacing={1} sx={{ mt: 1, border: 1, p: 1, borderRadius: 1 }}>
+                            <Grid size={{ xs: 12 }} sx={{ pl: 1, backgroundColor: 'lightgreen' }}>
+                                <Typography variant='overline' ><Trans i18nKey='ReservationEditorModal.payment' /></Typography>
+                            </Grid>
+                            <TextField name="payment_status" value={reservation.payment_status} label={i18next.t('ReservationEditorModal.paymentStatus')}
+                                onChange={e => setReservation(prev => { return { ...prev, payment_status: e.target.value as PaymentStatus }; })} select fullWidth size='small'>
+                                <MenuItem value='paid'>{i18next.t('ReservationEditorModal.paid')}</MenuItem>
+                                <MenuItem value='unpaid_with_deposit'>{i18next.t('ReservationEditorModal.unpaid_with_deposit')}</MenuItem>
+                                <MenuItem value='unpaid'>{i18next.t('ReservationEditorModal.unpaid')}</MenuItem>
+                                <MenuItem value='reimbursed'>{i18next.t('ReservationEditorModal.reimbursed')}</MenuItem>
+                            </TextField>
 
-                    <Grid size={{ xs: 12 }}>
-                        <Typography variant='subtitle2'>Sous-total :{formData.invoice ? formatPrice(formData.invoice.total_excluding_tax) : ''}</Typography>
-                        <Typography variant='subtitle2'>Taxes :{formData.invoice ? formatPrice(formData.invoice.tax) : ''}</Typography>
-                        <Typography variant='body2'>Total :{formData.invoice ? formatPrice(formData.invoice.total) : ''}</Typography>
-                        {formData?.invoice?.hosted_invoice_url && <Link href={formData.invoice.hosted_invoice_url}>Facture: {formData.invoice?.number}</Link>}
-                    </Grid>
+                            <Grid size={{ xs: 12 }}>
+                                {formatOrder()}
+                            </Grid>
+                        </Grid>
 
+                    </Grid>
                 </Grid>
                 <ResourceFinderModal open={openResourceFinder} resourceType={selectedResourceType}
-                    onAbort={() => { setOpenResourceFinder(false); }} onSelect={handleSelectResource} startDate={formData.start_date}
+                    onAbort={() => { setOpenResourceFinder(false); }} onSelect={handleSelectResource} startDate={reservation.start_date}
                     duration={duration} />
             </DialogContent>
             <DialogActions>
-                {isEdition ? <Button variant='outlined' onClick={handleDelete}><Trans i18nKey='buttons.delete' /></Button> : null}
+                {isEdition ? <Button variant='outlined' onClick={handleDelete}><Trans i18nKey='Buttons.delete' /></Button> : null}
                 <div style={{ flexGrow: 1 }} />
-                <Button variant='contained' color='primary' onClick={handleSubmit}>{isEdition ? <Trans i18nKey='buttons.edit' /> : <Trans i18nKey='buttons.reserve' />}</Button>
-                <Button variant='outlined' color='primary' onClick={handleAbort}><Trans i18nKey='buttons.cancel' /></Button>
+                <Button variant='contained' color='primary' onClick={handleSubmit}>{isEdition ? <Trans i18nKey='Buttons.edit' /> : <Trans i18nKey='Buttons.reserve' />}</Button>
+                <Button variant='outlined' color='primary' onClick={handleAbort}><Trans i18nKey='Buttons.cancel' /></Button>
             </DialogActions>
         </Dialog >
     )

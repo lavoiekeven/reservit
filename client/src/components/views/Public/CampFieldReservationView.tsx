@@ -3,7 +3,7 @@ import React, { useEffect } from 'react';
 
 import logo from '../../../images/logo-only1.png';
 
-import { Box, Button, TextField, Typography } from '@mui/material';
+import { Box, Button, IconButton, TextField, Typography } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import { DatePicker } from '@mui/x-date-pickers';
 import moment from 'moment';
@@ -18,15 +18,21 @@ import { ReservationSession } from '../../../types/Reservation';
 import CampFieldReservationModal from './CampFieldReservationModal';
 import { getElectricityIcon, getSewersIcon, getWaterIcon } from './CampFieldServiceIcon';
 
+import MapIcon from '@mui/icons-material/Map';
+import CampSiteMapModal from '../../CampSiteMapModal';
+
+import background from '../../../images/background2.png';
+
 export default function PublicReservation() {
 
     /*const screenSize = useScreenSize();
     const confirm = useConfirm();*/
     const notify = useNotify();
 
+    const [showMap, setShowMap] = React.useState<boolean>(false);
     const [arrivalDate, setArrivalDate] = React.useState<Date>(new Date());
     const [serviceType, setServiceType] = React.useState<'service2' | 'service3'>('service3');
-    const [sleepCount, setSleepCount] = React.useState<number>(1);
+
     const [rvType, setRvType] = React.useState<'rvTypeTent' | 'rvTypeTentTrailer' | 'rvTypeTrailer' | 'rvTypeCampingCar'>('rvTypeTrailer');
     const [rvLengthType, setRvLengthType] = React.useState<'rvLength15' | 'rvLength25' | 'rvLength35' | 'rvLength50'>('rvLength25');
 
@@ -34,11 +40,28 @@ export default function PublicReservation() {
 
     const [results, setResults] = React.useState<CampField[]>([]);
 
+    const getMinimumSleepCount = (date: Date) => {
+
+        if (moment(date).day() === 5 || moment(date).day() === 6)
+            return 2;
+        return 1;
+    };
+
+    const [sleepCount, setSleepCount] = React.useState<number>(getMinimumSleepCount(new Date()));
+
+    useEffect(() => {
+        if (sleepCount < getMinimumSleepCount(arrivalDate)) {
+            setSleepCount(getMinimumSleepCount(arrivalDate));
+        }
+
+        setResults([]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [arrivalDate, sleepCount])
 
     useEffect(() => {
         setResults([]);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [arrivalDate, serviceType, sleepCount, rvType, rvLengthType])
+    }, [serviceType, rvType, rvLengthType])
 
     const handleSearch = () => {
 
@@ -73,11 +96,10 @@ export default function PublicReservation() {
         }).catch((err) => {
             notify.error(i18next.t('PublicReservation.msgLockFailed'));
         });
-
     }
 
     const availableCampFields = results.map(item =>
-        <Box sx={{ width: "100%", border: 1, p: 1, borderRadius: 1, mt: 1, display: 'flex' }}>
+        <Box sx={{ width: "100%", border: 1, p: 1, borderRadius: 1, mt: 1, display: 'flex', backgroundColor: '#FFFFFF99' }}>
             <Typography display={'inline-flex'} variant='subtitle1' sx={{ mt: '2px', minWidth: "200px" }}>{item.name}</Typography>
             {getElectricityIcon(item)}
             {getWaterIcon(item)}
@@ -91,27 +113,15 @@ export default function PublicReservation() {
         </Box>
     );
 
-    const validateNumber = (value: any): any => {
-        if (value === "")
-            return "";
-        if (value <= 0)
-            return 1;
-        return value;
-    }
-
-    function handleReservation(arg0: boolean) {
-        throw new Error('Function not implemented.');
-    }
-
     return (
         <Box sx={{
             position: 'absolute',
             width: '100%',
             height: '100%',
-            /*backgroundImage: `url(${background})`,
+            backgroundImage: `url(${background})`,
             backgroundPosition: 'center',
             backgroundSize: 'cover',
-            backgroundRepeat: 'no-repeat'*/
+            backgroundRepeat: 'no-repeat'
         }}>
             <Grid container>
                 <Grid size={{ xs: 12, md: 2, lg: 2 }} justifyContent="center" alignItems="center">
@@ -120,7 +130,7 @@ export default function PublicReservation() {
                     </Link>
                 </Grid>
                 <Grid display="flex" justifyContent="center" alignItems="center" size={{ xs: 12, md: 10, lg: 8 }}>
-                    <Typography alignContent={'center'} display={'inline-flex'} variant='h1' sx={{ mt: 0 }}>Réservation</Typography>
+                    <Typography alignContent={'center'} display={'inline-flex'} variant='h1' sx={{ mt: 0 }}>{i18next.t('PublicReservation.title')}</Typography>
                 </Grid>
             </Grid>
 
@@ -131,14 +141,14 @@ export default function PublicReservation() {
                 maxWidth: '950px',
                 transform: 'translate(-50%, 0%)'
             }}>
-                <Grid container spacing={1} sx={{ border: 1, p: 2, borderRadius: 1 }}>
+                <Grid container spacing={1} sx={{ border: 1, p: 2, borderRadius: 1, backgroundColor: '#FFFFFF99' }}>
                     <Grid size={{ xs: 12, sm: 7, md: 5 }}>
                         <DatePicker label={i18next.t('PublicReservation.arrivalDate')} slotProps={{ textField: { size: 'small', fullWidth: true } }}
                             format='YYYY-MM-DD' onChange={(newValue: any) => setArrivalDate(newValue.toDate())} value={moment(arrivalDate)} />
                     </Grid>
                     <Grid size={{ xs: 12, sm: 5, md: 3 }}>
                         <TextField id="outlined-basic" label={i18next.t('PublicReservation.sleepCount')} variant="outlined" size='small' type='number'
-                            fullWidth onChange={(event: any) => setSleepCount(validateNumber(event.target.value))} value={sleepCount} />
+                            fullWidth onChange={(event: any) => setSleepCount(event.target.value)} value={sleepCount} />
                     </Grid>
                     <Grid size={{ xs: 12, md: 4 }}>
                         <TextField id="services" select label={i18next.t('PublicReservation.services')} value={serviceType}
@@ -171,16 +181,26 @@ export default function PublicReservation() {
                             <Button variant="contained" onClick={handleSearch}>
                                 <SearchIcon />
                             </Button>
+
+                            <IconButton sx={{ border: 1, ml: 1, borderRadius: 1 }} onClick={e => setShowMap(true)}>
+                                <MapIcon color='info' />
+                            </IconButton>
                         </Box>
                     </Grid>
                 </Grid>
 
+                {getMinimumSleepCount(arrivalDate) === 2 &&
+                    <Box sx={{ width: "100%", border: 2, p: 1, borderRadius: 1, mt: 1, display: 'flex', backgroundColor: '#fab34599' }}>
+                        <Typography display={'inline-flex'} variant='subtitle1' sx={{ mt: '2px', minWidth: "200px" }}>{i18next.t('PublicReservation.msgMinimum2Days')}</Typography>
+                    </Box>
+                }
+
                 {availableCampFields}
 
             </Box >
-
+            <CampSiteMapModal open={showMap} onAbort={() => { setShowMap(false); }} />
             <CampFieldReservationModal open={reservationSession != null ? true : false} reservationSession={reservationSession}
-                onAbort={() => { setReservationSession(null); }} onSave={() => { handleReservation(false); }} />
+                onAbort={() => { setReservationSession(null); }} />
         </Box >
     )
 }

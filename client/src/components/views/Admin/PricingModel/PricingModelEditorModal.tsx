@@ -11,6 +11,7 @@ import { PricingModel } from '../../../../types/PricingModel';
 import { useNotify } from '../../../Notify/NotifyProvider';
 import MultipleDateRangePicker from './MultipleDateRangePicker';
 import VariablePricePicker from './VariablePricePicker';
+import CustomFeesPicker from './CustomFeesPicker';
 
 export interface Props {
     open?: boolean,
@@ -31,6 +32,7 @@ const SellingModelEditorModal = (props: Props) => {
         unavailable_dates: [],
         default_unit_price: 0,
         custom_unit_prices: [],
+        custom_fees: [],
         allow_online_reservation: true
     }
 
@@ -41,6 +43,8 @@ const SellingModelEditorModal = (props: Props) => {
     const loadResource = (resourceType: PricingModel) => {
         if (resourceType) {
             const formData: PricingModel = { ...emptyFormData, ...resourceType };
+            if (!formData.custom_fees)
+                formData.custom_fees = [];
             setFormData(formData);
         }
     }
@@ -159,13 +163,13 @@ const SellingModelEditorModal = (props: Props) => {
                                 <FormControlLabel control={<Checkbox checked={formData.allow_online_reservation} onChange={handleActiveChange} size='small' />} label={i18next.t('SellingModelEditor.allowOnlineReservation')} />
                             </Grid>
                             <Grid item xs={6}>
-                                <DatePicker openTo="year" views={['year', 'month', 'day']} label={i18next.t('SellingSchedule.startDate')}
+                                <DatePicker label={i18next.t('SellingSchedule.startDate')}
                                     value={moment(formData.start_date)}
                                     onChange={(newValue: any) => handleTypedDataChange('start_date', newValue)} format='YYYY-MM-DD'
                                 />
                             </Grid>
                             <Grid item xs={6}>
-                                <DatePicker openTo="year" views={['year', 'month', 'day']} label={i18next.t('SellingSchedule.endDate')} value={moment(formData.end_date)}
+                                <DatePicker label={i18next.t('SellingSchedule.endDate')} value={moment(formData.end_date)}
                                     onChange={(newValue: any) => handleTypedDataChange('end_date', newValue)} format='YYYY-MM-DD'
                                 />
                             </Grid>
@@ -187,12 +191,15 @@ const SellingModelEditorModal = (props: Props) => {
                         <Grid item xs={12}>
                             <VariablePricePicker custom_unit_prices={formData.custom_unit_prices} onChange={(newPrices) => handleTypedDataChange('custom_unit_prices', newPrices)} />
                         </Grid>
+                        <Grid item xs={12}>
+                            <CustomFeesPicker customFees={formData.custom_fees} onChange={(newCustomFees) => handleTypedDataChange('custom_fees', newCustomFees)} />
+                        </Grid>
                     </Grid>
                 </Grid>
             </DialogContent>
             <DialogActions>
-                <Button variant='contained' color='primary' onClick={handleSubmit}>{isEdition ? <Trans i18nKey='buttons.edit' /> : <Trans i18nKey='buttons.create' />}</Button>
-                <Button variant='outlined' color='primary' onClick={handleAbort}><Trans i18nKey='buttons.cancel' /></Button>
+                <Button variant='contained' color='primary' onClick={handleSubmit}>{isEdition ? <Trans i18nKey='Buttons.edit' /> : <Trans i18nKey='Buttons.create' />}</Button>
+                <Button variant='outlined' color='primary' onClick={handleAbort}><Trans i18nKey='Buttons.cancel' /></Button>
             </DialogActions>
         </Dialog >
     )

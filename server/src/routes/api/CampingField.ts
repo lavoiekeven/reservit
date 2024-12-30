@@ -1,4 +1,4 @@
-import { ReservationSession, Reservation } from './../../types/Reservation.d';
+import { ReservationSession, Reservation, LineItem } from './../../types/Reservation.d';
 import { getElectricityAmp } from '../../tools/ResourceHelper';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
@@ -14,6 +14,7 @@ import { PoolClient } from 'pg';
 import { CampField } from '../../types/CampField';
 import { Resource, ResourceType } from '../../types/Resource';
 import logger from '../../tools/Logger';
+import { createLineItems } from '../../tools/InvoiceCreator';
 
 let waterSpecUid: string | null = null;
 let electricitySpecUid: string | null = null;
@@ -224,6 +225,8 @@ router.post('/checkout', async (req: Request, res: Response) => {
 
         let pricingModel = await db.pricingModels.findOne({ id: reservationSession.pricing_model_id }, client);
 
+        let lineItems = createLineItems(pricingModel, quantity);
+
         let session = await myStripe.createCampFieldSession(customer, redirectUrl, pricingModel, quantity, reservationSession);
         reservationSession.stripe_session_id = session.id;
         reservationSession.customer = customer;
@@ -246,25 +249,24 @@ router.post('/checkout', async (req: Request, res: Response) => {
 });
 
 router.get('/checkout-status', async (req: Request, res: Response) => {
-    const { session_id } = req.query;
-    if (session_id) {
+    const { reservation_session_id } = req.query;
+    if (reservation_session_id) {
 
         let client: null | PoolClient = null;
         try {
             client = await db.getConnection();
 
-            const session = await myStripe.retrieveCampFieldSession(session_id as string);
-            let reservationSession: ReservationSession = await db.reservationSessions.findOne({ stripe_session_id: session.id }, client);
+            let reservationSession: ReservationSession = await db.reservationSessions.findOne({ id: reservation_session_id }, client);
 
             if (reservationSession) {
                 let reservation: Reservation = await db.reservations.findOne({ reservation_session_id: reservationSession.id }, client);
-                if (reservation && session.payment_status == 'paid' || session.payment_status == 'no_payment_required') {
+                //if (reservation && session.payment_status == 'paid' || session.payment_status == 'no_payment_required') {
 
-                    reservation.resource = await db.resources.findOne({ id: reservation.resource_id }, client);
-                    reservation.resource = await resourceToCampField(reservation.resource, reservationSession.pricing_model_id, client);
-                    res.send({ reservation });
-                    return;
-                }
+                reservation.resource = await db.resources.findOne({ id: reservation.resource_id }, client);
+                reservation.resource = await resourceToCampField(reservation.resource, reservationSession.pricing_model_id, client);
+                res.send({ reservation });
+                return;
+                //}
             }
             res.send({ reservationSession });
         } catch (err: any) {

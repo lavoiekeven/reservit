@@ -52,8 +52,8 @@ function ManageGateView(props: ManageGateViewProps) {
     const handleDelete = (e: React.MouseEvent<HTMLElement>, gate: Gate) => {
         /*confirm({
             description: i18next.t('GateEditor.msgConfirmDelete'),
-            confirmationText: i18next.t('buttons.yes'),
-            cancellationText: i18next.t('buttons.no')
+            confirmationText: i18next.t('Buttons.yes'),
+            cancellationText: i18next.t('Buttons.no')
         }).then(() => {
             request().delete('/api/gate/' + gate.id).then((res) => {
                 update();
@@ -94,8 +94,8 @@ function ManageGateView(props: ManageGateViewProps) {
                             <Typography variant='h5'>{gate.name + ' - ' + gate.location + ' (' + gate.status + ')'}</Typography>
                         </Grid>
                         <Grid item sm={2}>
-                            <Button sx={{ ml: 2, mr: 2 }} variant='contained' color='primary' onClick={e => handleGateOpen(e, gate)}><Trans i18nKey='buttons.open' /></Button>
-                            <Button sx={{ ml: 2, mr: 2 }} variant='contained' color='primary' onClick={e => handleGateClose(e, gate)}><Trans i18nKey='buttons.close' /></Button>
+                            <Button sx={{ ml: 2, mr: 2 }} variant='contained' color='primary' onClick={e => handleGateOpen(e, gate)}><Trans i18nKey='Buttons.open' /></Button>
+                            <Button sx={{ ml: 2, mr: 2 }} variant='contained' color='primary' onClick={e => handleGateClose(e, gate)}><Trans i18nKey='Buttons.close' /></Button>
                         </Grid>
                         <Grid item sm={1}>
                             <IconButton aria-label="delete" size="small" onClick={e => handleEdit(e, gate)}>
@@ -116,7 +116,7 @@ function ManageGateView(props: ManageGateViewProps) {
     return (
         <div style={{ display: 'flex', height: '100%', width: '100%', flexFlow: 'column' }}>
             <Header title={i18next.t("GateEditor.title")} >
-                <Button sx={{ ml: 2, mr: 2 }} variant='contained' color='primary' onClick={handleAdd}><Trans i18nKey='buttons.add' /></Button>
+                <Button sx={{ ml: 2, mr: 2 }} variant='contained' color='primary' onClick={handleAdd}><Trans i18nKey='Buttons.add' /></Button>
 
                 <IconButton aria-label="Refresh" size="small" onClick={update}>
                     <RefreshIcon fontSize="inherit" />

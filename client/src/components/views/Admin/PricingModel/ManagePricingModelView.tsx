@@ -117,8 +117,8 @@ function SellingModelView(props: ManageResourceTypesViewProps) {
         if (selectedPricingModel) {
             confirm({
                 description: i18next.t('SellingModelView.msgConfirmDelete'),
-                confirmationText: i18next.t('buttons.yes'),
-                cancellationText: i18next.t('buttons.no')
+                confirmationText: i18next.t('Buttons.yes'),
+                cancellationText: i18next.t('Buttons.no')
             }).then(() => {
                 request().delete('/api/pricingmodel/' + selectedPricingModel.id).then((res) => {
                     handleSearch();
@@ -152,7 +152,7 @@ function SellingModelView(props: ManageResourceTypesViewProps) {
     return (
         <Box style={{ display: 'flex', height: '100%', width: '100%', flexFlow: 'column' }}>
             <Header title={i18next.t("SellingModelView.title")} >
-                <Button sx={{ ml: 2, mr: 2 }} variant='contained' color='primary' onClick={handleAdd}><Trans i18nKey='buttons.add' /></Button>
+                <Button sx={{ ml: 2, mr: 2 }} variant='contained' color='primary' onClick={handleAdd}><Trans i18nKey='Buttons.add' /></Button>
             </Header>
             <Box sx={{ px: 2, pt: 2, pb: 1, width: '100%' }}>
                 <Paper sx={{ p: 1, width: '100%' }} elevation={3}>
@@ -162,8 +162,8 @@ function SellingModelView(props: ManageResourceTypesViewProps) {
                                 value={filter.name} onChange={handleChange} variant="filled" onKeyDown={handleKeyPress} />
                         </Grid>
                         <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-                            <Button variant='contained' onClick={handleSearch}><Trans i18nKey='buttons.search' /></Button>
-                            <Button style={{ marginLeft: '8px' }} variant='outlined' onClick={handleReset}><Trans i18nKey='buttons.reset' /></Button>
+                            <Button variant='contained' onClick={handleSearch}><Trans i18nKey='Buttons.search' /></Button>
+                            <Button style={{ marginLeft: '8px' }} variant='outlined' onClick={handleReset}><Trans i18nKey='Buttons.reset' /></Button>
                         </Grid>
                     </Grid>
                 </Paper>
@@ -183,8 +183,8 @@ function SellingModelView(props: ManageResourceTypesViewProps) {
             </Box>
             <Box sx={{ display: 'flex', pb: 1, justifyContent: 'flex-end' }}>
                 <Box style={{ flexGrow: 1 }} />
-                <Button disabled={selectedPricingModel === null} sx={{ mr: 1 }} variant='contained' onClick={handleDelete}><Trans i18nKey='buttons.delete' /></Button>
-                <Button disabled={selectedPricingModel === null} sx={{ mr: 2 }} variant='contained' onClick={handleEdit}><Trans i18nKey='buttons.edit' /></Button>
+                <Button disabled={selectedPricingModel === null} sx={{ mr: 1 }} variant='contained' onClick={handleDelete}><Trans i18nKey='Buttons.delete' /></Button>
+                <Button disabled={selectedPricingModel === null} sx={{ mr: 2 }} variant='contained' onClick={handleEdit}><Trans i18nKey='Buttons.edit' /></Button>
             </Box>
             <PricingModelEditorModal open={openPricingModelEditor} editSellingModel={editPricingModel} onAbort={() => { setOpenPricingModelEditor(false); }} onSave={() => { setOpenPricingModelEditor(false); handleSearch(); }} />
         </Box >

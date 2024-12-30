@@ -18,7 +18,7 @@ const configs = {
     stripe:
     {
         privateKey: process.env.STRIPE_PKEY || 'sk_test_51QXvvIBRw986g9gU4CI8cDn4vGWx1PknkdIfsbnawuOdzACIx8NpWDtNQKz6iXVyCDnQKSPl3ckPIuaEqklMjIv100HPmpW69p',
-        webhookUrl: process.env.STRIPE_WEBHOOK_URL || ((process.env.HOST_URL || 'https://62b0-107-159-74-19.ngrok-free.app') + '/api/stripe/webhook'),
+        webhookUrl: process.env.STRIPE_WEBHOOK_URL || ((process.env.HOST_URL || 'https://b516-107-159-74-19.ngrok-free.app') + '/api/stripe/webhook'),
     },
     mailjet:
     {
@@ -39,7 +39,7 @@ const configs = {
         password: process.env.SU_PASSWORD || 'C@mping2315'
     },
     db: {
-        url: process.env.DB_URL || 'postgresql://postgres:example@66.70.190.77:5432/postgres'
+        url: process.env.DB_URL || 'postgresql://postgres:example@localhost:5432/postgres'
     }
 };
 

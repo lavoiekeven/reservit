@@ -6,10 +6,11 @@ import moment from 'moment';
 import React from 'react';
 import { Trans } from 'react-i18next';
 import { useNotify } from '../../../Notify/NotifyProvider';
+import { Schedule } from '../../../../types/ScheduleAvailability';
 
 type Props = {
-    dates: { start_date: Date, end_date: Date }[],
-    onChange: (newDates: { start_date: Date, end_date: Date }[]) => void
+    dates: Schedule[],
+    onChange: (newDates: Schedule[]) => void
 };
 
 const MultipleDateRangePicker = (props: Props) => {
@@ -58,7 +59,7 @@ const MultipleDateRangePicker = (props: Props) => {
         if (!added)
             props.dates.push({ start_date: startDateToAdd, end_date: endDateToAdd });
 
-        let newDates = props.dates.sort((a, b) => { return a.start_date.getTime() - b.start_date.getTime(); })
+        let newDates = props.dates.sort((a, b) => { return (a.start_date as Date).getTime() - (b.start_date as Date).getTime(); })
         //check over lapping date
         let newDates2 = []
         for (let idx = 0; idx < newDates.length; idx++) {
@@ -86,7 +87,7 @@ const MultipleDateRangePicker = (props: Props) => {
             setEndDate(startDate);
     }
 
-    const handleDeleteChip = (entryToRemove: { start_date: Date, end_date: Date }) => {
+    const handleDeleteChip = (entryToRemove: Schedule) => {
         let newDates = props.dates.filter(item => (item.start_date != entryToRemove.start_date && item.start_date != entryToRemove.end_date));
         props.onChange(newDates);
     }
@@ -120,14 +121,13 @@ const MultipleDateRangePicker = (props: Props) => {
                     transformOrigin={{ vertical: 'center', horizontal: 'center' }}>
                     <Box sx={{ p: 2 }}>
 
-                        <DatePicker openTo="year" views={['year', 'month', 'day']} label={i18next.t('MultipleDateRangePicker.from')}
+                        <DatePicker label={i18next.t('MultipleDateRangePicker.from')}
                             value={moment(startDate)} onChange={(newValue: any) => setStartDate(newValue)} format='YYYY-MM-DD'
                         />
-                        <DatePicker disabled={startDate === null}
-                            openTo="year" views={['year', 'month', 'day']} label={i18next.t('MultipleDateRangePicker.to')}
+                        <DatePicker disabled={startDate === null} label={i18next.t('MultipleDateRangePicker.to')}
                             value={moment(endDate)} onChange={(newValue: any) => handleSetEndDate(newValue)} format='YYYY-MM-DD'
                         />
-                        <Button variant='contained' color='primary' onClick={handleAddDateRange}><Trans i18nKey='buttons.add' /></Button>
+                        <Button variant='contained' color='primary' onClick={handleAddDateRange}><Trans i18nKey='Buttons.add' /></Button>
                     </Box>
                 </Popover>
             </Grid>

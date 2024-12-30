@@ -1,62 +1,45 @@
 import { PricingModel } from '../types/PricingModel';
 import Stripe from 'stripe';
-import { Customer, ReservationSession } from '../types/Reservation';
+import { Customer, Invoice, ReservationSession } from '../types/Reservation';
 import moment from 'moment';
 import configs from '../config';
+import { create } from 'lodash';
+import { createLineItems } from '../tools/InvoiceCreator';
 
 const stripe = new Stripe(configs.stripe.privateKey);
 export let endpoint: Stripe.WebhookEndpoint | null = null;
 
 const createWebhook = async () => {
+
+    let webhookFound = false;
     const webhookEndpoints = await stripe.webhookEndpoints.list({});
     for (let webhook of webhookEndpoints.data) {
-        if (webhook.url.indexOf('api/stripe/webhook') > -1)
+        webhookFound
+        if (webhook.url === configs.stripe.webhookUrl)
+            endpoint = webhook;
+        else if (webhook.url.includes('ngrok'))
             await stripe.webhookEndpoints.del(webhook.id);
     }
 
-    endpoint = await stripe.webhookEndpoints.create({
-        url: configs.stripe.webhookUrl,
-        enabled_events: [
-            'payment_intent.payment_failed',
-            'payment_intent.succeeded',
-            'invoice.created',
-            'refund.created',
-            'application_fee.created'
-        ],
-    });
+    if (!endpoint) {
+        endpoint = await stripe.webhookEndpoints.create({
+            url: configs.stripe.webhookUrl,
+            enabled_events: [
+                'payment_intent.payment_failed',
+                'payment_intent.succeeded',
+                'invoice.created',
+                'refund.created',
+                'application_fee.created'
+            ],
+        });
+    }
 }
 createWebhook();
-
-
-const getOrCreateCampFieldProduct = async (pricingModel: PricingModel) => {
-    let res = await stripe.products.list({ active: true, });
-
-    for (let product of res.data) {
-        if (product.metadata.pricingModel_id == pricingModel.id && product.metadata.price == pricingModel!.default_unit_price.toString()) {
-            return product;
-        }
-    }
-
-    let product = await stripe.products.create({
-        name: pricingModel!.name,
-        metadata: {
-            pricingModel_id: pricingModel!.id,
-            price: pricingModel!.default_unit_price
-        },
-        default_price_data: {
-            currency: 'CAD',
-            unit_amount: pricingModel!.default_unit_price * 100,
-        },
-    });
-
-    return product;
-}
 
 export const createCampFieldSession = async (formData: Customer, returnUrl: string, pricingModel: PricingModel, quantity: number,
     reservationSession: ReservationSession) => {
 
-    const campFieldproduct = await getOrCreateCampFieldProduct(pricingModel);
-
+    let line_items = createLineItems(pricingModel, quantity);
     const session = await stripe.checkout.sessions.create({
         invoice_creation:
         {
@@ -65,7 +48,7 @@ export const createCampFieldSession = async (formData: Customer, returnUrl: stri
                 description: "Réservation de " + moment(reservationSession.start_date).format("YYYY-MM-DD") + " À " +
                     moment(reservationSession.end_date).format("YYYY-MM-DD"),
                 metadata: {
-                    reservation_session_id: reservationSession.id
+                    reservation_session_id: reservationSession.id,
                 },
             }
         },
@@ -76,23 +59,19 @@ export const createCampFieldSession = async (formData: Customer, returnUrl: stri
                 customer_first_name: formData.first_name,
                 customer_last_name: formData.last_name,
                 customer_phone: formData.phone,
+                line_items: JSON.stringify(line_items),
             },
         },
 
         ui_mode: 'embedded',
-        line_items: [
-            {
-                price: campFieldproduct.default_price as string,
-                quantity: quantity,
-            },
-        ],
+        line_items,
         customer_email: formData.email,
         payment_method_types: [
             "card"
         ],
         allow_promotion_codes: true,
         mode: 'payment',
-        return_url: returnUrl + '?session_id={CHECKOUT_SESSION_ID}',
+        return_url: returnUrl + '?reservation_session_id=' + reservationSession.id,
         automatic_tax: { enabled: true }
     });
     return session;

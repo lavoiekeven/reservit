@@ -21,10 +21,10 @@ export default function PublicReservation() {
     const [searchParams] = useSearchParams();
     const notify = useNotify();
 
-    const sessionId = searchParams.get("session_id");
+    const reservation_session_id = searchParams.get("reservation_session_id");
 
     useEffect(() => {
-        request().get('/api/campingfield/checkout-status', { params: { session_id: sessionId } }).then((res) => {
+        request().get('/api/campingfield/checkout-status', { params: { reservation_session_id: reservation_session_id } }).then((res) => {
             if (res.data.length === 0)
                 notify.info(i18next.t('PublicReservation.msgReservationNotFound'));
 
@@ -35,7 +35,7 @@ export default function PublicReservation() {
             notify.info(i18next.t('PublicReservation.msgReservationNotFound'));
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [sessionId])
+    }, [reservation_session_id])
 
     return (
         <Box sx={{
@@ -68,7 +68,7 @@ export default function PublicReservation() {
             }}>
                 {reservation &&
                     <Container >
-                        <Paper elevation={3} sx={{ p: 3, textAlign: "center", borderRadius: 2 }}>
+                        <Paper elevation={3} sx={{ maxWidth: 500, p: 3, textAlign: "center", borderRadius: 2 }}>
                             <Typography variant="h4" color="primary" gutterBottom>
                                 {i18next.t('PublicReservation.msgThanksForReservation')}
                             </Typography>

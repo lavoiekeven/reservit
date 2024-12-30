@@ -6,13 +6,17 @@ import { Reservation } from '../../../../types/Reservation';
 import Header from '../../../Header';
 
 import moment, { Moment } from 'moment';
-import Timeline, { CustomMarker, Id, ReactCalendarItemRendererProps, TimelineMarkers, TodayMarker } from 'react-calendar-timeline';
+import Timeline, { Id, TimelineMarkers } from 'react-calendar-timeline';
 import 'react-calendar-timeline/styles.css';
 import { Trans } from 'react-i18next';
 import { PricingModel } from '../../../../types/PricingModel';
 import { Resource, ResourceType } from '../../../../types/Resource';
 import { useNotify } from '../../../Notify/NotifyProvider';
 import ReservationEditorModal from './ReservationEditorModal';
+
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import RefreshIcon from '@mui/icons-material/Refresh';
 
 interface ReservationViewData {
     resourceTypes: ResourceType[],
@@ -91,7 +95,7 @@ function ReservationView() {
                             break;
                     }
 
-                    return {
+                    let item = {
                         id: reservation.id,
                         group: reservation.resource_id,
                         title: name,
@@ -100,6 +104,14 @@ function ReservationView() {
                         bgColor: color,
                         data: reservation
                     }
+
+                    //For a better display of the camping field
+                    if (data.selectedResourceType?.alias === 'campingField') {
+                        item.start_time = item.start_time.add(12, 'hours');
+                        item.end_time = item.end_time.add(12, 'hours');
+                    }
+
+                    return item;
                 })
 
                 setTimeLineData({ groups, items });
@@ -138,7 +150,25 @@ function ReservationView() {
         if (data.resources.length)
             handleSearch();
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [data.selectedResourceType, visibleTime, data.resources]);
+    }, [data.resources]);
+
+    useEffect(() => {
+        if (data.selectedResourceType) {
+            request().get('/api/resource', { params: { resource_type_id: data.selectedResourceType.id } }).then((res) => {
+                setData((oldData) => {
+                    return {
+                        ...oldData,
+                        resources: res.data,
+                    };
+                });
+            }).catch((err) => {
+                setTimeLineData({ groups: [], items: [] });
+            });
+        }
+        else
+            setTimeLineData({ groups: [], items: [] });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [data.selectedResourceType]);
 
     const handleTypeChange = (event: any) => {
         if (data.resourceTypes) {
@@ -150,21 +180,6 @@ function ReservationView() {
                     selectedResourceType: resourceType ?? null,
                 };
             });
-
-            if (resourceType) {
-                request().get('/api/resource', { params: { resource_type_id: resourceType.id } }).then((res) => {
-                    setData((oldData) => {
-                        return {
-                            ...oldData,
-                            resources: res.data,
-                        };
-                    });
-                }).catch((err) => {
-                    setTimeLineData({ groups: [], items: [] });
-                });
-            }
-            else
-                setTimeLineData({ groups: [], items: [] });
         }
     }
 
@@ -177,25 +192,27 @@ function ReservationView() {
         });
     }
 
-    const selectedResourceTypeId = data.selectedResourceType?.id?.toString();
+    const selectedResourceTypeId = data.selectedResourceType?.id ?? '';
 
     return (
         <Box sx={{ display: 'flex', height: '100%', width: '100%', flexFlow: 'column' }}>
             <Header title={i18next.t("ReservationView.title")} >
-                <Button sx={{ mr: 1 }} variant='contained' color='primary' onClick={handleFindReservation}><Trans i18nKey='buttons.search' /></Button>
-                <Button variant='outlined' color='primary' onClick={handleAddReservation}><Trans i18nKey='buttons.add' /></Button>
+                {/*<Button sx={{ mr: 1 }} variant='contained' color='primary' onClick={handleFindReservation}><Trans i18nKey='Buttons.search' /></Button>*/}
+                <Button variant='outlined' color='primary' onClick={handleAddReservation}><Trans i18nKey='Buttons.add' /></Button>
             </Header>
             <Box sx={{ p: 1 }}>
                 <TextField name="resource_type_id" value={selectedResourceTypeId} label={i18next.t('ManageResourceView.resourceType')}
                     onChange={handleTypeChange} select fullWidth size='small'>
+                    {<MenuItem key={'empty'} value={''}>N/A</MenuItem>}
                     {data.resourceTypes.map(item => { return <MenuItem key={item.id} value={item.id?.toString()}>{item.name}</MenuItem> })}
                 </TextField>
-                <Box sx={{ p: 1 }}>
-                    <Button variant='outlined' color='secondary' onClick={handlePreviousMonth}>{"< Précédent"}</Button>
-                    <Button variant='outlined' color='secondary' onClick={handleThisMonth}>{"Aujourd'hui"}</Button>
-                    <Button variant='outlined' color='secondary' onClick={handleNextMonth}>{"Suivant >"}</Button>
+                <Box sx={{ display: 'flex', pt: 1, pb: 1 }}>
+                    <Button variant='outlined' sx={{ mr: 1, height: 30 }} onClick={handlePreviousMonth}><ArrowBackIcon /></Button>
+                    <Button variant='contained' sx={{ mr: 1, height: 30 }} onClick={handleThisMonth}>{"Aujourd'hui"}</Button>
+                    <Button variant='outlined' sx={{ mr: 1, height: 30 }} onClick={handleNextMonth}><ArrowForwardIcon /></Button>
+                    <Box sx={{ flexGrow: 1 }}></Box>
+                    <Button variant='contained' sx={{ height: 30 }} onClick={handleSearch}><RefreshIcon /></Button>
                 </Box>
-
                 <Timeline
                     visibleTimeStart={visibleTime.start}
                     visibleTimeEnd={visibleTime.end}
