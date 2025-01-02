@@ -82,7 +82,7 @@ const invoiceCreated = async (invoice: Stripe.Invoice, client: PoolClient) => {
         htmlContent = htmlContent.replaceAll('[company_phone]', configs.company.phone);
         htmlContent = htmlContent.replaceAll('[reservation_ref]', reservation.ref.toString());
         htmlContent = htmlContent.replaceAll('[reservation_start_date]', moment(reservation.start_date).format("YYYY-MM-DD"));
-        htmlContent = htmlContent.replaceAll('[reservation_end_date]', moment(reservation.start_date).add(1, 'days').format("YYYY-MM-DD"));
+        htmlContent = htmlContent.replaceAll('[reservation_end_date]', moment(reservation.end_date).add(1, 'days').format("YYYY-MM-DD"));
         htmlContent = htmlContent.replaceAll('[resource_name]', resource.name);
         htmlContent = htmlContent.replaceAll('[resource_note]', resource.description);
         htmlContent = htmlContent.replaceAll('[invoice_number]', reservation.invoice.number);

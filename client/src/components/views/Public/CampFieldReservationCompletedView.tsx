@@ -54,8 +54,8 @@ export default function PublicReservation() {
                     </Link>
                 </Grid2>
                 <Grid2 display="flex" justifyContent="center" alignItems="center" size={{ xs: 12, md: 10, lg: 8 }}>
-                    <Typography alignContent={'center'} display={'inline-flex'} variant='h1' sx={{ display: { xs: 'none', md: 'block' }, mt: 0 }}>Réservation</Typography>
-                    <Typography alignContent={'center'} display={'inline-flex'} variant='h4' sx={{ display: { xs: 'block', md: 'none' }, mt: 0 }}>Réservation</Typography>
+                    <Typography alignContent={'center'} display={'inline-flex'} variant='h1' sx={{ display: { xs: 'none', md: 'block' }, mt: 0 }}>{i18next.t('PublicReservation.title')}</Typography>
+                    <Typography alignContent={'center'} display={'inline-flex'} variant='h4' sx={{ display: { xs: 'block', md: 'none' }, mt: 0 }}>{i18next.t('PublicReservation.title')}</Typography>
                 </Grid2>
             </Grid2>
 
@@ -97,7 +97,7 @@ export default function PublicReservation() {
                                 </Typography>
                                 <Typography>
                                     <strong>{i18next.t("PublicReservation.leavingDate") + ": "}</strong>
-                                    {reservation?.start_date && moment(reservation?.start_date).add('days', 1).format("YYYY-MM-DD")}
+                                    {reservation?.start_date && moment(reservation?.end_date).add(1, 'days').format("YYYY-MM-DD")}
                                 </Typography>
                                 <Typography>
                                     <strong>{i18next.t("PublicReservation.email") + ": "}</strong>

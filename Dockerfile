@@ -7,18 +7,18 @@ FROM node:23.5.0 as builder
 WORKDIR /reservit
 
 COPY ./client ./
+RUN rm -rf ./build
 
 RUN npm install --force
-RUN npm run build
 
-COPY ./client/build .
+RUN npm run build
 
 ####################################################
 # Server
 FROM node:23.5.0
 
 # Create app directory
-WORKDIR /reservit
+WORKDIR /reservit-build
 
 COPY ./server ./
 RUN rm -rf ./build
@@ -26,8 +26,12 @@ RUN rm -rf ./build
 RUN npm install --force
 RUN npm run build
 
-COPY ./server/build .
-RUN cp -R ./src/template ./
+WORKDIR /reservit
+
+RUN cp -R /reservit-build/build/* ./
+RUN cp -R /reservit-build/node_modules ./
+RUN cp -R /reservit-build/src/template ./
+RUN rm -rf /reservit-build
 
 EXPOSE 3000
 

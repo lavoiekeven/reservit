@@ -4,6 +4,7 @@ import { Grid, IconButton, List, ListItem, ListItemText, MenuItem, Paper, TextFi
 import i18next from 'i18next';
 import { useState } from 'react';
 import { PricingModel } from '../../../../types/PricingModel';
+import React from 'react';
 
 type Props = {
     pricingModelIds: string[],
@@ -16,12 +17,14 @@ const PricingModelPicker = (props: Props) => {
     const [selectedPricingModelId, setSelectedPricingModelId] = useState<string>('');
 
     const handleAddPricingModel = () => {
-        let newPricingModeldIds = [...props.pricingModelIds];
-        let found = newPricingModeldIds.includes(selectedPricingModelId);
-        if (!found)
-            newPricingModeldIds.push(selectedPricingModelId);
+        if (selectedPricingModelId !== '') {
+            let newPricingModeldIds = [...props.pricingModelIds];
+            let found = newPricingModeldIds.includes(selectedPricingModelId);
+            if (!found)
+                newPricingModeldIds.push(selectedPricingModelId);
 
-        props.onChange(newPricingModeldIds);
+            props.onChange(newPricingModeldIds);
+        }
     }
 
     const handleRemovePrice = (pricingModelId: string) => {
@@ -39,7 +42,7 @@ const PricingModelPicker = (props: Props) => {
                     props.pricingModelIds.length ?
                         props.pricingModelIds.map((pricingModelId) => {
                             let pricingModel = props.pricingModels.find(item => item.id === pricingModelId);
-                            return <ListItem secondaryAction={<IconButton edge="end" aria-label="delete" onClick={e => handleRemovePrice(pricingModelId)}><DeleteIcon /></IconButton>}
+                            return <ListItem key={pricingModel?.name} secondaryAction={<IconButton edge="end" aria-label="delete" onClick={e => handleRemovePrice(pricingModelId)}><DeleteIcon /></IconButton>}
                                 dense sx={{ border: 1, borderColor: 'grey.500', borderRadius: 1, mb: 1 }}>
                                 <ListItemText primary={pricingModel ? pricingModel.name : i18next.t('PricingModelPicker.NameNotFound')} />
                             </ListItem>
@@ -54,7 +57,7 @@ const PricingModelPicker = (props: Props) => {
                 <Grid item xs={11}>
                     <TextField name="resource_type_id" value={selectedPricingModelId}
                         onChange={e => setSelectedPricingModelId(e.target.value)} select fullWidth size='small'>
-                        {props.pricingModels.map(item => { return <MenuItem value={item.id}>{item.name}</MenuItem> })}
+                        {props.pricingModels.map(item => { return <MenuItem key={item.id} value={item.id}>{item.name}</MenuItem> })}
                     </TextField>
                 </Grid>
                 <Grid item xs={1}>

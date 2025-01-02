@@ -97,7 +97,7 @@ const ResourceFinderModal = (props: Props) => {
 
         let campField = resourceToCampfield(resource, props.resourceType, pricingModel);
         if (campField) {
-            return <Box sx={{ width: "100%", border: 1, p: 0.5, borderRadius: 1, display: 'flex' }}>
+            return <Box key={campField.id} sx={{ width: "100%", border: 1, p: 0.5, borderRadius: 1, display: 'flex' }}>
                 <Typography display={'inline-flex'} variant='subtitle1' sx={{ mt: '2px', minWidth: "200px" }}>{campField.name}</Typography>
                 {getElectricityIcon(campField)}
                 {getWaterIcon(campField)}
@@ -110,7 +110,7 @@ const ResourceFinderModal = (props: Props) => {
             </Box>
         }
         else {
-            return <Box sx={{ width: "100%", border: 1, p: 0.5, borderRadius: 1, display: 'flex' }}>
+            return <Box key={resource.id} sx={{ width: "100%", border: 1, p: 0.5, borderRadius: 1, display: 'flex' }}>
                 <Typography display={'inline-flex'} variant='subtitle1' sx={{ mt: '2px', minWidth: "200px" }}>{resource.name}</Typography>
                 <Typography display={'inline-flex'} variant='subtitle2' sx={{ mt: '4px', ml: 1, mr: 1 }}>{resource.description}</Typography>
                 <Box sx={{ textAlign: 'right', flexGrow: 1 }}>

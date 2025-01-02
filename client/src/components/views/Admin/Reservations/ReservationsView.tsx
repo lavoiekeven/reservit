@@ -1,12 +1,13 @@
 import { Box, Button, MenuItem, TextField, useTheme } from '@mui/material';
 import i18next from 'i18next';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import request from '../../../../helpers/myAxios';
 import { Reservation } from '../../../../types/Reservation';
 import Header from '../../../Header';
 
-import moment, { Moment } from 'moment';
-import Timeline, { Id, TimelineMarkers } from 'react-calendar-timeline';
+import dayjs, { Dayjs } from 'dayjs'
+import Timeline, { CustomMarker, Id, TimelineMarkers, TodayMarker } from 'r365-upgraded-react-calendar-timeline-v2';
+
 import 'react-calendar-timeline/styles.css';
 import { Trans } from 'react-i18next';
 import { PricingModel } from '../../../../types/PricingModel';
@@ -17,6 +18,8 @@ import ReservationEditorModal from './ReservationEditorModal';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import RefreshIcon from '@mui/icons-material/Refresh';
+
+
 
 interface ReservationViewData {
     resourceTypes: ResourceType[],
@@ -32,7 +35,7 @@ function ReservationView() {
     const [openReservationEditor, setOpenReservationEditor] = useState(false);
     const [editReservation, setEditReservation] = useState<Reservation | null>(null);
 
-    const [visibleTime, setVisibleTime] = useState<{ start: Moment, end: Moment }>({ start: moment().startOf("month"), end: moment().endOf("month") });
+    const [visibleTime, setVisibleTime] = useState<{ start: Dayjs, end: Dayjs }>({ start: dayjs().startOf("month"), end: dayjs().endOf("month") });
     const [timeLineData, setTimeLineData] = useState<{ items: any[], groups: any[] }>({ items: [], groups: [] });
 
     const [data, setData] = useState<ReservationViewData>({ resourceTypes: [], selectedResourceType: null, resources: [], pricingModels: [] });
@@ -99,16 +102,16 @@ function ReservationView() {
                         id: reservation.id,
                         group: reservation.resource_id,
                         title: name,
-                        start_time: moment(reservation.start_date),
-                        end_time: moment(reservation.end_date),
+                        start_time: dayjs(reservation.start_date).toDate().valueOf(),
+                        end_time: dayjs(reservation.end_date).toDate().valueOf(),
                         bgColor: color,
                         data: reservation
                     }
 
                     //For a better display of the camping field
                     if (data.selectedResourceType?.alias === 'campingField') {
-                        item.start_time = item.start_time.add(12, 'hours');
-                        item.end_time = item.end_time.add(12, 'hours');
+                        item.start_time = dayjs(item.start_time).add(12, 'hours').toDate().valueOf();
+                        item.end_time = dayjs(item.end_time).add(12, 'hours').toDate().valueOf();
                     }
 
                     return item;
@@ -130,19 +133,19 @@ function ReservationView() {
     }
 
     const handleThisMonth = () => {
-        let start = moment().startOf("month");
-        let end = moment(start).endOf("month");
+        let start = dayjs().startOf("month");
+        let end = dayjs(start).endOf("month");
         setVisibleTime({ start, end });
     }
     const handlePreviousMonth = () => {
-        let start = moment(visibleTime.start).subtract(1, 'month');
-        let end = moment(start).endOf("month");
+        let start = dayjs(visibleTime.start).subtract(1, 'month');
+        let end = dayjs(start).endOf("month");
         setVisibleTime({ start, end });
     }
 
     const handleNextMonth = () => {
-        let start = moment(visibleTime.start).add(1, 'month');
-        let end = moment(start).endOf("month");
+        let start = dayjs(visibleTime.start).add(1, 'month');
+        let end = dayjs(start).endOf("month");
         setVisibleTime({ start, end });
     }
 
@@ -214,14 +217,26 @@ function ReservationView() {
                     <Button variant='contained' sx={{ height: 30 }} onClick={handleSearch}><RefreshIcon /></Button>
                 </Box>
                 <Timeline
-                    visibleTimeStart={visibleTime.start}
-                    visibleTimeEnd={visibleTime.end}
+                    visibleTimeStart={visibleTime.start.toDate().valueOf()}
+                    visibleTimeEnd={visibleTime.end.toDate().valueOf()}
                     canMove={false} canResize={false} stackItems itemTouchSendsClick={false}
                     onItemDoubleClick={handleItemDoubleClick}
                     groups={timeLineData.groups}
                     items={timeLineData.items}
+                    resizableCanvas={false}
                 >
                     <TimelineMarkers>
+                        <CustomMarker date={dayjs().toDate().valueOf()}>
+                            {/* custom renderer for this marker */}
+                            {({ styles, date }) => {
+                                const customStyles = {
+                                    ...styles,
+                                    backgroundColor: 'lightgreen',
+                                    width: '10px'
+                                }
+                                return <div style={customStyles} />
+                            }}
+                        </CustomMarker>
                     </TimelineMarkers>
                 </Timeline>
             </Box>

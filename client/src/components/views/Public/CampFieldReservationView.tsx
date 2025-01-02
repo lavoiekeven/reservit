@@ -1,5 +1,5 @@
 import i18next from 'i18next';
-import React, { useEffect } from 'react';
+import React, { useEffect, FocusEvent } from 'react';
 
 import logo from '../../../images/logo-only1.png';
 
@@ -50,8 +50,10 @@ export default function PublicReservation() {
     const [sleepCount, setSleepCount] = React.useState<number>(getMinimumSleepCount(new Date()));
 
     useEffect(() => {
-        if (sleepCount < getMinimumSleepCount(arrivalDate)) {
-            setSleepCount(getMinimumSleepCount(arrivalDate));
+        if ((sleepCount as any) !== '') {
+            if (sleepCount < getMinimumSleepCount(arrivalDate)) {
+                setSleepCount(getMinimumSleepCount(arrivalDate));
+            }
         }
 
         setResults([]);
@@ -99,8 +101,8 @@ export default function PublicReservation() {
     }
 
     const availableCampFields = results.map(item =>
-        <Box sx={{ width: "100%", border: 1, p: 1, borderRadius: 1, mt: 1, display: 'flex', backgroundColor: '#FFFFFF99' }}>
-            <Typography display={'inline-flex'} variant='subtitle1' sx={{ mt: '2px', minWidth: "200px" }}>{item.name}</Typography>
+        <Box key={item.id} sx={{ width: "100%", border: 1, p: 1, borderRadius: 1, mt: 1, display: 'flex', backgroundColor: '#FFFFFF99' }}>
+            <Typography display={'inline-flex'} variant='subtitle1' sx={{ mt: '2px', minWidth: { md: "200px" } }}>{item.name}</Typography>
             {getElectricityIcon(item)}
             {getWaterIcon(item)}
             {getSewersIcon(item)}
@@ -113,9 +115,13 @@ export default function PublicReservation() {
         </Box>
     );
 
+    const handleSleepCountBlur = (e: FocusEvent<HTMLInputElement>) => {
+        if (!sleepCount)
+            setSleepCount(getMinimumSleepCount(arrivalDate));
+    };
+
     return (
         <Box sx={{
-            position: 'absolute',
             width: '100%',
             height: '100%',
             backgroundImage: `url(${background})`,
@@ -124,22 +130,24 @@ export default function PublicReservation() {
             backgroundRepeat: 'no-repeat'
         }}>
             <Grid container>
-                <Grid size={{ xs: 12, md: 2, lg: 2 }} justifyContent="center" alignItems="center">
+                <Grid size={{ xs: 2, lg: 2 }} sx={{ maxWidth: { xs: 150, md: 300 } }} justifyContent="center" alignItems="center">
                     <Link to="https://campingdomainelavoie.com/">
-                        <img style={{ margin: '20px', height: 120 }} src={logo} alt="CampingDomaineLavoie" />
+                        <img style={{ margin: '20px', width: '100%', height: 'auto' }} src={logo} alt="CampingDomaineLavoie" />
                     </Link>
                 </Grid>
-                <Grid display="flex" justifyContent="center" alignItems="center" size={{ xs: 12, md: 10, lg: 8 }}>
-                    <Typography alignContent={'center'} display={'inline-flex'} variant='h1' sx={{ mt: 0 }}>{i18next.t('PublicReservation.title')}</Typography>
+                <Grid display="flex" justifyContent="center" alignItems="center" size={{ xs: 10, lg: 8 }}>
+                    <Typography alignContent={'center'} variant='h3' sx={{ display: { xs: 'inline-flex', md: 'none' }, mt: 0 }}>{i18next.t('PublicReservation.title')}</Typography>
+                    <Typography alignContent={'center'} variant='h1' sx={{ display: { xs: 'none', md: 'inline-flex' }, mt: 0 }}>{i18next.t('PublicReservation.title')}</Typography>
                 </Grid>
             </Grid>
 
             <Box sx={{
                 position: 'absolute',
-                left: '50%',
-                minWidth: '300px',
-                maxWidth: '950px',
-                transform: 'translate(-50%, 0%)'
+                px: { xs: 2, sm: 0 },
+                left: { sm: '50%' },
+                minWidth: { sm: '500px' },
+                maxWidth: { sm: '950px' },
+                transform: { sm: 'translate(-50%, 0%)' }
             }}>
                 <Grid container spacing={1} sx={{ border: 1, p: 2, borderRadius: 1, backgroundColor: '#FFFFFF99' }}>
                     <Grid size={{ xs: 12, sm: 7, md: 5 }}>
@@ -148,7 +156,7 @@ export default function PublicReservation() {
                     </Grid>
                     <Grid size={{ xs: 12, sm: 5, md: 3 }}>
                         <TextField id="outlined-basic" label={i18next.t('PublicReservation.sleepCount')} variant="outlined" size='small' type='number'
-                            fullWidth onChange={(event: any) => setSleepCount(event.target.value)} value={sleepCount} />
+                            fullWidth onChange={(event: any) => setSleepCount(event.target.value)} onBlur={handleSleepCountBlur} value={sleepCount} />
                     </Grid>
                     <Grid size={{ xs: 12, md: 4 }}>
                         <TextField id="services" select label={i18next.t('PublicReservation.services')} value={serviceType}

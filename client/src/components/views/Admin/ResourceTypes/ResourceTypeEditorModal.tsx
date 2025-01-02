@@ -14,17 +14,6 @@ import { useNotify } from '../../../Notify/NotifyProvider';
 export const UNIT_TYPE = ["mm", "cm", "m", "in", "ft"];
 export const DATA_TYPE = ["boolean", "string", "number", "length", "surface", "volume", "combobox", "combobox_multiple"];
 
-const ITEM_HEIGHT = 48;
-const ITEM_PADDING_TOP = 8;
-const MenuProps = {
-    PaperProps: {
-        style: {
-            maxHeight: ITEM_HEIGHT * 4.5 + ITEM_PADDING_TOP,
-            width: 250,
-        },
-    },
-};
-
 export interface ResourceTypeEditorModalProps {
     open?: boolean,
     onSave?: (object: ResourceType) => void,
