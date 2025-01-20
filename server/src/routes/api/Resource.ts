@@ -11,24 +11,28 @@ import * as ScheduleManager from '../../service/ScheduleManager'
 import { PoolClient } from 'pg';
 import logger from '../../tools/Logger';
 import moment from 'moment';
+import { Reservation } from '../../types/Reservation';
 
 interface SearchResourceResult {
     resources: Resource[],
     scheduleAvailabilities: ScheduleAvailability[],
-    pricingModels: PricingModel[]
+    pricingModels: PricingModel[],
+    reservations: Reservation[]
 };
 
 
 router.get('/search', authenticateJWT, async (req: Request, res: Response) => {
     let client: null | PoolClient = null;
-    let result: SearchResourceResult = { resources: [], scheduleAvailabilities: [], pricingModels: [] };
+    let result: SearchResourceResult = { resources: [], scheduleAvailabilities: [], pricingModels: [], reservations: [] };
 
     const { schedule_start_date, duration, resource_type_id } = req.query;
 
-    const startDate = moment(schedule_start_date as string).startOf('day').toDate();
-    const endDate = moment(schedule_start_date as string).subtract(1, 'days').endOf('day').add(parseInt(duration as string), 'days').toDate();
+
 
     try {
+        const startDate = moment(schedule_start_date as string).startOf('day').toDate();
+        const endDate = moment(schedule_start_date as string).subtract(1, 'days').endOf('day').add(parseInt(duration as string), 'days').toDate();
+
         client = await db.getConnection();
 
         result.resources = await db.resources.find({ resource_type_id }, { name: 1 }, client);
@@ -48,6 +52,12 @@ router.get('/search', authenticateJWT, async (req: Request, res: Response) => {
             }
             return false;
         });
+
+        result.reservations = await db.reservations.find({
+            resource_type_id,
+            start_date: { $lte: endDate },
+            end_date: { $gte: startDate },
+        }, null, client);
 
         res.json(result);
     }

@@ -1,7 +1,8 @@
-import { Router } from 'express';
+import { Request, Response, Router } from 'express';
 
 import db from '../../db';
 import * as ScheduleManager from '../../service/ScheduleManager';
+
 const router = Router();
 
 import { PoolClient } from 'pg';
@@ -14,6 +15,8 @@ import moment from 'moment';
 import * as path from 'path';
 import Stripe from 'stripe';
 import configs from '../../config';
+
+
 
 const paymentIntentSucceeded = async (paymentIntent: Stripe.PaymentIntent, client: PoolClient) => {
     let reservationSessionId = paymentIntent.metadata.reservation_session_id;
@@ -93,6 +96,10 @@ const invoiceCreated = async (invoice: Stripe.Invoice, client: PoolClient) => {
         } catch (err) { }
     }
 }
+
+router.get('/public_key', (req: Request, res: Response) => {
+    res.json({ publicKey: configs.stripe.publicKey });
+});
 
 router.post('/webhook', async (req, res) => {
     const event = req.body;

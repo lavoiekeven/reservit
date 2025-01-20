@@ -6,6 +6,7 @@
     },
     "Buttons": {
         "add": "Ajouter",
+        "addReservation": "Ajouter une réservation",
         "addAttribute": "Ajouter un attribut",
         "assignSellingModel": "Assigner un modèle",
         "back": "Précédent",
@@ -21,6 +22,7 @@
         "move": "Déplacer",
         "next": "Suivant",
         "open": "Ouvrir",
+        "preview": "Prévisualiser",
         "reserve": "Réserver",
         "reset": "Réinitialiser",
         "save": "Enregistrer",
@@ -108,7 +110,9 @@
         "pricingModel": "Modèles de vente",
         "resourceType": "Type",
         "sellingModels": "Modèle de vente",
-        "title": "Ressources"
+        "title": "Ressources",
+        "specs": "specifications",
+        "allowOnlineReservation": "Réservation en ligne"
     },
     "ManageUserView": {
         "barcode": "Code-barres",
@@ -159,6 +163,7 @@
         "history": "Historique",
         "myaccount": "Mon compte",
         "mysite": "Mon site",
+        "Policies": "Politiques",
         "profile": "Profil",
         "reservations": "Réservations",
         "resources": "Ressources",
@@ -181,6 +186,28 @@
         "reimbursed": "remboursé",
         "unpaid": "impayé",
         "unpaid_with_deposit": "dépot"
+    },
+    "PolicyEditor": {
+        "titleCreateResource": "Créer une politique",
+        "titleEditResource": "Modifier une politique",
+        "name": "Nom",
+        "description": "Description",
+        "markdownText": "Texte Markdown",
+        "msgNameRequired": "Le nom est requis",
+        "msgMarkdownRequired": "Le texte Markdown est requis",
+        "msgResourceCreated": "Politique créée",
+        "msgResourceModified": "Politique modifiée",
+        "french": "Français",
+        "english": "Anglais",
+        "content": "Politique"
+    },
+    "PoliciesView": {
+        "title": "Politiques",
+        "name": "Nom",
+        "description": "Description",
+        "msgConfirmDelete": "Voulez-vous vraiment supprimer cette politique?",
+        "msgResourceDeleted": "Politique supprimée",
+        "msgNoResourceFound": "Aucune politique trouvée"
     },
     "PrimaryAppBar": {
         "appName": "CDL",
@@ -236,6 +263,7 @@
         "rvLength50": "Plus de 36 pi. (11 m. ou +)",
         "rvType": "Type d'équipement",
         "rvTypeCampingCar": "Motorisé",
+        "rvTypeFifthwheel": "Roulottes à sellette",
         "rvTypeTent": "Tente",
         "rvTypeTentTrailer": "Tente-roulotte",
         "rvTypeTrailer": "Roulotte",
@@ -253,7 +281,10 @@
         "cancelPoliciesLine3": "Les réservations annulées 7 jours ou plus avant la date d'arrivée sont remboursables à 50%.",
         "cancelPoliciesLine4": "Les frais de réservation et d'administration ne sont pas remboursables.",
         "cancelPoliciesLine5": "Aucun remboursement pour les arrivées tardives ou les départs anticipés.",
-        "consent": "J'ai pris connaissance de la politique d'annulation."
+        "consent": "J'ai pris connaissance de ces politiques.",
+        "sewer": "Égouts",
+        "water": "Eau",
+        "unitPrice": "Prix/nuitée"
     },
     "ReservationEditorModal": {
         "count": "Quantité",
@@ -261,6 +292,7 @@
         "itemPrice": "Prix",
         "listItem": "Description",
         "msgConfirmDelete": "Voulez-vous vraiment supprimer cette réservation?",
+        "msgReservationConflict": "Il y a un conflit de réservation, voulez-vous continuer?",
         "msgCreated": "Réservation créée",
         "msgDeleted": "Réservation supprimée",
         "msgModified": "Réservation modifiée",
@@ -284,7 +316,18 @@
         "amountRemaining": "Montant restant"
     },
     "ReservationView": {
-        "title": "Réservations"
+        "title": "Réservations",
+        "calendarView": "Vue calendrier",
+        "checkInView": "Liste des arrivées",
+        "checkOutView": "Liste des départs",
+        "resource_name": "Ressource",
+        "first_name": "Prénom",
+        "last_name": "Nom",
+        "email": "Courriel",
+        "phone": "Téléphone",
+        "arrivalDate": "Date d'arrivée",
+        "duration": "Durée",
+        "leavingDate": "Date du départ"
     },
     "ResourceEditor": {
         "description": "Description",
@@ -302,7 +345,9 @@
         "msgNoResourceFound": "Aucune ressource n'est disponible",
         "options": "Options",
         "title": "Recherche d'une ressource",
-        "when": "Quand ?"
+        "when": "Quand ?",
+        "msgAlreadyReserved": "Ressource déjà réservée ou non disponible, voulez-vous continuer ?",
+        "msgNotActive": "Ressource non active, voulez-vous continuer ?"
     },
     "ResourceTypeEditor": {
         "alias": "Alias",
@@ -335,6 +380,8 @@
         "month": "Mois",
         "msgAddPrice": "Veuillez ajouter un ou plusieurs prix ...",
         "name": "Nom",
+        "noPolicy": "Aucune",
+        "policy": "Politique",
         "price": "Coût",
         "prices": "Prix",
         "resourceType": "Ressources touchées",
@@ -356,7 +403,9 @@
         "msgCantDelete": "Il n'est pas possible de supprimer ce modèle car utilisé par une ressource.",
         "msgConfirmDelete": "Voulez-vous vraiment supprimer ce modèle ce vente?",
         "name": "Nom",
-        "title": "Modèles de vente"
+        "title": "Modèles de vente",
+        "defaultUnitPrice": "Prix unitaire par défaut",
+        "to": "à"
     },
     "SellingSchedule": {
         "daily": "Journalier",

@@ -18,12 +18,21 @@ import { useConfirm } from '../../../modals/ConfirmModal';
 import ResourceFinderModal from './ResourceFinderModal';
 
 export interface ReservationEditorModalProps {
-    open?: boolean,
-    onSave?: (reservation: Reservation) => void,
-    onAbort?: () => void,
-    editReservation?: Reservation | null,
-    resourceTypes: ResourceType[]
-    sellingModels: PricingModel[]
+    open?: boolean;
+    onSave?: (reservation: Reservation) => void;
+    onAbort?: () => void;
+    editReservation?: Reservation | null;
+    resourceTypes: ResourceType[];
+    sellingModels: PricingModel[];
+    defaultResourceId?: string | null;
+    defaultStartDate?: Date | null;
+}
+
+export interface ReservationEditorModalState {
+    reservation: Reservation;
+    duration: number;
+    selectedResourceType: ResourceType | null;
+    openResourceFinder: boolean;
 }
 
 const ReservationEditorModal = (props: ReservationEditorModalProps) => {
@@ -55,75 +64,77 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
     }
 
     let defaultDuration = 1;
-    /*if (props.editReservation) {
-        defaultDuration = moment(props.editReservation.end_date).diff(moment(props.editReservation.start_date), 'days') + 1;
-    }*/
 
-    const [reservation, setReservation] = useState<Reservation>(emptyReservation);
-    const [duration, setDuration] = useState<number>(defaultDuration);
+    const emptyState = { reservation: emptyReservation, duration: defaultDuration, selectedResourceType: null, openResourceFinder: false }
 
-    const [selectedResourceType, setSelectedResourceType] = useState<ResourceType | null>(null);
-    const isEdition = (props.editReservation) ? true : false;
-    const [openResourceFinder, setOpenResourceFinder] = useState(false);
-    const [selectedResource, setSelectedResource] = useState<Resource | null>(null);
+    const [state, setState] = useState<ReservationEditorModalState>(emptyState);
 
-    const loadReservation = (reservation: Reservation) => {
-        setReservation(reservation);
-
-        let resourceType = props.resourceTypes.find(item => item.id === reservation.resource_type_id);
-        setSelectedResourceType(resourceType ? resourceType : null);
-
-        setDuration(moment(reservation.end_date).diff(moment(reservation.start_date), 'days') + 1);
-
-        request().get('/api/resource/' + reservation.resource_id, {}).then((res) => {
-            setSelectedResource(res.data);
-        }).catch((err) => {
-        });
-    }
 
     useEffect(() => {
-        if (!selectedResourceType && props.resourceTypes.length)
-            setSelectedResourceType(props.resourceTypes[0])
+        if (props.open) {
+            let newState = { ...state };
+            if (props.editReservation?.id)
+                newState.reservation = props.editReservation;
+
+            if (newState.reservation.resource_type_id) {
+                let resourceType = props.resourceTypes.find(item => item.id === newState.reservation.resource_type_id);
+                state.selectedResourceType = resourceType ? resourceType : null;
+            }
+            else if (props.resourceTypes.length > 0 && props.resourceTypes[0].id) {
+                newState.selectedResourceType = props.resourceTypes[0];
+                newState.reservation.resource_type_id = props.resourceTypes[0].id;
+            }
+
+            if (props.defaultStartDate) {
+                newState.reservation.start_date = props.defaultStartDate;
+                newState.reservation.end_date = moment(newState.reservation.start_date).endOf('d').toDate();
+            }
+
+            if (newState.reservation.start_date && newState.reservation.end_date)
+                newState.duration = moment(newState.reservation.end_date).diff(moment(newState.reservation.start_date), 'days') + 1;
+
+            if (props.defaultResourceId)
+                newState.reservation.resource_id = props.defaultResourceId;
+
+            if (newState.reservation.resource_id) {
+                request().get('/api/resource/' + newState.reservation.resource_id, {}).then((res) => {
+                    handleSelectResource(res.data);
+                    newState.reservation.resource_id = res.data.id;
+                    newState.reservation.resource = res.data;
+                    setState(newState);
+                }).catch((err) => {
+                });
+            }
+            else
+                setState(newState);
+        }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [props.resourceTypes])
-
-    useEffect(() => {
-        if (props.editReservation)
-            loadReservation(props.editReservation);
-        else
-            handleClear();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [props.editReservation])
+    }, [props])
 
     useEffect(() => {
 
-        if (selectedResource && duration && reservation.start_date) {
+        if (state.reservation.resource && state.duration && state.reservation.start_date) {
 
-            if (props.open && reservation.payment_status != 'paid') {
+            if (props.open && state.reservation.payment_status != 'paid') {
                 const params = {
-                    resource_id: selectedResource?.id,
-                    start_date: moment(reservation.start_date).startOf('day').format("YYYY-MM-DDTHH:mm:ss"),
-                    duration: duration
+                    resource_id: state.reservation.resource?.id,
+                    start_date: moment(state.reservation.start_date).startOf('day').format("YYYY-MM-DDTHH:mm:ss"),
+                    duration: state.duration
                 };
 
                 request().get('/api/reservation/invoice', { params }).then((res) => {
-                    setReservation(prev => {
-                        return {
-                            ...prev,
-                            invoice: res.data
-                        }
-                    });
+
+                    setState(prev => { return { ...prev, reservation: { ...prev.reservation, invoice: res.data } } });
                 }).catch((err) => {
                 });
             }
         }
 
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [selectedResource, duration])
+    }, [state.reservation.resource, state.duration])
 
     const handleClear = () => {
-        setReservation(emptyReservation);
-        setDuration(1);
+        setState(emptyState);
     }
 
     const handleAbort = () => {
@@ -132,9 +143,27 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
         handleClear();
     }
 
+    const saveReservation = (reservation: Reservation) => {
+        request().post('/api/reservation', reservation).then((res) => {
+            if (!reservation.id) {
+                reservation.id = res.data.id;
+            }
+            if (props.onSave)
+                props.onSave(reservation);
+
+            notify.success(i18next.t(reservation.id ? 'ReservationEditorModal.msgModified' : 'ReservationEditorModal.msgCreated'));
+            handleClear();
+
+        }).catch((err) => {
+            notify.error(err.message);
+        });
+    }
+
     const handleSubmit = (e: React.FormEvent | null) => {
         if (e)
             e.preventDefault();
+
+        let reservation = { ...state.reservation };
 
         if (!reservation.customer.first_name) {
             notify.error(i18next.t('ReservationEditorModal.msgFirstNameRequired'));
@@ -150,21 +179,29 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
         }
 
         reservation.start_date = moment(reservation.start_date).startOf('day').format("YYYY-MM-DDTHH:mm:ssZ");
-        reservation.end_date = moment(reservation.start_date).add(duration - 1, 'days').endOf('day').format("YYYY-MM-DDTHH:mm:ssZ");
+        reservation.end_date = moment(reservation.start_date).add(state.duration - 1, 'days').endOf('day').format("YYYY-MM-DDTHH:mm:ssZ");
 
-        request().post('/api/reservation', reservation).then((res) => {
-            if (!reservation.id) {
-                reservation.id = res.data.id;
+        request().get('/api/reservation/', {
+            params: {
+                resource_id: reservation.resource_id,
+                start_date: { $lte: reservation.end_date },
+                end_date: { $gte: reservation.start_date },
             }
-            if (props.onSave)
-                props.onSave(reservation);
+        }).then((res) => {
 
-            notify.success(i18next.t(isEdition ? 'ReservationEditorModal.msgModified' : 'ReservationEditorModal.msgCreated'));
-            handleClear();
-
-        }).catch((err) => {
-            notify.error(err.message);
-        });
+            let existingReservations = res.data;
+            if (existingReservations.length > 0) {
+                confirm({
+                    description: i18next.t('ReservationEditorModal.msgReservationConflict'),
+                    confirmationText: i18next.t('Buttons.yes'),
+                    cancellationText: i18next.t('Buttons.no')
+                }).then(() => {
+                    saveReservation(reservation);
+                })
+            }
+            else
+                saveReservation(reservation);
+        })
     }
 
     const handleDelete = () => {
@@ -173,7 +210,7 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
             confirmationText: i18next.t('Buttons.yes'),
             cancellationText: i18next.t('Buttons.no')
         }).then(() => {
-            request().delete('/api/reservation/' + reservation.id).then((res) => {
+            request().delete('/api/reservation/' + state.reservation.id).then((res) => {
 
                 if (props.onAbort)
                     props.onAbort();
@@ -187,54 +224,52 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
         })
     }
 
-    const handleChange = (event: any) => {
-        const newFormData: any = { ...reservation };
+    const handleReservationChange = (event: any) => {
+        const newState: any = { ...state };
         let keys = event.target.name.split('.');
         if (keys.length === 0)
             keys = event.target.id.split('.');
 
         if (keys.length === 1)
-            newFormData[keys[0]] = event.target.value;
+            newState.reservation[keys[0]] = event.target.value;
         else if (keys.length === 2)
-            newFormData[keys[0]][keys[1]] = event.target.value;
-        setReservation(newFormData);
+            newState.reservation[keys[0]][keys[1]] = event.target.value;
+
+        setState(newState);
     }
 
-    const handleTypedDataChange = (field: string, value: any) => {
-        const newFormData: any = { ...reservation };
-
-        newFormData[field] = value;
-        setReservation(newFormData);
+    const handleReservationDataChange = (field: string, value: any) => {
+        const newState: any = { ...state };
+        newState.reservation[field] = value;
+        setState(newState);
     }
 
     const handleTypeChange = (event: any) => {
         let resourceType = props.resourceTypes.find(item => item.id === event.target.value);
-        setSelectedResourceType(resourceType ? resourceType : null);
+        setState(prev => { return { ...prev, selectedResourceType: resourceType ?? null } });
     }
 
     const handleFindResource = () => {
-        setOpenResourceFinder(true);
+        setState(prev => { return { ...prev, openResourceFinder: true } });
     }
 
     const handleClearResource = () => {
-        const newFormData: Reservation = {
-            ...reservation,
-            resource_id: ''
-        };
-        setReservation(newFormData);
-        setSelectedResource(null);
+        setState(prev => { return { ...prev, reservation: { ...prev.reservation, resource_id: '' } } });
     }
 
-    const handleSelectResource = (resource: Resource, pricingModel: PricingModel | null) => {
-        const newFormData: Reservation = {
-            ...reservation,
-            resource_id: resource.id as string,
-            resource_type_id: resource.resource_type_id
-        };
-
-        setReservation(newFormData);
-        setSelectedResource(resource);
-        setOpenResourceFinder(false);
+    const handleSelectResource = (resource: Resource) => {
+        setState(prev => {
+            return {
+                ...prev,
+                openResourceFinder: false,
+                reservation: {
+                    ...prev.reservation,
+                    resource: resource,
+                    resource_id: resource.id as string,
+                    resource_type_id: resource.resource_type_id
+                }
+            };
+        });
     }
 
     const validateNumber = (value: any): any => {
@@ -253,8 +288,8 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
 
     const formatOrder = () => {
         let uiItems: any = [];
-        if (reservation.invoice) {
-            for (let item of reservation.invoice.lines.data) {
+        if (state.reservation.invoice) {
+            for (let item of state.reservation.invoice.lines.data) {
                 uiItems.push(
                     <Grid size={{ xs: 12 }}>
                         <Typography variant='body2'>{item.description} : {formatPrice(item.amount_excluding_tax)}</Typography>
@@ -262,12 +297,12 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
                 )
             }
 
-            uiItems.push(<Typography variant='body2' sx={{ borderTop: 1 }}>{i18next.t('ReservationEditorModal.subTotal') + " : " + formatPrice(reservation.invoice.total_excluding_tax)}</Typography>);
-            uiItems.push(<Typography variant='body2' sx={{ borderTop: 1 }}>{i18next.t('ReservationEditorModal.taxes') + " : " + formatPrice(reservation.invoice.tax)}</Typography>);
-            uiItems.push(<Typography variant='body2' sx={{ borderTop: 1 }}>{i18next.t('ReservationEditorModal.total') + " : " + formatPrice(reservation.invoice.total)}</Typography>);
-            uiItems.push(<Typography variant='body2'>{i18next.t('ReservationEditorModal.amountRemaining') + " : " + formatPrice(reservation.invoice.amount_remaining)}</Typography>);
-            if (reservation?.invoice?.hosted_invoice_url)
-                uiItems.push(<Link href={reservation.invoice.hosted_invoice_url}>Facture: {reservation.invoice?.number}</Link>);
+            uiItems.push(<Typography variant='body2' sx={{ borderTop: 1 }}>{i18next.t('ReservationEditorModal.subTotal') + " : " + formatPrice(state.reservation.invoice.total_excluding_tax)}</Typography>);
+            uiItems.push(<Typography variant='body2' sx={{ borderTop: 1 }}>{i18next.t('ReservationEditorModal.taxes') + " : " + formatPrice(state.reservation.invoice.tax)}</Typography>);
+            uiItems.push(<Typography variant='body2' sx={{ borderTop: 1 }}>{i18next.t('ReservationEditorModal.total') + " : " + formatPrice(state.reservation.invoice.total)}</Typography>);
+            uiItems.push(<Typography variant='body2'>{i18next.t('ReservationEditorModal.amountRemaining') + " : " + formatPrice(state.reservation.invoice.amount_remaining)}</Typography>);
+            if (state.reservation?.invoice?.hosted_invoice_url)
+                uiItems.push(<Link href={state.reservation.invoice.hosted_invoice_url}>Facture: {state.reservation.invoice?.number}</Link>);
 
         }
 
@@ -276,40 +311,41 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
 
     return (
         <Dialog open={props.open ? true : false} maxWidth='md' fullWidth>
-            <DialogTitle id="form-dialog-title">{isEdition ? <Trans i18nKey='ReservationEditorModal.titleEdit' /> : <Trans i18nKey='ReservationEditorModal.titleCreate' />}</DialogTitle>
+            <DialogTitle id="form-dialog-title">{state.reservation.id ? <Trans i18nKey='ReservationEditorModal.titleEdit' /> : <Trans i18nKey='ReservationEditorModal.titleCreate' />}</DialogTitle>
             <DialogContent>
                 <Grid container spacing={1}>
                     <Grid size={{ xs: 7 }}>
                         <Grid container spacing={1} sx={{ mt: 1, border: 1, p: 1, borderRadius: 1 }}>
                             <Grid size={{ xs: 12 }}>
-                                <TextField name="resource_type_id" value={selectedResourceType?.id} label={i18next.t('ReservationEditorModal.resourceType')}
+                                <Typography variant='button'>{i18next.t('ReservationEditorModal.resourceType') + ': ' + state.selectedResourceType?.name}</Typography>
+                                {/*<TextField name="resource_type_id" value={state.selectedResourceType?.id} label={i18next.t('ReservationEditorModal.resourceType')}
                                     onChange={handleTypeChange} select fullWidth size='small'>
-                                    {props.resourceTypes.map(item => { return <MenuItem value={item.id}>{item.name}</MenuItem> })}
-                                </TextField>
+                                    {props.resourceTypes.map(item => { return <option key={item.id} value={item.id}>{item.name}</option> })}
+                                </TextField>*/}
                             </Grid>
                             <Grid size={{ xs: 12 }} sx={{ pl: 1, backgroundColor: 'lightgreen' }}>
                                 <Typography variant='overline'><Trans i18nKey='ReservationEditorModal.when' /></Typography>
                             </Grid>
                             <Grid size={{ xs: 6 }}>
                                 <DatePicker slotProps={{ textField: { size: 'small', fullWidth: true } }}
-                                    label={i18next.t('ReservationEditorModal.startDate')} value={moment(reservation.start_date)}
-                                    onChange={(newValue: any) => handleTypedDataChange('start_date', newValue)} format='YYYY-MM-DD'
+                                    label={i18next.t('ReservationEditorModal.startDate')} value={moment(state.reservation.start_date)}
+                                    onChange={(newValue: any) => handleReservationDataChange('start_date', newValue)} format='YYYY-MM-DD'
                                 />
                             </Grid>
                             <Grid size={{ xs: 6 }}>
                                 <TextField id="outlined-basic" label={i18next.t('ReservationEditorModal.duration')}
                                     variant="outlined" size='small' type='number'
-                                    fullWidth onChange={(event: any) => setDuration(validateNumber(event.target.value))} value={duration} />
+                                    fullWidth onChange={(event: any) => setState({ ...state, duration: validateNumber(event.target.value) })} value={state.duration} />
                             </Grid>
                             <Grid size={{ xs: 12 }} sx={{ pl: 1, backgroundColor: 'lightgreen' }}>
                                 <Typography variant='overline'><Trans i18nKey='ReservationEditorModal.what' /></Typography>
                             </Grid>
                             <Grid size={{ xs: 10 }} sx={{ border: 1, borderRadius: 1, p: 0.5, m: 0 }}>
-                                <Typography variant='body1'>{reservation.resource_id ? selectedResource?.name : ''}</Typography>
+                                <Typography variant='body1'>{state.reservation.resource_id ? state.reservation?.resource.name : ''}</Typography>
                             </Grid>
                             <Grid size={{ xs: 2 }}>
                                 <Stack direction="row" spacing={1} sx={{ justifyContent: "flex-end", alignItems: "center" }}>
-                                    <IconButton sx={{ borderRadius: 1, border: 1, p: '4px' }} onClick={handleClearResource} disabled={reservation.resource_id === ''}>
+                                    <IconButton sx={{ borderRadius: 1, border: 1, p: '4px' }} onClick={handleClearResource} disabled={state.reservation.resource_id === ''}>
                                         <ClearIcon />
                                     </IconButton>
                                     <IconButton sx={{ ml: 1, borderRadius: 1, border: 1, p: '4px' }} onClick={handleFindResource} >
@@ -323,23 +359,23 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
 
                             <Grid size={{ xs: 6 }}>
                                 <TextField name="customer.first_name" fullWidth label={i18next.t('Customer.first_name')} size='small'
-                                    value={(reservation.customer as Customer).first_name} onChange={handleChange} variant="outlined" required />
+                                    value={(state.reservation.customer as Customer).first_name} onChange={handleReservationChange} variant="outlined" required />
                             </Grid>
                             <Grid size={{ xs: 6 }}>
                                 <TextField name="customer.last_name" fullWidth label={i18next.t('Customer.last_name')} size='small'
-                                    value={(reservation.customer as Customer).last_name} onChange={handleChange} variant="outlined" />
+                                    value={(state.reservation.customer as Customer).last_name} onChange={handleReservationChange} variant="outlined" />
                             </Grid>
                             <Grid size={{ xs: 12 }}>
                                 <TextField name="customer.email" fullWidth label={i18next.t('Customer.email')} size='small'
-                                    value={(reservation.customer as Customer).email} onChange={handleChange} variant="outlined" />
+                                    value={(state.reservation.customer as Customer).email} onChange={handleReservationChange} variant="outlined" />
                             </Grid>
                             <Grid size={{ xs: 12 }}>
                                 <TextField name="customer.phone" fullWidth label={i18next.t('Customer.phone')} size='small'
-                                    value={(reservation.customer as Customer).phone} onChange={handleChange} variant="outlined" />
+                                    value={(state.reservation.customer as Customer).phone} onChange={handleReservationChange} variant="outlined" />
                             </Grid>
                             <Grid size={{ xs: 4 }}>
                                 <TextField name="customer.zipcode" fullWidth label={i18next.t('Customer.zipcode')} size='small'
-                                    value={(reservation.customer as Customer).zipcode} onChange={handleChange} variant="outlined" />
+                                    value={(state.reservation.customer as Customer).zipcode} onChange={handleReservationChange} variant="outlined" />
                             </Grid>
                         </Grid>
                     </Grid>
@@ -348,8 +384,8 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
                             <Grid size={{ xs: 12 }} sx={{ pl: 1, backgroundColor: 'lightgreen' }}>
                                 <Typography variant='overline' ><Trans i18nKey='ReservationEditorModal.payment' /></Typography>
                             </Grid>
-                            <TextField name="payment_status" value={reservation.payment_status} label={i18next.t('ReservationEditorModal.paymentStatus')}
-                                onChange={e => setReservation(prev => { return { ...prev, payment_status: e.target.value as PaymentStatus }; })} select fullWidth size='small'>
+                            <TextField name="payment_status" value={state.reservation.payment_status} label={i18next.t('ReservationEditorModal.paymentStatus')}
+                                onChange={e => setState(prev => { return { ...prev, reservation: { ...prev.reservation, payment_status: e.target.value as PaymentStatus } }; })} select fullWidth size='small'>
                                 <MenuItem value='paid'>{i18next.t('ReservationEditorModal.paid')}</MenuItem>
                                 <MenuItem value='unpaid_with_deposit'>{i18next.t('ReservationEditorModal.unpaid_with_deposit')}</MenuItem>
                                 <MenuItem value='unpaid'>{i18next.t('ReservationEditorModal.unpaid')}</MenuItem>
@@ -363,14 +399,14 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
 
                     </Grid>
                 </Grid>
-                <ResourceFinderModal open={openResourceFinder} resourceType={selectedResourceType}
-                    onAbort={() => { setOpenResourceFinder(false); }} onSelect={handleSelectResource} startDate={reservation.start_date}
-                    duration={duration} />
+                <ResourceFinderModal open={state.openResourceFinder} resourceType={state.selectedResourceType}
+                    onAbort={() => { setState({ ...state, openResourceFinder: false }); }} onSelect={handleSelectResource} startDate={state.reservation.start_date}
+                    duration={state.duration} />
             </DialogContent>
             <DialogActions>
-                {isEdition ? <Button variant='outlined' onClick={handleDelete}><Trans i18nKey='Buttons.delete' /></Button> : null}
+                {state.reservation.id ? <Button variant='outlined' onClick={handleDelete}><Trans i18nKey='Buttons.delete' /></Button> : null}
                 <div style={{ flexGrow: 1 }} />
-                <Button variant='contained' color='primary' onClick={handleSubmit}>{isEdition ? <Trans i18nKey='Buttons.edit' /> : <Trans i18nKey='Buttons.reserve' />}</Button>
+                <Button variant='contained' color='primary' onClick={handleSubmit}>{state.reservation.id ? <Trans i18nKey='Buttons.edit' /> : <Trans i18nKey='Buttons.reserve' />}</Button>
                 <Button variant='outlined' color='primary' onClick={handleAbort}><Trans i18nKey='Buttons.cancel' /></Button>
             </DialogActions>
         </Dialog >

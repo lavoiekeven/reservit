@@ -1,4 +1,4 @@
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Grid, MenuItem, TextField, Typography } from '@mui/material';
+import { Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, Grid, MenuItem, TextField, Typography } from '@mui/material';
 import i18next from 'i18next';
 import React, { useState } from 'react';
 import request from '../../../../helpers/myAxios';
@@ -12,17 +12,6 @@ import { Data, DataModel, Resource, ResourceType } from '../../../../types/Resou
 import { useNotify } from '../../../Notify/NotifyProvider';
 import { DataEditor } from './DataEditor';
 import PricingModelPicker from './PricingModelPicker';
-
-const ITEM_HEIGHT = 48;
-const ITEM_PADDING_TOP = 8;
-const MenuProps = {
-    PaperProps: {
-        style: {
-            maxHeight: ITEM_HEIGHT * 4.5 + ITEM_PADDING_TOP,
-            width: 250,
-        },
-    },
-};
 
 export interface ResourcesEditorModalProps {
     open?: boolean,
@@ -216,6 +205,9 @@ const ResourcesEditorModal = (props: ResourcesEditorModalProps) => {
                                 onChange={handleTypeChange} select fullWidth size='small'>
                                 {props.resourceTypes.map(item => { return <MenuItem key={item.id} value={item.id}>{item.name}</MenuItem> })}
                             </TextField>
+                        </Grid>
+                        <Grid item xs={12}>
+                            <FormControlLabel control={<Checkbox checked={formData.allow_online_reservation} onChange={e => setFormData(prev => { return { ...prev, allow_online_reservation: e.target.checked } })} size='small' />} label={i18next.t('SellingModelEditor.allowOnlineReservation')} />
                         </Grid>
                     </Grid>
                     <Grid item container xs={6} spacing={1}>

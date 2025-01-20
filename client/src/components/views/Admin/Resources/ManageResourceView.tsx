@@ -48,11 +48,15 @@ function ManageResourceView(props: ManageResourceViewProps) {
 
     const updateColDef = () => {
         setColDefs([
-            { headerName: i18next.t('ManageResourceView.name'), valueGetter: p => p.data?.name },
-            { headerName: i18next.t('ManageResourceView.description'), valueGetter: p => p.data?.description },
-            { headerName: i18next.t('ManageResourceView.resourceType'), valueGetter: p => getTypeName(p.data?.resource_type_id) },
-            { headerName: i18next.t('ManageResourceView.pricingModel'), valueGetter: p => getPricingModelLabel(p.data?.pricing_model_ids) },
-            { headerName: i18next.t('ManageResourceView.pricingModel'), valueGetter: p => getSpecificationsLabel(p.data), flex: 1 },
+            { headerName: i18next.t('ManageResourceView.name'), valueGetter: p => p.data?.name, flex: 1 },
+            { headerName: i18next.t('ManageResourceView.description'), valueGetter: p => p.data?.description, flex: 1 },
+            { headerName: i18next.t('ManageResourceView.resourceType'), valueGetter: p => getTypeName(p.data?.resource_type_id), flex: 1 },
+            { headerName: i18next.t('ManageResourceView.pricingModel'), valueGetter: p => getPricingModelLabel(p.data?.pricing_model_ids), flex: 1 },
+            { headerName: i18next.t('ManageResourceView.specs'), valueGetter: p => getSpecificationsLabel(p.data), flex: 2 },
+            {
+                headerName: i18next.t('ManageResourceView.allowOnlineReservation'), valueGetter: p => p.data?.allow_online_reservation === false ? false : true, cellRenderer: 'agCheckboxCellRenderer',
+                cellEditor: 'agCheckboxCellEditor', maxWidth: 75
+            },
             {
                 headerName: i18next.t('ManageResourceView.active'), valueGetter: p => p.data?.active, cellRenderer: 'agCheckboxCellRenderer',
                 cellEditor: 'agCheckboxCellEditor', maxWidth: 75
@@ -174,10 +178,6 @@ function ManageResourceView(props: ManageResourceViewProps) {
         }
     }
 
-    let parentHeight = 500;
-    if (parentRef && parentRef.current && parentRef.current.offsetHeight)
-        parentHeight = parentRef.current.offsetHeight;
-
     const getTypeName = (id: string | undefined): string => {
         if (id) {
             let name = resourceTypes.find(item => item.id === id)?.name;
@@ -222,43 +222,6 @@ function ManageResourceView(props: ManageResourceViewProps) {
         return label;
     }
 
-
-
-    /*const columns = [
-        { name: 'name', defaultFlex: 1, header: i18next.t('ManageResourceView.name') },
-        { name: 'description', defaultFlex: 1, header: i18next.t('ManageResourceView.description') },
-        {
-            name: 'resource_type_id', defaultFlex: 1, header: i18next.t('ManageResourceView.resourceType'),
-            render: ({ value }: any) => resourceTypes.find(item => item.id === value)?.name
-        },
-        {
-            name: 'pricing_model_ids', defaultFlex: 1, header: i18next.t('ManageResourceView.pricingModel'),
-            render: ({ data }: { data: Resource }) => {
-
-                let label = "";
-                for (let pricing_model of data.pricing_model_ids) {
-                    let pm = pricingModels.find(item => item.id === pricing_model);
-                    if (pm) {
-                        if (label.length)
-                            label += ", ";
-                        label += pm.name + " (" + moment(pm.start_date).format('YYYY-MM-DD') + "-" + moment(pm.end_date).format('YYYY-MM-DD') + ")";
-                    }
-                }
-                return label;
-            }
-        },
-        { name: 'active', header: i18next.t('ManageResourceView.active'), defaultWidth: 100 }
-    ];*/
-
-    const getTableItemFromId = (id: string) => {
-        if (id) {
-            const resourceRowFound = resourceRows.find((resourceRow) => resourceRow.id === id)
-            if (resourceRowFound)
-                return resourceRowFound;
-        }
-        return null;
-    }
-
     const handleSelectionChange = useCallback((event: SelectionChangedEvent<Resource>) => {
         const resources: Resource[] = event.api.getSelectedRows();
         setSelectedResource(resources.length ? resources[0] : null);
@@ -301,6 +264,7 @@ function ManageResourceView(props: ManageResourceViewProps) {
                 <AgGridReact
                     rowData={resourceRows}
                     columnDefs={colDefs}
+                    suppressScrollOnNewData={true}
                     rowSelection={{
                         mode: 'singleRow',
                         checkboxes: false,

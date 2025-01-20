@@ -1,3 +1,4 @@
+import { PricingModel } from './../../types/PricingModel.d';
 import { ReservationSession, Reservation, LineItem } from './../../types/Reservation.d';
 import { getElectricityAmp } from '../../tools/ResourceHelper';
 import { Request, Response, Router } from 'express';
@@ -58,7 +59,7 @@ const resourceToCampField = async (resource: Resource, pricingModelId: string, c
 
 router.get('/', async (req: Request, res: Response) => {
 
-    const { arrivalDate, rvLengthType, rvType, serviceType, sleepCount, type } = req.query;
+    const { arrivalDate, rvLength, rvLengthType, rvType, serviceType, sleepCount, type } = req.query;
 
     if (type != 'campingField')
         res.sendStatus(StatusCodes.BAD_REQUEST);
@@ -83,19 +84,23 @@ router.get('/', async (req: Request, res: Response) => {
             break;
     }
 
-    switch (rvLengthType) {
-        case 'rvLength15':
-            minLength = 15;
-            break;
-        case 'rvLength25':
-            minLength = 25;
-            break;
-        case 'rvLength35':
-            minLength = 35;
-            break;
-        case 'rvLength50':
-            minLength = 50;
-            break;
+    if (rvLength)
+        minLength = parseInt(rvLength as string);
+    else if (rvLengthType) {
+        switch (rvLengthType) {
+            case 'rvLength15':
+                minLength = 15;
+                break;
+            case 'rvLength25':
+                minLength = 25;
+                break;
+            case 'rvLength35':
+                minLength = 35;
+                break;
+            case 'rvLength50':
+                minLength = 36
+                break;
+        }
     }
 
     // Adjust to add a car length
@@ -103,6 +108,7 @@ router.get('/', async (req: Request, res: Response) => {
         case 'rvTypeTent':
             minLength = 20;
             break;
+        case 'rvTypeFifthwheel':
         case 'rvTypeTentTrailer':
         case 'rvTypeTrailer':
             minLength += 20;
@@ -147,6 +153,7 @@ router.get('/', async (req: Request, res: Response) => {
             }
         }
 
+        campFields.sort((a, b) => a.name.localeCompare(b.name));
         res.status(StatusCodes.OK).json(campFields);
     }
     catch (err: any) {
@@ -190,6 +197,11 @@ router.post('/lock:id(*)', async (req: Request, res: Response) => {
             };
 
             let newReservationSessions = await db.reservationSessions.insert(reservationSession, client);
+
+            let pricingModel: PricingModel = await db.pricingModels.findOne({ id: reservationSession.pricing_model_id }, client);
+            if (pricingModel)
+                newReservationSessions.policy = await db.policies.findOne({ id: pricingModel.policy_id }, client);
+
             res.status(StatusCodes.OK).json(newReservationSessions);
         }
         else

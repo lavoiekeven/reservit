@@ -7,7 +7,7 @@ import { DatePicker } from '@mui/x-date-pickers';
 import moment from 'moment';
 import { useEffect } from 'react';
 import { Trans } from 'react-i18next';
-import { PricingModel } from '../../../../types/PricingModel';
+import { Policy, PricingModel } from '../../../../types/PricingModel';
 import { useNotify } from '../../../Notify/NotifyProvider';
 import MultipleDateRangePicker from './MultipleDateRangePicker';
 import VariablePricePicker from './VariablePricePicker';
@@ -36,13 +36,28 @@ const SellingModelEditorModal = (props: Props) => {
         allow_online_reservation: true
     }
 
+    const [policies, setPolicies] = useState<Policy[]>([]);
     const [errors, setErrors] = useState<string[]>([]);
     const [formData, setFormData] = useState<PricingModel>(emptyFormData);
     const isEdition = (props.editSellingModel) ? true : false;
 
+    useEffect(() => {
+        request().get('/api/policy').then((res) => {
+            setPolicies(res.data);
+
+        }).catch((err) => {
+            if (err.response && err.response.status === 404)
+                setPolicies([]);
+            else
+                notify.info(i18next.t('PublicReservation.msgNoCampingFieldFound'));
+        });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
+
     const loadResource = (resourceType: PricingModel) => {
         if (resourceType) {
             const formData: PricingModel = { ...emptyFormData, ...resourceType };
+            formData.default_unit_price /= 100;
             if (!formData.custom_fees)
                 formData.custom_fees = [];
             setFormData(formData);
@@ -72,6 +87,8 @@ const SellingModelEditorModal = (props: Props) => {
         const pricingModel: PricingModel = {
             ...formData
         };
+
+        pricingModel.default_unit_price *= 100;
 
         if (formData.id)
             pricingModel.id = formData.id;
@@ -106,10 +123,15 @@ const SellingModelEditorModal = (props: Props) => {
 
     const handleChange = (event: any) => {
         const newFormData: any = { ...formData };
+
+        let value = event.target.value
+        if (event.target.value === 'none')
+            value = '';
+
         let field = event.target.id;
         if (!field)
             field = event.target.name;
-        newFormData[field] = event.target.value;
+        newFormData[field] = value;
         setFormData(newFormData);
     }
 
@@ -159,6 +181,15 @@ const SellingModelEditorModal = (props: Props) => {
                                 <TextField id="description" fullWidth label={i18next.t('SellingModelEditor.description')} size='small' multiline
                                     rows={2} value={formData.description} onChange={handleChange} variant="filled" />
                             </Grid>
+
+                            <Grid item xs={12}>
+                                <TextField id="policy_id" select label={i18next.t('SellingModelEditor.policy')} value={formData.policy_id ?? 'none'}
+                                    slotProps={{ select: { native: true, }, }} size='small' fullWidth onChange={handleChange}>
+                                    <option key='none' value='none'>{i18next.t('SellingModelEditor.noPolicy')}</option>
+                                    {policies.map((policy) => (<option key={policy.id} value={policy.id}>{policy.name}</option>))}
+                                </TextField>
+                            </Grid>
+
                             <Grid item xs={12}>
                                 <FormControlLabel control={<Checkbox checked={formData.allow_online_reservation} onChange={handleActiveChange} size='small' />} label={i18next.t('SellingModelEditor.allowOnlineReservation')} />
                             </Grid>

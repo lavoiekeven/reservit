@@ -76,7 +76,8 @@ export interface Resource {
     pricing_model_ids: string[],
     specs: { [x: string]: Data }
     creation_date?: Date,
-    team_id?: string
+    team_id?: string,
+    allow_online_reservation?: boolean
 }
 
 export interface DataModel {

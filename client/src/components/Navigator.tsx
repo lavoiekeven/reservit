@@ -19,6 +19,7 @@ import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
+import PolicyIcon from '@mui/icons-material/Policy';
 
 import i18next from 'i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -58,6 +59,7 @@ export default function Navigator(props: Props) {
                 { id: 'calendar', label: i18next.t("Navigator.calendar"), icon: <CalendarViewMonthIcon />, path: '/admin/reservations', },
                 { id: 'resources', label: i18next.t("Navigator.resources"), icon: <TerrainIcon />, path: '/admin/resources' },
                 { id: 'SellingModel', label: i18next.t("Navigator.SellingModel"), icon: <SellingModelOnIcon />, path: '/admin/pricingmodels' },
+                { id: 'Policies', label: i18next.t("Navigator.Policies"), icon: <PolicyIcon />, path: '/admin/policies' },
                 { id: 'resourcetypes', label: i18next.t("Navigator.resourcetypes"), icon: <CategoryIcon />, path: '/admin/resourcetypes' },
             ],
         },

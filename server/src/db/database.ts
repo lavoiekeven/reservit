@@ -49,6 +49,10 @@ export const validateDatabase = async () => {
       creation_date timestamp NOT NULL DEFAULT NOW())`
     );
 
+    await client.query(
+      `ALTER TABLE ${schemaName}.resource ADD COLUMN IF NOT EXISTS allow_online_reservation bool NOT NULL DEFAULT true`
+    );
+
     // TABLE schedule_availability
     await client.query(
       `CREATE TABLE IF NOT EXISTS ${schemaName}.schedule_availability(id TEXT DEFAULT uuid_generate_v4(), start_date timestamp NOT NULL, 
@@ -76,8 +80,17 @@ export const validateDatabase = async () => {
     await client.query(
       `CREATE TABLE IF NOT EXISTS ${schemaName}.pricing_model(id TEXT DEFAULT uuid_generate_v4(), name text NOT NULL, description text,
       allow_online_reservation bool NOT NULL DEFAULT true, type TEXT NOT NULL, start_date timestamp, end_date timestamp,
-      unavailable_dates json, default_unit_price numeric, custom_unit_prices json, custom_fees json, team_id TEXT,
+      unavailable_dates json, default_unit_price numeric, custom_unit_prices json, custom_fees json, team_id TEXT, policy_id TEXT,
       creation_date timestamp NOT NULL DEFAULT NOW())`
+    );
+
+    await client.query(
+      `ALTER TABLE ${schemaName}.pricing_model ADD COLUMN IF NOT EXISTS policy_id TEXT`
+    );
+
+    await client.query(
+      `CREATE TABLE IF NOT EXISTS ${schemaName}.policy(id TEXT DEFAULT uuid_generate_v4(), name text NOT NULL, description text,
+      markdown_content json, creation_date timestamp NOT NULL DEFAULT NOW())`
     );
   }
   catch (err) {

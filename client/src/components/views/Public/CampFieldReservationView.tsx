@@ -1,9 +1,9 @@
 import i18next from 'i18next';
-import React, { useEffect, FocusEvent } from 'react';
+import React, { useEffect, FocusEvent, useState } from 'react';
 
 import logo from '../../../images/logo-only1.png';
 
-import { Box, Button, IconButton, TextField, Typography } from '@mui/material';
+import { Box, Button, Fab, IconButton, TextField, Typography } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import { DatePicker } from '@mui/x-date-pickers';
 import moment from 'moment';
@@ -22,6 +22,53 @@ import MapIcon from '@mui/icons-material/Map';
 import CampSiteMapModal from '../../CampSiteMapModal';
 
 import background from '../../../images/background2.png';
+import { formatPrice } from '../../../helpers/ResourceConverter';
+import { useTranslation } from 'react-i18next';
+
+
+const rvSizes = [{ value: 8, label: "8 pi. (2,4 m)" },
+{ value: 9, label: "9 pi. (2,7 m)" },
+{ value: 10, label: "10 pi. (3,0 m)" },
+{ value: 11, label: "11 pi. (3,3 m)" },
+{ value: 12, label: "12 pi. (3,6 m)" },
+{ value: 13, label: "13 pi. (3,9 m)" },
+{ value: 14, label: "14 pi. (4,2 m)" },
+{ value: 15, label: "15 pi. (4,5 m)" },
+{ value: 16, label: "16 pi. (4,8 m)" },
+{ value: 17, label: "17 pi. (5,1 m)" },
+{ value: 18, label: "18 pi. (5,4 m)" },
+{ value: 19, label: "19 pi. (5,7 m)" },
+{ value: 20, label: "20 pi. (6,0 m)" },
+{ value: 21, label: "21 pi. (6,4 m)" },
+{ value: 22, label: "22 pi. (6,7 m)" },
+{ value: 23, label: "23 pi. (7,0 m)" },
+{ value: 24, label: "24 pi. (7,3 m)" },
+{ value: 25, label: "25 pi. (7,6 m)" },
+{ value: 26, label: "26 pi. (7,9 m)" },
+{ value: 27, label: "27 pi. (8,2 m)" },
+{ value: 28, label: "28 pi. (8,5 m)" },
+{ value: 29, label: "29 pi. (8,8 m)" },
+{ value: 30, label: "30 pi. (9,1 m)" },
+{ value: 31, label: "31 pi. (9,4 m)" },
+{ value: 32, label: "32 pi. (9,7 m)" },
+{ value: 33, label: "33 pi. (10,0 m)" },
+{ value: 34, label: "34 pi. (10,3 m)" },
+{ value: 35, label: "35 pi. (10,6 m)" },
+{ value: 36, label: "36 pi. (10,9 m)" },
+{ value: 37, label: "37 pi. (11,2 m)" },
+{ value: 38, label: "38 pi. (11,5 m)" },
+{ value: 39, label: "39 pi. (11,8 m)" },
+{ value: 40, label: "40 pi. (12,1 m)" },
+{ value: 41, label: "41 pi. (12,4 m)" },
+{ value: 42, label: "42 pi. (12,8 m)" },
+{ value: 43, label: "43 pi. (13,1 m)" },
+{ value: 44, label: "44 pi. (13,4 m)" },
+{ value: 45, label: "45 pi. (13,7 m)" },
+{ value: 46, label: "46 pi. (14,0 m)" },
+{ value: 47, label: "47 pi. (14,3 m)" },
+{ value: 48, label: "48 pi. (14,6 m)" },
+{ value: 49, label: "49 pi. (14,9 m)" },
+{ value: 50, label: "50pi. (15,2 m)" }];
 
 export default function PublicReservation() {
 
@@ -33,12 +80,34 @@ export default function PublicReservation() {
     const [arrivalDate, setArrivalDate] = React.useState<Date>(new Date());
     const [serviceType, setServiceType] = React.useState<'service2' | 'service3'>('service3');
 
-    const [rvType, setRvType] = React.useState<'rvTypeTent' | 'rvTypeTentTrailer' | 'rvTypeTrailer' | 'rvTypeCampingCar'>('rvTypeTrailer');
-    const [rvLengthType, setRvLengthType] = React.useState<'rvLength15' | 'rvLength25' | 'rvLength35' | 'rvLength50'>('rvLength25');
+    const [rvType, setRvType] = React.useState<'rvTypeTent' | 'rvTypeTentTrailer' | 'rvTypeTrailer' | 'rvTypeCampingCar' | 'rvTypeFifthwheel'>('rvTypeTrailer');
+    const [rvLength, setRvLength] = React.useState(8);
 
     const [reservationSession, setReservationSession] = React.useState<ReservationSession | null>(null);
 
     const [results, setResults] = React.useState<CampField[]>([]);
+
+    const { i18n } = useTranslation();
+    const [, setCurrentLanguage] = useState(i18n.language);
+
+    // Listen for language changes
+    useEffect(() => {
+        const handleLanguageChange = (lng: string) => {
+            setCurrentLanguage(lng); // Update state to trigger re-render
+        };
+
+        i18n.on('languageChanged', handleLanguageChange);
+
+        // Cleanup the event listener on unmount
+        return () => {
+            i18n.off('languageChanged', handleLanguageChange);
+        };
+    }, [i18n]);
+
+    const changeLanguage = (lng: string) => {
+        i18n.changeLanguage(lng);
+    };
+
 
     const getMinimumSleepCount = (date: Date) => {
 
@@ -63,7 +132,7 @@ export default function PublicReservation() {
     useEffect(() => {
         setResults([]);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [serviceType, rvType, rvLengthType])
+    }, [serviceType, rvType, rvLength])
 
     const handleSearch = () => {
 
@@ -74,7 +143,7 @@ export default function PublicReservation() {
             notify.error(i18next.t('PublicReservation.msgMustSelectSleepCount'));
         }
         else {
-            let params = { type: 'campingField', arrivalDate, serviceType, sleepCount, rvType, rvLengthType };
+            let params = { type: 'campingField', arrivalDate, serviceType, sleepCount, rvType, rvLength };
 
             request().get('/api/campingfield', { params }).then((res) => {
                 if (res.data.length === 0)
@@ -91,7 +160,7 @@ export default function PublicReservation() {
         }
     }
     const handleLock = (campField: CampField) => {
-        let body = { arrivalDate, serviceType, sleepCount, rvType, rvLengthType, campField };
+        let body = { arrivalDate, serviceType, sleepCount, rvType, rvLength, campField };
 
         request().post('/api/campingfield/lock/' + campField.id, body).then((res) => {
             setReservationSession({ ...res.data, resource: campField });
@@ -109,8 +178,8 @@ export default function PublicReservation() {
 
             <Typography display={'inline-flex'} variant='subtitle2' sx={{ mt: '4px', ml: 1, mr: 1 }}>{item.description}</Typography>
             <Box sx={{ textAlign: 'right', flexGrow: 1 }}>
-                <Typography display={'inline-flex'} variant='subtitle1' sx={{ mt: '2px', pr: 1 }}>{item.unitPrice + i18next.t('PublicReservation.pricePerDay')}</Typography>
-                <Button variant="outlined" size='small' onClick={e => handleLock(item)}>{i18next.t('PublicReservation.reserve')}</Button>
+                <Typography display={'inline-flex'} variant='subtitle1' sx={{ mt: '2px', pr: 1 }}>{formatPrice(item.unitPrice) + i18next.t('PublicReservation.pricePerDay')}</Typography>
+                <Button variant="contained" size='small' onClick={e => handleLock(item)}>{i18next.t('PublicReservation.reserve')}</Button>
             </Box>
         </Box>
     );
@@ -120,19 +189,23 @@ export default function PublicReservation() {
             setSleepCount(getMinimumSleepCount(arrivalDate));
     };
 
+    console.log(i18next.language);
+
     return (
         <Box sx={{
+            /*position: 'absolute',*/
             width: '100%',
             height: '100%',
             backgroundImage: `url(${background})`,
             backgroundPosition: 'center',
             backgroundSize: 'cover',
-            backgroundRepeat: 'no-repeat'
+            backgroundRepeat: 'no-repeat',
+            backgroundAttachment: "fixed"
         }}>
             <Grid container>
                 <Grid size={{ xs: 2, lg: 2 }} sx={{ maxWidth: { xs: 150, md: 300 } }} justifyContent="center" alignItems="center">
                     <Link to="https://campingdomainelavoie.com/">
-                        <img style={{ margin: '20px', width: '100%', height: 'auto' }} src={logo} alt="CampingDomaineLavoie" />
+                        <img style={{ marginTop: '20px', marginLeft: '20px', width: '100%', height: 'auto' }} src={logo} alt="CampingDomaineLavoie" />
                     </Link>
                 </Grid>
                 <Grid display="flex" justifyContent="center" alignItems="center" size={{ xs: 10, lg: 8 }}>
@@ -147,7 +220,9 @@ export default function PublicReservation() {
                 left: { sm: '50%' },
                 minWidth: { sm: '500px' },
                 maxWidth: { sm: '950px' },
-                transform: { sm: 'translate(-50%, 0%)' }
+                transform: { sm: 'translate(-50%, 0%)' },
+                height: '80vh',
+                overflowY: 'auto',
             }}>
                 <Grid container spacing={1} sx={{ border: 1, p: 2, borderRadius: 1, backgroundColor: '#FFFFFF99' }}>
                     <Grid size={{ xs: 12, sm: 7, md: 5 }}>
@@ -170,21 +245,19 @@ export default function PublicReservation() {
                         <TextField id="rvType" select label={i18next.t('PublicReservation.rvType')} value={rvType}
                             slotProps={{ select: { native: true, }, }} size='small' fullWidth onChange={(e: any) => setRvType(e.target.value)}>
                             <option value='rvTypeTrailer'>{i18next.t('PublicReservation.rvTypeTrailer')}</option>
+                            <option value='rvTypeFifthwheel'>{i18next.t('PublicReservation.rvTypeFifthwheel')}</option>
                             <option value='rvTypeCampingCar'>{i18next.t('PublicReservation.rvTypeCampingCar')}</option>
                             <option value='rvTypeTentTrailer'>{i18next.t('PublicReservation.rvTypeTentTrailer')}</option>
                             <option value='rvTypeTent'>{i18next.t('PublicReservation.rvTypeTent')}</option>
                         </TextField>
                     </Grid>
-                    <Grid size={{ xs: 12, md: 5 }}>
-                        <TextField id="rvLength" select label={i18next.t('PublicReservation.rvLength')} value={rvLengthType}
-                            slotProps={{ select: { native: true, }, }} size='small' fullWidth onChange={(e: any) => setRvLengthType(e.target.value)}>
-                            <option value='rvLength15'>{i18next.t('PublicReservation.rvLength15')}</option>
-                            <option value='rvLength25'>{i18next.t('PublicReservation.rvLength25')}</option>
-                            <option value='rvLength35'>{i18next.t('PublicReservation.rvLength35')}</option>
-                            <option value='rvLength50'>{i18next.t('PublicReservation.rvLength50')}</option>
+                    <Grid size={{ xs: 12, md: 5, xl: 3 }}>
+                        <TextField disabled={rvType === 'rvTypeTent'} id="rvLength" select label={i18next.t('PublicReservation.rvLength')} value={rvLength}
+                            slotProps={{ select: { native: true, }, }} size='small' fullWidth onChange={(e: any) => setRvLength(e.target.value)}>
+                            {rvSizes.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
                         </TextField>
                     </Grid>
-                    <Grid size={{ xs: 12, md: 4 }}>
+                    <Grid size={{ xs: 12, md: 4, xl: 6 }}>
                         <Box sx={{ textAlign: 'right', width: "100%" }}>
                             <Button variant="contained" onClick={handleSearch}>
                                 <SearchIcon />
@@ -205,10 +278,23 @@ export default function PublicReservation() {
 
                 {availableCampFields}
 
+
+
             </Box >
             <CampSiteMapModal open={showMap} onAbort={() => { setShowMap(false); }} />
             <CampFieldReservationModal open={reservationSession != null ? true : false} reservationSession={reservationSession}
                 onAbort={() => { setReservationSession(null); }} />
+            <Fab disableRipple={true} disableFocusRipple={true} variant="extended" size="small" sx={{ position: 'absolute', left: '10px', bottom: '10px' }}>
+                CITQ: 627581
+            </Fab>
+            <Fab variant="extended" size="small" color='info' sx={{
+                position: 'absolute', top: 16,
+                right: 16,
+                zIndex: 1000,
+            }}
+                onClick={e => changeLanguage(i18next.language === 'fr' ? 'en' : 'fr')}>
+                {i18next.language === 'fr' ? 'EN' : 'FR'}
+            </Fab>
         </Box >
     )
 }

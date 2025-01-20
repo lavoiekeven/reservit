@@ -103,11 +103,16 @@ const createSchedule = async (pricingModels: PricingModel[], resource: Resource,
                     startDate = moment(lastEndDate).add(1, 's').toDate();
 
                 if (pricingModel.end_date) {
+
+                    let allow_online_reservation = true;
+                    if (resource.allow_online_reservation === false || pricingModel.allow_online_reservation === false)
+                        allow_online_reservation = false;
+
                     let schedule: PricingSchedule[] = [{
                         start_date: startDate,
                         end_date: pricingModel.end_date,
                         pricing_model_id: pricingModel.id,
-                        allow_online_reservation: pricingModel.allow_online_reservation
+                        allow_online_reservation: allow_online_reservation
                     }];
 
                     if (pricingModel.unavailable_dates.length) {

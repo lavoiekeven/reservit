@@ -4,18 +4,27 @@ import { StatusCodes } from 'http-status-codes';
 import { authenticateJWT } from '../../tools/JwtTool'
 const router = Router();
 import db from '../../db';
-import { Reservation } from '../../types/Reservation';
+import { PaymentStatus, Reservation } from '../../types/Reservation';
 import * as ScheduleManager from '../../service/ScheduleManager'
 import { PoolClient } from 'pg';
 import { equalDateTime } from '../../tools/CompareHelper';
 import logger from '../../tools/Logger';
 import { makeInvoice } from '../../tools/InvoiceCreator';
 import moment from 'moment';
+import { forEach } from 'lodash';
 
 router.get('/invoice', authenticateJWT, async (req: Request, res: Response) => {
     let resource_id: string = req.query.resource_id as string;
     let duration: number = parseInt(req.query.duration as string);
     let startDate = moment(req.query.start_date as string);
+    let paymentStatus: PaymentStatus = 'unpaid';
+    if (req.query.paymentStatus)
+        paymentStatus = req.query.paymentStatus as PaymentStatus
+
+    let paymentDeposit = 0;
+    if (req.query.paymentDeposit)
+        paymentDeposit = parseInt(req.query.paymentDeposit as string);
+
 
     let client: null | PoolClient = null;
     try {
@@ -31,7 +40,7 @@ router.get('/invoice', authenticateJWT, async (req: Request, res: Response) => {
 
         let invoice: any = {};
         if (pricingModel) {
-            invoice = makeInvoice(pricingModel, duration, 'unpaid');
+            invoice = makeInvoice(pricingModel, duration, paymentStatus, paymentDeposit);
             res.json(invoice);
         }
         else
@@ -58,6 +67,10 @@ router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
         }
         else {
             let reservations = await db.reservations.find(req.query, null, client);
+
+            for (let reservation of reservations)
+                reservation.resource = await db.resources.findOne({ id: reservation.resource_id }, client);
+
             res.json(reservations);
         }
         await client.query('COMMIT');
@@ -80,7 +93,8 @@ router.post('/', authenticateJWT, async (req: Request, res: Response) => {
         client = await db.getConnection();
         await client.query('BEGIN');
 
-
+        //delete unwanted values
+        delete reservation.resource;
 
         if (reservation.id) {
             let oldReservation = await db.reservations.findOne({ id: reservation.id }, client);
@@ -137,6 +151,8 @@ router.delete('/:id(*)', authenticateJWT, async (req: Request, res: Response) =>
                 await ScheduleManager.removeReservationFromSchedule(reservation, client);
             res.status(StatusCodes.OK).send('Done');
         }
+        else
+            return res.status(StatusCodes.BAD_REQUEST).json({ error: "No Id" });
         await client.query('COMMIT');
     }
     catch (err: any) {

@@ -7,7 +7,7 @@ import * as database from './database'
 import { GenericDbModel } from './GenericDbModel';
 import { User } from '../types/User';
 import { Card } from '../types/Card';
-import { PricingModel } from '../types/PricingModel';
+import { Policy, PricingModel } from '../types/PricingModel';
 import { Resource, ResourceType } from '../types/Resource';
 import { ScheduleAvailability } from '../types/ScheduleAvailability';
 import { Gate } from '../types/Gate';
@@ -48,5 +48,6 @@ export default {
     resourceTypes: new GenericDbModel<ResourceType>('resource_type'),
     scheduleAvailabilities: new GenericDbModel<ScheduleAvailability>('schedule_availability'),
     gates: new GenericDbModel<Gate>('gate'),
+    policies: new GenericDbModel<Policy>('policy'),
     pool: pool,
 }

@@ -1,22 +1,22 @@
+import React, { useCallback } from 'react';
 import { Box, Button, Grid, Paper, TextField, useTheme } from '@mui/material';
 
 import i18next from 'i18next';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Trans } from 'react-i18next';
 import request from '../../../../helpers/myAxios';
 import Header from '../../../Header';
 import { useNotify } from '../../../Notify/NotifyProvider';
 import PricingModelEditorModal from './PricingModelEditorModal';
 
-import { TypeComputedProps, TypeOnSelectionChangeArg } from '@inovua/reactdatagrid-community/types/TypeDataGridProps';
 import moment from 'moment';
-import React, { MutableRefObject, useCallback } from 'react';
+
 import { PricingModel } from '../../../../types/PricingModel';
-import { ResourceType } from '../../../../types/Resource';
 import { useConfirm } from '../../../modals/ConfirmModal';
 
-import { ColDef, RowDoubleClickedEvent, SelectionChangedEvent } from 'ag-grid-community';
-import { AllCommunityModule, ModuleRegistry } from 'ag-grid-community';
+import { formatPrice } from '../../../../helpers/ResourceConverter';
+
+import { AllCommunityModule, ColDef, ModuleRegistry, RowDoubleClickedEvent, SelectionChangedEvent } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react'; // React Data Grid Component
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -71,9 +71,10 @@ function SellingModelView(props: ManageResourceTypesViewProps) {
     useEffect(() => {
 
         setColDefs([
-            { headerName: i18next.t('SellingModelView.name'), valueGetter: p => p.data?.name },
+            { headerName: i18next.t('SellingModelView.name'), valueGetter: p => p.data?.name, flex: 1 },
             { headerName: i18next.t('SellingModelView.description'), valueGetter: p => p.data?.description, flex: 1 },
-            { headerName: i18next.t('SellingModelView.activeDates'), valueGetter: p => getActiveDates(p.data), width: 210 },
+            { headerName: i18next.t('SellingModelView.defaultUnitPrice'), valueGetter: p => formatPrice(p.data?.default_unit_price), width: 150 },
+            { headerName: i18next.t('SellingModelView.activeDates'), valueGetter: p => getActiveDates(p.data), flex: 2 },
             {
                 headerName: i18next.t('SellingModelView.allowOnlineReservation'), valueGetter: p => p.data?.allow_online_reservation, cellRenderer: 'agCheckboxCellRenderer',
                 cellEditor: 'agCheckboxCellEditor', maxWidth: 75

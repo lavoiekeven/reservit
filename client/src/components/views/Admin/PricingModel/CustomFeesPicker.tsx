@@ -8,6 +8,7 @@ import { Trans } from 'react-i18next';
 import { useNotify } from '../../../Notify/NotifyProvider';
 import { Schedule } from '../../../../types/ScheduleAvailability';
 import { CustomFee } from '../../../../types/PricingModel';
+import { formatPrice } from '../../../../helpers/ResourceConverter';
 
 type Props = {
     customFees: CustomFee[],
@@ -43,7 +44,7 @@ const CustomFeePicker = (props: Props) => {
 
         let newCustomFee: CustomFee = { name, fixed_price: null, ratio_price: null };
         if (fixedOrRatio === 'fixed')
-            newCustomFee.fixed_price = parseFloat(priceValue);
+            newCustomFee.fixed_price = Math.round(parseFloat(priceValue) * 100);
         else
             newCustomFee.ratio_price = parseFloat(priceValue) / 100;
         newCustomFees.push(newCustomFee);
@@ -76,7 +77,7 @@ const CustomFeePicker = (props: Props) => {
                         let label = item.name;
 
                         if (item.fixed_price)
-                            label += ' - ' + item.fixed_price + ' $';
+                            label += ' - ' + formatPrice(item.fixed_price) + ' $';
                         else if (item.ratio_price)
                             label += ' - ' + (item.ratio_price * 100) + ' %';
                         return <Chip color='warning' label={label} sx={{ mr: 1, mb: 1 }} onDelete={(e) => handleDeleteChip(item)} />;

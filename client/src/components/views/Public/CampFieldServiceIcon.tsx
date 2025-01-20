@@ -8,9 +8,26 @@ import HvacIcon from '@mui/icons-material/Hvac';
 import React from "react";
 
 export const getElectricityIcon = (campField: CampField) => {
-    if (campField && campField.electricity > 0) {
+    if (campField && campField.electricity === 50) {
+        return <Tooltip title={i18next.t('PublicReservation.electricity') + ": 50A"}>
+            <Box display={'inline-flex'} alignItems={'center'}
+                sx={{
+                    border: 1, width: campField.electricity >= 30 ? 58 : 26, p: "2px", height: 30, ml: 1,
+                    borderColor: 'warning.main', borderRadius: 1,
+                    backgroundColor: 'warning.main'
+                }}>
+                <BoltIcon sx={{ color: 'white' }} />
+                {campField.electricity >= 30 && <Typography variant='button' sx={{ mt: '3px', color: 'white' }}>50A</Typography>}
+            </Box>
+        </Tooltip>
+    }
+    else if (campField && campField.electricity > 0) {
         return <Tooltip title={i18next.t('PublicReservation.electricity') + ": " + campField?.electricity + "A"}>
-            <Box display={'inline-flex'} alignItems={'center'} sx={{ border: 1, width: campField.electricity >= 30 ? 58 : 26, p: "2px", height: 30, ml: 1, borderColor: 'warning.main', borderRadius: 1 }}>
+            <Box display={'inline-flex'} alignItems={'center'}
+                sx={{
+                    border: 1, width: campField.electricity >= 30 ? 58 : 26, p: "2px", height: 30, ml: 1,
+                    borderColor: 'warning.main', borderRadius: 1
+                }}>
                 <BoltIcon color="warning" />
                 {campField.electricity >= 30 && <Typography variant='button' color='warning' sx={{ mt: '3px' }}>{campField.electricity + "A"}</Typography>}
             </Box>

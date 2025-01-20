@@ -22,6 +22,7 @@ import ManageResourceView from './components/views/Admin/Resources/ManageResourc
 import ManageUserView from './components/views/Admin/Users/ManageUserView';
 import CampFieldReservationCompleted from './components/views/Public/CampFieldReservationCompletedView';
 import PublicReservation from './components/views/Public/CampFieldReservationView';
+import PoliciesView from './components/views/Admin/Policies/PoliciesView';
 
 let theme = createTheme({
   palette: {
@@ -232,6 +233,7 @@ const App = () => {
                       <Route path="/admin/reservations" element={<PrivateRoute><ReservationView /></PrivateRoute>} />
                       <Route path="/admin/pricingmodels" element={<PrivateRoute><ManagePricingModelView /></PrivateRoute>} />
                       <Route path="/admin/resourcetypes" element={<PrivateRoute><ManageResourceTypeView /></PrivateRoute>} />
+                      <Route path="/admin/policies" element={<PrivateRoute><PoliciesView /></PrivateRoute>} />
                       <Route path="/completed" element={<CampFieldReservationCompleted />} />
                       <Route path="*" element={<PublicReservation />} />
                     </Routes>

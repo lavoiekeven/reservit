@@ -7,6 +7,7 @@ import moment from 'moment';
 import { useState } from 'react';
 import { Schedule } from '../../../../types/ScheduleAvailability';
 import React from 'react';
+import { formatPrice } from '../../../../helpers/ResourceConverter';
 
 type UnitPriceSchedule = { start_date: Date, end_date: Date, unit_price: number };
 type Props = {
@@ -45,7 +46,7 @@ const VariablePricePicker = (props: Props) => {
             newPrices.push({
                 start_date: startDate,
                 end_date: endDate,
-                unit_price: price
+                unit_price: price * 100
             });
         }
         props.onChange(newPrices);
@@ -67,7 +68,7 @@ const VariablePricePicker = (props: Props) => {
                         props.custom_unit_prices.map(({ start_date, end_date, unit_price }) => {
                             return <ListItem secondaryAction={<IconButton edge="end" aria-label="delete" onClick={e => handleRemovePrice(start_date)}><DeleteIcon /></IconButton>}
                                 dense sx={{ border: 1, borderColor: 'grey.500', borderRadius: 1, mb: 1 }}>
-                                <ListItemText primary={'(' + moment(start_date).format('YYYY-MM-DD') + ' - ' + moment(end_date).format('YYYY-MM-DD') + ') - ' + unit_price + '$'} />
+                                <ListItemText primary={'(' + moment(start_date).format('YYYY-MM-DD') + ' - ' + moment(end_date).format('YYYY-MM-DD') + ') - ' + formatPrice(unit_price) + '$'} />
                             </ListItem>
                         })
                         :
@@ -79,7 +80,7 @@ const VariablePricePicker = (props: Props) => {
             <Grid container xs={12} sx={{ borderTop: 1, pt: 1, borderColor: 'text.disabled' }}>
                 <Grid item xs={2}>
                     <TextField id="price" fullWidth label={i18next.t('SellingModelEditor.price')} size='small'
-                        value={price} onChange={(e) => setPrice(e.target.value ? (parseInt(e.target.value)) : null)} variant="outlined"
+                        value={price} onChange={(e) => setPrice(e.target.value ? (e.target.value) : null)} variant="outlined"
                         InputProps={{
                             startAdornment: <InputAdornment position="start">$</InputAdornment>,
                         }} sx={{ pr: 1 }} />

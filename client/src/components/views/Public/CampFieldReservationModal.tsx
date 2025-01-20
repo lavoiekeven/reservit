@@ -20,8 +20,9 @@ import useCountDownTimer from '../../hooks/useCountDownTimer';
 import { getElectricityIcon, getSewersIcon, getWaterIcon } from './CampFieldServiceIcon';
 
 import CloseIcon from '@mui/icons-material/Close';
-
-const stripePromise = loadStripe("pk_test_51QXvvIBRw986g9gUY9fknXB1uLTST7KRQaIFD1ZzMaT209fvzRaf10qxC7mVURkXeGUDCe7O4QdBx5zGu6DCIaTN005mMYzZDc");
+import { formatPrice } from '../../../helpers/ResourceConverter';
+import Markdown from 'react-markdown';
+import { Policy } from '../../../types/PricingModel';
 
 
 export interface CheckoutFormProps {
@@ -31,6 +32,17 @@ export interface CheckoutFormProps {
 
 const CheckoutForm = (props: CheckoutFormProps) => {
 
+    const [stripePromise, setStripePromise] = useState<any>(null);
+
+    useEffect(() => {
+        request().get('/api/stripe/public_key').then((res) => {
+            setStripePromise(loadStripe(res.data.publicKey));
+        }).catch((err) => {
+            throw err;
+        });
+
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
 
     const urlOrigin = window.location.origin;
 
@@ -84,7 +96,7 @@ const CampFieldReservationModal = (props: CampFieldReservationModalProps) => {
         setConsent(false);
         setActiveScreen('customer');
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [props.reservationSession])
+    }, [props])
 
     useEffect(() => {
         if (sessionExpired && props.onAbort)
@@ -123,7 +135,10 @@ const CampFieldReservationModal = (props: CampFieldReservationModalProps) => {
                     last_name: lastNameInput.current!.value,
                     phone: phoneInput.current!.value
                 });
-                setActiveScreen('consent');
+                if (props.reservationSession?.policy.markdown_content)
+                    setActiveScreen('consent');
+                else
+                    setActiveScreen('pay');
             }
         }
         else if (activeScreen === 'consent') {
@@ -145,7 +160,10 @@ const CampFieldReservationModal = (props: CampFieldReservationModalProps) => {
     const endDate = moment(props.reservationSession?.end_date).add(1, 'days').format("YYYY-MM-DD");
     const sleepCount = moment(props.reservationSession?.end_date).diff(moment(props.reservationSession?.start_date), 'days') + 1;
     const campField: CampField = props.reservationSession?.resource as CampField;
-    const price = campField?.unitPrice * sleepCount;
+    let price = campField?.unitPrice ?? 0;
+    price *= sleepCount;
+
+    let markdown_content = i18next.language === 'fr' ? props.reservationSession?.policy?.markdown_content.fr : props.reservationSession?.policy?.markdown_content.en;
 
     return (
         <Dialog open={props.open ? true : false} fullWidth maxWidth='md'>
@@ -182,19 +200,14 @@ const CampFieldReservationModal = (props: CampFieldReservationModalProps) => {
                             {getElectricityIcon(campField)}
                             {getWaterIcon(campField)}
                             {getSewersIcon(campField)}
-                            <Typography variant='body1' sx={{ pt: 1 }}>{i18next.t('PublicReservation.unitPrice') + " : " + campField?.unitPrice + "$"}</Typography>
-                            <Typography variant='body1' sx={{ pt: 1 }}>{i18next.t('PublicReservation.totalPrice') + " : " + price + "$ +Taxes"}</Typography>
+                            <Typography variant='body1' sx={{ pt: 1 }}>{i18next.t('PublicReservation.unitPrice') + " : " + formatPrice(campField?.unitPrice) + "$"}</Typography>
+                            <Typography variant='body1' sx={{ pt: 1 }}>{i18next.t('PublicReservation.totalPrice') + " : " + formatPrice(price) + "$ +Taxes"}</Typography>
                         </Grid2>
                     }
 
                     {activeScreen === 'consent' &&
                         <Grid2 size={12}>
-                            <Typography variant='body1' sx={{ borderBottom: 1 }}>{i18next.t('PublicReservation.cancelPolicies')}</Typography>
-                            <Typography variant='subtitle1' sx={{ pt: 1, pl: 2 }}>{i18next.t('PublicReservation.cancelPoliciesLine1')}</Typography>
-                            <Typography variant='subtitle1' sx={{ pl: 2 }}>{i18next.t('PublicReservation.cancelPoliciesLine2')}</Typography>
-                            <Typography variant='subtitle1' sx={{ pl: 2 }}>{i18next.t('PublicReservation.cancelPoliciesLine3')}</Typography>
-                            <Typography variant='subtitle1' sx={{ pl: 2 }}>{i18next.t('PublicReservation.cancelPoliciesLine4')}</Typography>
-                            <Typography variant='subtitle1' sx={{ pl: 2 }}>{i18next.t('PublicReservation.cancelPoliciesLine5')}</Typography>
+                            <Markdown>{markdown_content}</Markdown>
                             <FormControlLabel sx={{ pt: 2 }} control={<Checkbox checked={consent} onChange={e => setConsent(e.target.checked)} size='small' />} label={i18next.t('PublicReservation.consent')} />
                         </Grid2>
                     }
@@ -216,7 +229,7 @@ const CampFieldReservationModal = (props: CampFieldReservationModalProps) => {
                 }
 
                 {activeScreen === 'consent' &&
-                    <Button variant='contained' color='primary' onClick={handleNext}>{<Trans i18nKey='Buttons.confirm' />}</Button>
+                    <Button disabled={!consent} variant='contained' color='primary' onClick={handleNext}>{<Trans i18nKey='Buttons.confirm' />}</Button>
                 }
             </DialogActions>
         </Dialog >

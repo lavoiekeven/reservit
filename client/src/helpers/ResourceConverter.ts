@@ -2,6 +2,12 @@ import { PricingModel } from './../types/PricingModel.d';
 import { CampField } from '../types/CampField';
 import { Resource, ResourceType } from "../types/Resource";
 
+export const formatPrice = (price: number | null | undefined): string => {
+    if (price)
+        return (price / 100).toFixed(2);
+    else return "";
+}
+
 export const calculatePrice = (pricingModel: PricingModel, sleepCount: number): number => {
     return pricingModel.default_unit_price * sleepCount;
 };
@@ -20,7 +26,7 @@ export const getElectricityAmp = (resourceValue: string): number => {
 
 export const resourceToCampfield = (resource: Resource, campFieldResourceType: ResourceType | null, pricingModel: PricingModel | null): CampField | null => {
 
-    if (campFieldResourceType?.alias !== 'campingField' || !resource || !pricingModel?.id)
+    if (campFieldResourceType?.alias !== 'campingField' || !resource)
         return null;
 
     let waterSpecUid = campFieldResourceType.data_models.find(item => item.alias === 'rvWater')?.uuid;
@@ -42,8 +48,8 @@ export const resourceToCampfield = (resource: Resource, campFieldResourceType: R
         electricity: electricitySpec,
         length: lengthSpec,
         sewers: sewersSpec,
-        unitPrice: pricingModel.default_unit_price,
-        schedule_pricing_model_id: pricingModel.id
+        unitPrice: pricingModel?.default_unit_price,
+        schedule_pricing_model_id: pricingModel?.id
     }
 
 }

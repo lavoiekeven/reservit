@@ -17,7 +17,8 @@ const configs = {
     },
     stripe:
     {
-        privateKey: process.env.STRIPE_PKEY || 'sk_test_51QXvvIBRw986g9gU4CI8cDn4vGWx1PknkdIfsbnawuOdzACIx8NpWDtNQKz6iXVyCDnQKSPl3ckPIuaEqklMjIv100HPmpW69p',
+        privateKey: process.env.STRIPE_PKEY || process.env.STRIPE_PRIVATE_KEY || 'sk_test_51QXvvIBRw986g9gU4CI8cDn4vGWx1PknkdIfsbnawuOdzACIx8NpWDtNQKz6iXVyCDnQKSPl3ckPIuaEqklMjIv100HPmpW69p',
+        publicKey: process.env.STRIPE_PUBLIC_KEY || 'pk_test_51QXvvIBRw986g9gUY9fknXB1uLTST7KRQaIFD1ZzMaT209fvzRaf10qxC7mVURkXeGUDCe7O4QdBx5zGu6DCIaTN005mMYzZDc',
         webhookUrl: process.env.STRIPE_WEBHOOK_URL || ((process.env.HOST_URL || 'https://b516-107-159-74-19.ngrok-free.app') + '/api/stripe/webhook'),
     },
     mailjet:
@@ -39,7 +40,7 @@ const configs = {
         password: process.env.SU_PASSWORD || 'C@mping2315'
     },
     db: {
-        url: process.env.DB_URL || 'postgresql://postgres:example@127.0.0.1:5432/postgres'
+        url: process.env.DB_URL || 'postgresql://postgres:example@66.70.190.77:5432/postgres'
     }
 };
 

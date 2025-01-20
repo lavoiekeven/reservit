@@ -111,7 +111,7 @@ const ResourceTypeEditorModal = (props: ResourceTypeEditorModalProps) => {
             return;
         }
 
-        request().post('api/resourcetype', resourceToPost).then((res) => {
+        request().post('/api/resourcetype', resourceToPost).then((res) => {
             let createdResource = resourceToPost;
             if (!createdResource.id) {
                 createdResource.id = res.data.id;

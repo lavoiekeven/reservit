@@ -10,6 +10,7 @@ import Schedule from './Schedule'
 import PricingModel from './PricingModel'
 import CampingField from './CampingField'
 import Stripe from './Stripe';
+import Policy from './Policy';
 
 const router = Router();
 
@@ -24,5 +25,6 @@ router.use('/resourcetype', ResourceType);
 router.use('/schedule', Schedule);
 router.use('/pricingmodel', PricingModel);
 router.use('/stripe', Stripe);
+router.use('/policy', Policy);
 
 export default router;

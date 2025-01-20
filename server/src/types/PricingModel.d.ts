@@ -25,5 +25,19 @@ export interface PricingModel {
     custom_unit_prices: CustomPrice[],
     custom_fees: CustomFee[],
     creation_date?: Date,
-    team_id?: string
+    team_id?: string,
+    policy_id?: string
+}
+
+export interface MarkdownContent {
+    fr?: string,
+    en?: string
+}
+
+export interface Policy {
+    id?: string,
+    name: string,
+    description: string,
+    markdown_content: MarkdownContent
+    creation_date?: Date,
 }

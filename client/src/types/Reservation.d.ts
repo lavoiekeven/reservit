@@ -84,5 +84,6 @@ export interface ReservationSession extends Schedule {
     client_ip_address: string,
     stripe_session_id?: string,
     expiration_date: Date,
-    creation_date?: Date
+    creation_date?: Date,
+    policy?: Policy
 }
