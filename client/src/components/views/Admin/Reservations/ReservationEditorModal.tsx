@@ -11,6 +11,8 @@ import { Customer, PaymentStatus, Reservation } from '../../../../types/Reservat
 import { Resource, ResourceType } from '../../../../types/Resource';
 import { useNotify } from '../../../Notify/NotifyProvider';
 
+import RefreshIcon from '@mui/icons-material/Refresh';
+import EditIcon from '@mui/icons-material/Edit';
 import ClearIcon from '@mui/icons-material/Clear';
 import TravelExploreIcon from '@mui/icons-material/TravelExplore';
 import { DatePicker } from '@mui/x-date-pickers';
@@ -111,22 +113,26 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [props])
 
+    const updateInvoice = () => {
+        const params = {
+            resource_id: state.reservation.resource?.id,
+            start_date: moment(state.reservation.start_date).startOf('day').format("YYYY-MM-DDTHH:mm:ss"),
+            duration: state.duration
+        };
+
+        request().get('/api/reservation/invoice', { params }).then((res) => {
+
+            setState(prev => { return { ...prev, reservation: { ...prev.reservation, invoice: res.data } } });
+        }).catch((err) => {
+        });
+    }
+
     useEffect(() => {
 
         if (state.reservation.resource && state.duration && state.reservation.start_date) {
 
-            if (props.open && state.reservation.payment_status != 'paid') {
-                const params = {
-                    resource_id: state.reservation.resource?.id,
-                    start_date: moment(state.reservation.start_date).startOf('day').format("YYYY-MM-DDTHH:mm:ss"),
-                    duration: state.duration
-                };
-
-                request().get('/api/reservation/invoice', { params }).then((res) => {
-
-                    setState(prev => { return { ...prev, reservation: { ...prev.reservation, invoice: res.data } } });
-                }).catch((err) => {
-                });
+            if (props.open && state.reservation.payment_status != 'paid' && state.reservation.payment_mode != 'manual') {
+                updateInvoice();
             }
         }
 
@@ -287,26 +293,49 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
     }
 
     const formatOrder = () => {
+
+        if (!state.reservation.invoice)
+            return null;
+
         let uiItems: any = [];
-        if (state.reservation.invoice) {
-            for (let item of state.reservation.invoice.lines.data) {
-                uiItems.push(
-                    <Grid size={{ xs: 12 }}>
-                        <Typography variant='body2'>{item.description} : {formatPrice(item.amount_excluding_tax)}</Typography>
-                    </Grid>
-                )
-            }
 
-            uiItems.push(<Typography variant='body2' sx={{ borderTop: 1 }}>{i18next.t('ReservationEditorModal.subTotal') + " : " + formatPrice(state.reservation.invoice.total_excluding_tax)}</Typography>);
-            uiItems.push(<Typography variant='body2' sx={{ borderTop: 1 }}>{i18next.t('ReservationEditorModal.taxes') + " : " + formatPrice(state.reservation.invoice.tax)}</Typography>);
-            uiItems.push(<Typography variant='body2' sx={{ borderTop: 1 }}>{i18next.t('ReservationEditorModal.total') + " : " + formatPrice(state.reservation.invoice.total)}</Typography>);
-            uiItems.push(<Typography variant='body2'>{i18next.t('ReservationEditorModal.amountRemaining') + " : " + formatPrice(state.reservation.invoice.amount_remaining)}</Typography>);
-            if (state.reservation?.invoice?.hosted_invoice_url)
-                uiItems.push(<Link href={state.reservation.invoice.hosted_invoice_url}>Facture: {state.reservation.invoice?.number}</Link>);
-
+        for (let item of state.reservation.invoice.lines.data) {
+            uiItems.push(
+                <Grid size={{ xs: 10 }}>
+                    <Typography display={'inline-flex'} variant='body2'>{item.description} : {formatPrice(item.amount_excluding_tax) + " (" + item.quantity + " * " + formatPrice(item.unit_amount_excluding_tax) + ")"}</Typography>
+                </Grid>
+            );
+            uiItems.push(
+                <Grid size={{ xs: 1 }}>
+                    <IconButton sx={{ p: 0, pl: 1, m: 0 }} onClick={() => { }}>
+                        <EditIcon fontSize='small' />
+                    </IconButton>
+                </Grid>
+            );
         }
 
-        return uiItems;
+        return <Grid container size={{ xs: 12 }}>
+            {uiItems}
+            <Grid size={{ xs: 12 }}>
+                <Typography variant='body2' sx={{ borderTop: 1 }}>{i18next.t('ReservationEditorModal.subTotal') + " : " + formatPrice(state.reservation.invoice.total_excluding_tax)}</Typography>
+            </Grid>
+            <Grid size={{ xs: 12 }}>
+                <Typography variant='body2' sx={{ borderTop: 1 }}>{i18next.t('ReservationEditorModal.taxes') + " : " + formatPrice(state.reservation.invoice.tax)}</Typography>
+            </Grid>
+            <Grid size={{ xs: 12 }}>
+                <Typography variant='body2' sx={{ borderTop: 1 }}>{i18next.t('ReservationEditorModal.total') + " : " + formatPrice(state.reservation.invoice.total)}</Typography>
+            </Grid>
+            <Grid size={{ xs: 12 }}>
+                <Typography variant='body2'>{i18next.t('ReservationEditorModal.amountRemaining') + " : " + formatPrice(state.reservation.invoice.amount_remaining)}</Typography>
+            </Grid>
+            {
+                state.reservation?.invoice?.hosted_invoice_url &&
+                <Grid size={{ xs: 12 }}>
+                    <Link href={state.reservation.invoice.hosted_invoice_url}>Facture: {state.reservation.invoice?.number}</Link>
+                </Grid>
+            }
+        </Grid >
+
     }
 
     return (
@@ -341,7 +370,7 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
                                 <Typography variant='overline'><Trans i18nKey='ReservationEditorModal.what' /></Typography>
                             </Grid>
                             <Grid size={{ xs: 10 }} sx={{ border: 1, borderRadius: 1, p: 0.5, m: 0 }}>
-                                <Typography variant='body1'>{state.reservation.resource_id ? state.reservation?.resource.name : ''}</Typography>
+                                <Typography variant='body1'>{state.reservation.resource_id ? state.reservation?.resource?.name : ''}</Typography>
                             </Grid>
                             <Grid size={{ xs: 2 }}>
                                 <Stack direction="row" spacing={1} sx={{ justifyContent: "flex-end", alignItems: "center" }}>
@@ -381,8 +410,11 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
                     </Grid>
                     <Grid size={{ xs: 5 }}>
                         <Grid container spacing={1} sx={{ mt: 1, border: 1, p: 1, borderRadius: 1 }}>
-                            <Grid size={{ xs: 12 }} sx={{ pl: 1, backgroundColor: 'lightgreen' }}>
+                            <Grid size={{ xs: 12 }} sx={{ m: 0, p: 0, pl: 1, backgroundColor: 'lightgreen' }}>
                                 <Typography variant='overline' ><Trans i18nKey='ReservationEditorModal.payment' /></Typography>
+                                <IconButton sx={{ p: 0.5, ml: 1, borderRadius: 2, border: 1 }} onClick={updateInvoice}>
+                                    <RefreshIcon fontSize='small' />
+                                </IconButton>
                             </Grid>
                             <TextField name="payment_status" value={state.reservation.payment_status} label={i18next.t('ReservationEditorModal.paymentStatus')}
                                 onChange={e => setState(prev => { return { ...prev, reservation: { ...prev.reservation, payment_status: e.target.value as PaymentStatus } }; })} select fullWidth size='small'>
@@ -391,10 +423,7 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
                                 <MenuItem value='unpaid'>{i18next.t('ReservationEditorModal.unpaid')}</MenuItem>
                                 <MenuItem value='reimbursed'>{i18next.t('ReservationEditorModal.reimbursed')}</MenuItem>
                             </TextField>
-
-                            <Grid size={{ xs: 12 }}>
-                                {formatOrder()}
-                            </Grid>
+                            {formatOrder()}
                         </Grid>
 
                     </Grid>

@@ -70,6 +70,13 @@ const invoiceCreated = async (invoice: Stripe.Invoice, client: PoolClient) => {
 
         await db.reservations.update(reservation, { id: reservation.id }, client);
 
+        db.reservationPaymentHistory.insert({
+            reservation_id: reservation.id,
+            payment_source: 'stripe',
+            payment_amount: reservation.payment_deposit,
+            creation_date: new Date()
+        }, client);
+
         let resource = await db.resources.findOne({ id: reservation.resource_id }, client);
 
         const htmlFilePath = path.join(configs.workingDirectory, '/template/email_confirmation.html');

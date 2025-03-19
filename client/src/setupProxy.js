@@ -6,6 +6,7 @@ module.exports = function (app) {
         '/api',
         createProxyMiddleware({
             target: 'http://localhost:10000',
+            //target: 'https://reservation.campingdomainelavoie.com',
             changeOrigin: true,
         })
     );

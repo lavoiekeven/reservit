@@ -10,6 +10,9 @@ import ZoomInIcon from '@mui/icons-material/ZoomIn';
 import ZoomOutIcon from '@mui/icons-material/ZoomOut';
 import ZoomInMapIcon from '@mui/icons-material/ZoomInMap';
 
+import Zoom from 'react-medium-image-zoom'
+import 'react-medium-image-zoom/dist/styles.css'
+
 export interface CampSiteMapModalProps {
     open?: boolean
     onAbort?: () => void,
@@ -34,24 +37,17 @@ const CampSiteMapModal = (props: CampSiteMapModalProps) => {
                 {i18next.t('CampSiteMapModal.title')}
             </DialogTitle>
             <DialogContent sx={{ pt: 2, }} >
-                <TransformWrapper
-                    initialScale={1}
-                    initialPositionX={0}
-                    initialPositionY={0}
-                >
-                    {({ zoomIn, zoomOut, resetTransform, ...rest }) => (
-                        <>
-                            <Controls />
-                            <TransformComponent>
-                                <Box sx={{ height: 750 }}
-                                    component="img"
-                                    alt="CampingDomaineLavoie"
-                                    src={map}
-                                />
-                            </TransformComponent>
-                        </>
-                    )}
-                </TransformWrapper>
+                <Zoom>
+                    <Box
+                        component="img"
+                        sx={{
+                            width: { xs: '100%', md: '850px' },
+                        }}
+                        alt="CampingDomaineLavoie"
+                        src={map}
+                    />
+
+                </Zoom>
 
             </DialogContent>
             <DialogActions>

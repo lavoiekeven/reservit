@@ -69,6 +69,17 @@ export const validateDatabase = async () => {
       stripe_session_id TEXT, creation_date timestamp NOT NULL DEFAULT NOW())`
     );
 
+    await client.query(
+      `ALTER TABLE ${schemaName}.reservation ADD COLUMN IF NOT EXISTS playment_mode TEXT NOT NULL DEFAULT 'auto'`
+    );
+
+    // TABLE reservation_payment_history
+    await client.query(
+      `CREATE TABLE IF NOT EXISTS ${schemaName}.reservation_payment_history(reservation_id TEXT NOT NULL, payment_source TEXT, 
+      payment_amount numeric, creation_date timestamp NOT NULL DEFAULT NOW())`
+    );
+
+
     // TABLE reservation_session
     await client.query(
       `CREATE TABLE IF NOT EXISTS ${schemaName}.reservation_session(id TEXT DEFAULT uuid_generate_v4() PRIMARY KEY, ref SERIAL, 

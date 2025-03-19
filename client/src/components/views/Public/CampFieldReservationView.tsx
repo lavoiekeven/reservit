@@ -25,6 +25,9 @@ import background from '../../../images/background2.png';
 import { formatPrice } from '../../../helpers/ResourceConverter';
 import { useTranslation } from 'react-i18next';
 
+import WarningIcon from '@mui/icons-material/Warning';
+import InfoIcon from '@mui/icons-material/Info';
+
 
 const rvSizes = [{ value: 8, label: "8 pi. (2,4 m)" },
 { value: 9, label: "9 pi. (2,7 m)" },
@@ -179,7 +182,7 @@ export default function PublicReservation() {
             <Typography display={'inline-flex'} variant='subtitle2' sx={{ mt: '4px', ml: 1, mr: 1 }}>{item.description}</Typography>
             <Box sx={{ textAlign: 'right', flexGrow: 1 }}>
                 <Typography display={'inline-flex'} variant='subtitle1' sx={{ mt: '2px', pr: 1 }}>{formatPrice(item.unitPrice) + i18next.t('PublicReservation.pricePerDay')}</Typography>
-                <Button variant="contained" size='small' onClick={e => handleLock(item)}>{i18next.t('PublicReservation.reserve')}</Button>
+                <Button variant="contained" size='small' color='info' onClick={e => handleLock(item)}>{i18next.t('PublicReservation.reserve')}</Button>
             </Box>
         </Box>
     );
@@ -218,7 +221,7 @@ export default function PublicReservation() {
                 position: 'absolute',
                 px: { xs: 2, sm: 0 },
                 left: { sm: '50%' },
-                minWidth: { sm: '500px' },
+                minWidth: { sm: '500px', md: '800px' },
                 maxWidth: { sm: '950px' },
                 transform: { sm: 'translate(-50%, 0%)' },
                 height: '80vh',
@@ -263,18 +266,25 @@ export default function PublicReservation() {
                                 <SearchIcon />
                             </Button>
 
-                            <IconButton sx={{ border: 1, ml: 1, borderRadius: 1 }} onClick={e => setShowMap(true)}>
-                                <MapIcon color='info' />
-                            </IconButton>
+                            <Button variant="contained" color='info' sx={{ ml: 1 }} onClick={e => setShowMap(true)}>
+                                <MapIcon />
+                                {i18next.t('PublicReservation.sitePlan')}
+                            </Button>
                         </Box>
                     </Grid>
                 </Grid>
 
                 {getMinimumSleepCount(arrivalDate) === 2 &&
-                    <Box sx={{ width: "100%", border: 2, p: 1, borderRadius: 1, mt: 1, display: 'flex', backgroundColor: '#fab34599' }}>
+                    <Box sx={{ width: "100%", border: 2, px: 1, py: "0.5px", borderRadius: 1, mt: 1, display: 'flex', backgroundColor: '#fab34599' }}>
+                        <WarningIcon sx={{ mr: 1 }} />
                         <Typography display={'inline-flex'} variant='subtitle1' sx={{ mt: '2px', minWidth: "200px" }}>{i18next.t('PublicReservation.msgMinimum2Days')}</Typography>
                     </Box>
                 }
+
+                <Box sx={{ width: "100%", border: 2, px: 1, py: "0.5px", borderRadius: 1, mt: 1, display: 'flex', backgroundColor: '#aed6f1' }}>
+                    <InfoIcon sx={{ mr: 1 }} />
+                    <Typography display={'inline-flex'} variant='subtitle1' sx={{ mt: '2px', minWidth: "200px" }}>{i18next.t('PublicReservation.msgLongReservation')}</Typography>
+                </Box>
 
                 {availableCampFields}
 

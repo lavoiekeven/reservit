@@ -40,7 +40,8 @@ const configs = {
         password: process.env.SU_PASSWORD || 'C@mping2315'
     },
     db: {
-        url: process.env.DB_URL || 'postgresql://postgres:example@66.70.190.77:5432/postgres'
+        //url: process.env.DB_URL || 'postgresql://postgres:example@66.70.190.77:5432/postgres'
+        url: process.env.DB_URL || 'postgresql://postgres:example@127.0.0.1:5432/postgres'
     }
 };
 

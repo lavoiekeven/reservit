@@ -233,6 +233,7 @@
         "msgContactUs": "If you have any questions, contact us:",
         "msgInvalidEmail": "Invalid email.",
         "msgLockFailed": "Failed to lock the campsite",
+        "msgLongReservation": "For reservations of more than 30 days or for seasonal rentals, please call 418-321-2315.",
         "msgMinimum2Days": "Minimum duration for weekend bookings is 2 days.",
         "msgMustAcceptConsent": "You must accept the terms and conditions to continue.",
         "msgMustSelectArrivalDate": "You must select an arrival date.",
@@ -282,7 +283,8 @@
         "consent": "I have read these policies.",
         "sewer": "Sewer",
         "water": "Water",
-        "unitPrice": "Price/night"
+        "unitPrice": "Price/night",
+        "sitePlan": "Site Plan"
     },
     "ReservationEditorModal": {
         "count": "Quantity",
@@ -317,6 +319,7 @@
         "calendarView": "Calendar View",
         "checkInView": "Check-in List",
         "checkOutView": "Check-out List",
+        "historyView": "History",
         "resource_name": "Resource",
         "first_name": "First Name",
         "last_name": "Last Name",
@@ -324,7 +327,8 @@
         "phone": "Phone",
         "arrivalDate": "Arrival Date",
         "duration": "Duration",
-        "leavingDate": "Departure Date"
+        "leavingDate": "Departure Date",
+        "creationDate": "Creation date"
     },
     "ResourceEditor": {
         "description": "Description",

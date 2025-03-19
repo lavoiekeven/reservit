@@ -1,10 +1,10 @@
-import { PricingModel } from './../../types/PricingModel.d';
+import { PricingModel } from './../../types/PricingModel';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { authenticateJWT } from '../../tools/JwtTool'
 const router = Router();
 import db from '../../db';
-import { PaymentStatus, Reservation } from '../../types/Reservation';
+import { PaymentHistory, PaymentStatus, Reservation, Invoice } from '../../types/Reservation';
 import * as ScheduleManager from '../../service/ScheduleManager'
 import { PoolClient } from 'pg';
 import { equalDateTime } from '../../tools/CompareHelper';
@@ -18,6 +18,7 @@ router.get('/invoice', authenticateJWT, async (req: Request, res: Response) => {
     let duration: number = parseInt(req.query.duration as string);
     let startDate = moment(req.query.start_date as string);
     let paymentStatus: PaymentStatus = 'unpaid';
+
     if (req.query.paymentStatus)
         paymentStatus = req.query.paymentStatus as PaymentStatus
 
@@ -63,6 +64,8 @@ router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
 
         if (req.params.id) {
             let reservation = await db.reservations.findOne({ id: req.params.id }, client);
+            reservation.payment_hitory = await db.reservationPaymentHistory.find({ reservation_id: reservation.id }, { creation_date: 1 }, client);
+
             return res.json(reservation);
         }
         else {
@@ -74,6 +77,66 @@ router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
             res.json(reservations);
         }
         await client.query('COMMIT');
+    }
+    catch (err: any) {
+        logger.error(err);
+
+        await client.query('ROLLBACK');
+        return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+    } finally {
+        if (client)
+            client.release();
+    }
+});
+
+router.post('/payment/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
+    let payment: PaymentHistory = req.body.payment;
+    let invoice: Invoice | undefined = req.body.invoice;
+    let client: null | PoolClient = null;
+    try {
+        client = await db.getConnection();
+        await client.query('BEGIN');
+
+        if (req.params.id) {
+            let reservation = await db.reservations.findOne({ id: req.params.id }, client);
+            if (reservation) {
+                const paymentHistories = await db.reservationPaymentHistory.find({ reservation_id: reservation.id }, { creation_date: 1 }, client);
+
+                reservation.payment_deposit = payment.payment_amount;
+                for (let paymentHistory of paymentHistories)
+                    reservation.payment_deposit += paymentHistory.payment_amount;
+
+                if (reservation.payment_deposit === reservation.payment_total)
+                    reservation.payment_status = 'paid';
+                else if (reservation.payment_deposit > 0)
+                    reservation.payment_status = 'unpaid_with_deposit';
+                else
+                    reservation.payment_status = 'unpaid';
+
+                if (!invoice && reservation.invoice)
+                    invoice = reservation.invoice;
+
+                if (invoice) {
+                    invoice.amount_paid = reservation.payment_deposit;
+                    invoice.amount_remaining = reservation.payment_total - reservation.payment_deposit;
+                    invoice.status = reservation.payment_status;
+                    reservation.invoice = invoice;
+                }
+
+                await db.reservations.update(reservation, { id: reservation.id }, client);
+                await db.reservationPaymentHistory.insert({ payment }, client);
+                reservation.payment_hitory = await db.reservationPaymentHistory.find({ reservation_id: reservation.id }, { creation_date: 1 }, client);
+
+                res.json(reservation);
+
+                await client.query('COMMIT');
+            }
+            else
+                res.status(StatusCodes.NOT_FOUND).json({ error: 'Reservation not found' });
+        }
+        else
+            return res.status(StatusCodes.BAD_REQUEST).json({ error: "No Id" });
+
     }
     catch (err: any) {
         logger.error(err);

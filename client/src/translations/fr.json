@@ -235,6 +235,7 @@
         "msgContactUs": "Si vous avez des questions, contactez-nous :",
         "msgInvalidtEmail": "Courriel invalide.",
         "msgLockFailed": "Impossible de verrouiller le terrain de camping",
+        "msgLongReservation": "Pour les réservations de plus de 30 jours ou pour une location saisonnière, veuillez nous contacter au 418-321-2315.",
         "msgMinimum2Days": "La durée minimale des réservations  lors des fins de semaines est de 2 jours.",
         "msgMustAcceptConsent": "Vous devez accepter les conditions d'utilisation pour continuer.",
         "msgMustSelectArrivalDate": "Vous devez sélectionner une date d'arrivée.",
@@ -284,7 +285,8 @@
         "consent": "J'ai pris connaissance de ces politiques.",
         "sewer": "Égouts",
         "water": "Eau",
-        "unitPrice": "Prix/nuitée"
+        "unitPrice": "Prix/nuitée",
+        "sitePlan": "Plan du site"
     },
     "ReservationEditorModal": {
         "count": "Quantité",
@@ -320,6 +322,7 @@
         "calendarView": "Vue calendrier",
         "checkInView": "Liste des arrivées",
         "checkOutView": "Liste des départs",
+        "historyView": "Historique",
         "resource_name": "Ressource",
         "first_name": "Prénom",
         "last_name": "Nom",
@@ -327,7 +330,8 @@
         "phone": "Téléphone",
         "arrivalDate": "Date d'arrivée",
         "duration": "Durée",
-        "leavingDate": "Date du départ"
+        "leavingDate": "Date du départ",
+        "creationDate": "Date de création"
     },
     "ResourceEditor": {
         "description": "Description",

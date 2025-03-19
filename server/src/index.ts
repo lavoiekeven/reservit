@@ -1,8 +1,10 @@
 import app from './Server';
 import logger from './tools/Logger';
 import db from './db'
+import * as notificationManager from './service/NotificationManager';
 
 db.init().then(() => {
+    notificationManager.init();
     // Start the server
     const port = Number(process.env.PORT || 10000);
     app.listen(port, async () => {

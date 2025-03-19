@@ -1,8 +1,11 @@
+import { Policy } from "./PricingModel";
+import { Resource } from "./Resource";
 import { Schedule } from "./ScheduleAvailability";
 
 export type PaymentStatus = "paid" | "unpaid_with_deposit" | "unpaid" | "reimbursed";
-export type PaymentMode = "cash" | "credit" | "paypal" | "other";
-export type ReservationStatus = 'planning' | 'ordered' | 'in_use' | 'completed'
+export type PaymentMode = "auto" | "manual";
+export type ReservationStatus = 'planning' | 'ordered' | 'in_use' | 'completed';
+export type PaymentSource = 'stripe' | 'cash' | 'credit_card' | 'debit_card' | 'paypal' | 'interac' | 'cheque' | 'transfer' | 'other';
 
 export interface Customer { // Remplacer par Contact
     id?: string,
@@ -52,6 +55,13 @@ export interface Invoice {
     customer?: string
 }
 
+export interface PaymentHistory {
+    reservation_id: string,
+    payment_source: PaymentSource,
+    payment_amount: number,
+    creation_date: Date
+}
+
 export interface Reservation extends Schedule {
     id?: string,
     ref?: number,
@@ -64,6 +74,8 @@ export interface Reservation extends Schedule {
     payment_deposit?: number,
     payment_total?: number,
     payment_taxes?: number,
+    payment_mode?: PaymentMode,
+    payment_hitory?: PaymentHistory[],
     card_ids: string[],
     note: string,
     invoice?: Invoice,

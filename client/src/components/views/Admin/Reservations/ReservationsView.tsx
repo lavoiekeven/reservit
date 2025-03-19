@@ -11,6 +11,7 @@ import { ResourceType } from '../../../../types/Resource';
 import ReservationTimelineView from './ReservationTimelineView';
 import ReservationCheckInView from './ReservationCheckInView';
 import { PricingModel } from '../../../../types/PricingModel';
+import ReservationHistoryView from './ReservationHistoryView';
 
 
 
@@ -22,7 +23,7 @@ interface ReservationViewData {
 
 function ReservationView() {
 
-    const [currentView, setCurrentView] = React.useState<'calendar' | 'checkin' | 'checkout'>('calendar');
+    const [currentView, setCurrentView] = React.useState<'calendar' | 'checkin' | 'checkout' | 'history'>('calendar');
     const [data, setData] = useState<ReservationViewData>({ resourceTypes: [], selectedResourceType: null, pricingModels: [] });
 
     useEffect(() => {
@@ -101,6 +102,7 @@ function ReservationView() {
                             <ToggleButton value="calendar">{i18next.t("ReservationView.calendarView")}</ToggleButton>
                             <ToggleButton value="checkin">{i18next.t("ReservationView.checkInView")}</ToggleButton>
                             <ToggleButton value="checkout">{i18next.t("ReservationView.checkOutView")}</ToggleButton>
+                            <ToggleButton value="history">{i18next.t("ReservationView.historyView")}</ToggleButton>
                         </ToggleButtonGroup>
                     </Box>
                 </Box>
@@ -109,6 +111,9 @@ function ReservationView() {
                 }
                 {(currentView === 'checkin' || currentView === 'checkout') &&
                     <ReservationCheckInView selectedResourceType={data.selectedResourceType} pricingModels={data.pricingModels} type={currentView} />
+                }
+                {currentView === 'history' &&
+                    <ReservationHistoryView selectedResourceType={data.selectedResourceType} pricingModels={data.pricingModels} />
                 }
 
             </Box>
