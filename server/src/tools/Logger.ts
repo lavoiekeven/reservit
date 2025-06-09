@@ -28,9 +28,9 @@ const myFormat = format.printf(({ level, message, timestamp, ...metadata }: any)
     else
         msg += message;
 
-    if (metadata) {
+    if (typeof (metadata) === 'object') {
         msg += ' ';
-        msg += JSON.stringify(metadata);
+        //msg += JSON.stringify(metadata);
     }
 
     return msg

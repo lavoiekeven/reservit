@@ -40,8 +40,15 @@ const configs = {
         password: process.env.SU_PASSWORD || 'C@mping2315'
     },
     db: {
-        //url: process.env.DB_URL || 'postgresql://postgres:example@66.70.190.77:5432/postgres'
-        url: process.env.DB_URL || 'postgresql://postgres:example@127.0.0.1:5432/postgres'
+        url: process.env.DB_URL || 'postgresql://postgres:example@66.70.190.77:5432/postgres'
+        //url: process.env.DB_URL || 'postgresql://postgres:example@127.0.0.1:5432/postgres'
+    },
+    globalPayments:
+    {
+        baseUrl: process.env.GLOBALPAYMENTS_URL || 'https://apis.sandbox.globalpay.com',
+        webhook: process.env.GLOBALPAYMENTS_WEBHOOK_URL || ((process.env.HOST_URL || 'https://b516-107-159-74-19.ngrok-free.app') + '/api/gp/webhook'),
+        apiKey: process.env.GLOBALPAYMENTS_API_KEY || 'mNzfRwJoo9N20BN6',
+        appId: process.env.GLOBALPAYMENTS_APP_SECRET || 'liXAQdOJwqIz3UrJknwcKvQ9uWJWUjem',
     }
 };
 

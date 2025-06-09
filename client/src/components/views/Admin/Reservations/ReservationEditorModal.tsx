@@ -7,7 +7,7 @@ import moment from 'moment';
 import { useEffect } from 'react';
 import { Trans } from 'react-i18next';
 import { PricingModel } from '../../../../types/PricingModel';
-import { Customer, PaymentStatus, Reservation } from '../../../../types/Reservation';
+import { Customer, LineItem, PaymentHistory, PaymentSource, PaymentStatus, Reservation } from '../../../../types/Reservation';
 import { Resource, ResourceType } from '../../../../types/Resource';
 import { useNotify } from '../../../Notify/NotifyProvider';
 
@@ -18,6 +18,8 @@ import TravelExploreIcon from '@mui/icons-material/TravelExplore';
 import { DatePicker } from '@mui/x-date-pickers';
 import { useConfirm } from '../../../modals/ConfirmModal';
 import ResourceFinderModal from './ResourceFinderModal';
+import LineItemEditorModal from './LineItemEditorModal';
+import PayModal from './PayModal';
 
 export interface ReservationEditorModalProps {
     open?: boolean;
@@ -70,6 +72,9 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
     const emptyState = { reservation: emptyReservation, duration: defaultDuration, selectedResourceType: null, openResourceFinder: false }
 
     const [state, setState] = useState<ReservationEditorModalState>(emptyState);
+    const [editLineItem, setEditLineItem] = useState<{ idx: any, lineItem: LineItem } | null>(null);
+    const [showPayModal, setShowPayModal] = useState(false);
+    const [showPaymentHistory, setShowPaymentHistory] = useState(false);
 
 
     useEffect(() => {
@@ -278,6 +283,53 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
         });
     }
 
+    const handleLineItemChange = (lineIdx: any, newLineItem: LineItem) => {
+        if (state.reservation.invoice) {
+            let newState = { ...state };
+            newState.reservation.invoice!.lines.data[lineIdx] = newLineItem;
+            newState.reservation.payment_mode = 'manual';
+            setState(newState);
+            setEditLineItem(null);
+
+            let params = {
+                invoice: newState.reservation.invoice,
+                paymentStatus: newState.reservation.payment_status,
+            }
+
+            request().post('/api/reservation/updateInvoice', params).then((res) => {
+                setState(prev => { return { ...prev, reservation: { ...prev.reservation, invoice: res.data } } });
+            }).catch((err) => {
+            });
+        }
+    }
+
+    const handleMakePayment = () => {
+        setShowPayModal(true);
+    }
+
+    const handlePaymentHistory = () => {
+        setShowPaymentHistory(true);
+    }
+
+    const onPayment = (source: PaymentSource, amount: number, status: PaymentStatus, transactionId?: string) => {
+        let params = {
+            payment: {
+                reservation_id: state.reservation.id!,
+                payment_source: source,
+                payment_amount: amount * 100,
+                status,
+                transaction_id: transactionId
+            },
+            invoice: state.reservation.invoice,
+        }
+        request().post('/api/reservation/payment/' + state.reservation.id, params).then((res) => {
+            setState(prev => { return { ...prev, reservation: res.data } });
+            notify.success(i18next.t('ReservationEditorModal.msgPaymentSuccess'));
+        }).catch((err) => {
+            notify.error(err.message);
+        });
+    }
+
     const validateNumber = (value: any): any => {
         if (value === "")
             return "";
@@ -299,7 +351,8 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
 
         let uiItems: any = [];
 
-        for (let item of state.reservation.invoice.lines.data) {
+        for (let idx in state.reservation.invoice.lines.data) {
+            let item = state.reservation.invoice.lines.data[idx];
             uiItems.push(
                 <Grid size={{ xs: 10 }}>
                     <Typography display={'inline-flex'} variant='body2'>{item.description} : {formatPrice(item.amount_excluding_tax) + " (" + item.quantity + " * " + formatPrice(item.unit_amount_excluding_tax) + ")"}</Typography>
@@ -307,7 +360,7 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
             );
             uiItems.push(
                 <Grid size={{ xs: 1 }}>
-                    <IconButton sx={{ p: 0, pl: 1, m: 0 }} onClick={() => { }}>
+                    <IconButton sx={{ p: 0, pl: 1, m: 0 }} onClick={() => { setEditLineItem({ idx, lineItem: item }) }}>
                         <EditIcon fontSize='small' />
                     </IconButton>
                 </Grid>
@@ -338,6 +391,16 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
 
     }
 
+    const getRemainingAmount = () => {
+        if (state.reservation.invoice) {
+            return state.reservation.invoice.amount_remaining;
+        }
+        if (state.reservation.payment_total)
+            return (state.reservation.payment_total - (state.reservation?.payment_deposit ?? 0));
+        return 0;
+    }
+
+
     return (
         <Dialog open={props.open ? true : false} maxWidth='md' fullWidth>
             <DialogTitle id="form-dialog-title">{state.reservation.id ? <Trans i18nKey='ReservationEditorModal.titleEdit' /> : <Trans i18nKey='ReservationEditorModal.titleCreate' />}</DialogTitle>
@@ -352,7 +415,7 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
                                     {props.resourceTypes.map(item => { return <option key={item.id} value={item.id}>{item.name}</option> })}
                                 </TextField>*/}
                             </Grid>
-                            <Grid size={{ xs: 12 }} sx={{ pl: 1, backgroundColor: 'lightgreen' }}>
+                            <Grid size={{ xs: 12 }} sx={{ pl: 1, backgroundColor: 'lightgreen', borderRadius: 1 }}>
                                 <Typography variant='overline'><Trans i18nKey='ReservationEditorModal.when' /></Typography>
                             </Grid>
                             <Grid size={{ xs: 6 }}>
@@ -366,7 +429,7 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
                                     variant="outlined" size='small' type='number'
                                     fullWidth onChange={(event: any) => setState({ ...state, duration: validateNumber(event.target.value) })} value={state.duration} />
                             </Grid>
-                            <Grid size={{ xs: 12 }} sx={{ pl: 1, backgroundColor: 'lightgreen' }}>
+                            <Grid size={{ xs: 12 }} sx={{ pl: 1, backgroundColor: 'lightgreen', borderRadius: 1 }}>
                                 <Typography variant='overline'><Trans i18nKey='ReservationEditorModal.what' /></Typography>
                             </Grid>
                             <Grid size={{ xs: 10 }} sx={{ border: 1, borderRadius: 1, p: 0.5, m: 0 }}>
@@ -382,7 +445,7 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
                                     </IconButton>
                                 </Stack>
                             </Grid>
-                            <Grid size={{ xs: 12 }} sx={{ pl: 1, backgroundColor: 'lightgreen' }}>
+                            <Grid size={{ xs: 12 }} sx={{ pl: 1, backgroundColor: 'lightgreen', borderRadius: 1 }}>
                                 <Typography variant='overline'><Trans i18nKey='ReservationEditorModal.who' /></Typography>
                             </Grid>
 
@@ -410,8 +473,8 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
                     </Grid>
                     <Grid size={{ xs: 5 }}>
                         <Grid container spacing={1} sx={{ mt: 1, border: 1, p: 1, borderRadius: 1 }}>
-                            <Grid size={{ xs: 12 }} sx={{ m: 0, p: 0, pl: 1, backgroundColor: 'lightgreen' }}>
-                                <Typography variant='overline' ><Trans i18nKey='ReservationEditorModal.payment' /></Typography>
+                            <Grid size={{ xs: 12 }} sx={{ m: 0, p: 0, pl: 1, backgroundColor: 'lightgreen', borderRadius: 1 }}>
+                                <Typography variant='overline' ><Trans i18nKey='ReservationEditorModal.invoice' /></Typography>
                                 <IconButton sx={{ p: 0.5, ml: 1, borderRadius: 2, border: 1 }} onClick={updateInvoice}>
                                     <RefreshIcon fontSize='small' />
                                 </IconButton>
@@ -424,6 +487,13 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
                                 <MenuItem value='reimbursed'>{i18next.t('ReservationEditorModal.reimbursed')}</MenuItem>
                             </TextField>
                             {formatOrder()}
+
+                            <Grid size={{ xs: 12 }} sx={{ m: 0, p: 0, pl: 1, backgroundColor: 'lightgreen', borderRadius: 1 }}>
+                                <Typography variant='overline' ><Trans i18nKey='ReservationEditorModal.payment' /></Typography>
+                            </Grid>
+                            <Button variant='contained' color='info' size='small' onClick={handleMakePayment}><Trans i18nKey='Buttons.makePayment' /></Button>
+                            <Button variant='outlined' color='info' size='small' onClick={handlePaymentHistory}><Trans i18nKey='Buttons.paymentHistory' /></Button>
+
                         </Grid>
 
                     </Grid>
@@ -438,6 +508,9 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
                 <Button variant='contained' color='primary' onClick={handleSubmit}>{state.reservation.id ? <Trans i18nKey='Buttons.edit' /> : <Trans i18nKey='Buttons.reserve' />}</Button>
                 <Button variant='outlined' color='primary' onClick={handleAbort}><Trans i18nKey='Buttons.cancel' /></Button>
             </DialogActions>
+            <PayModal open={showPayModal} amount={getRemainingAmount()} onClose={() => setShowPayModal(false)} onPay={onPayment} />
+            <LineItemEditorModal lineIdx={editLineItem ? editLineItem.idx : -1} lineItem={editLineItem ? editLineItem.lineItem : null}
+                onChange={handleLineItemChange} onClose={() => setEditLineItem(null)} />
         </Dialog >
     )
 

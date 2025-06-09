@@ -30,6 +30,7 @@ let theme = createTheme({
     primary: {
       main: '#21A651',
     },
+
     /*secondary: {
       main: '#0679FF',
     },
@@ -64,6 +65,21 @@ let theme = createTheme({
     toolbar: {
       minHeight: 48,
     },*/
+  },
+  components: {
+    // Name of the component
+    MuiDialogTitle: {
+      styleOverrides: {
+        root: {
+          backgroundColor: "#263340", // Custom background color
+          color: "#fff", // Text color
+          p: 0,
+          m: 0,
+          lineHeight: 1,
+          fontSize: "1,2rem"
+        },
+      },
+    },
   },
 });
 

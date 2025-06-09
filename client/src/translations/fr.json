@@ -29,7 +29,10 @@
         "search": "Rechercher",
         "select": "Sélectionner",
         "yes": "Oui",
-        "no": "Non"
+        "no": "Non",
+        "makePayment": "Payer",
+        "paymentHistory": "Historique",
+        "pay": "Payer"
     },
     "CampSiteMapModal": {
         "title": "Camping Domaine Lavoie - Plan du site"
@@ -84,6 +87,13 @@
         "titleCreateGate": "Créer un périphérique d'accès",
         "titleEditUser": "Modifier un périphérique d'accès",
         "url": "URL"
+    },
+    "LinetemEditor": {
+        "title": "Éditer un élément",
+        "description": "Description",
+        "quantity": "Quantité",
+        "unitAmountExcludingTax": "Prix unitaire",
+        "total": "Total"
     },
     "Login": {
         "forgotPassword": "Mot de passe oublié?",
@@ -181,11 +191,28 @@
         "no": "non",
         "yes": "oui"
     },
+    "PaymentSource": {
+        "stripe": "Stripe",
+        "cash": "Espèces",
+        "creditCard": "Carte de crédit",
+        "debitCard": "Carte de débit",
+        "paypal": "PayPal",
+        "interac": "Interac",
+        "cheque": "Chèque",
+        "transfer": "Virement bancaire",
+        "other": "Autre"
+    },
     "PaymentStatus": {
         "paid": "payé",
         "reimbursed": "remboursé",
         "unpaid": "impayé",
         "unpaid_with_deposit": "dépot"
+    },
+    "PayModal": {
+        "title": "Effectuer un Paiement",
+        "amountPaid": "Montant payé",
+        "paymentSource": "Source de paiement",
+        "status": "Statut"
     },
     "PolicyEditor": {
         "titleCreateResource": "Créer une politique",
@@ -291,6 +318,7 @@
     "ReservationEditorModal": {
         "count": "Quantité",
         "duration": "Durée",
+        "invoice": "Facture",
         "itemPrice": "Prix",
         "listItem": "Description",
         "msgConfirmDelete": "Voulez-vous vraiment supprimer cette réservation?",

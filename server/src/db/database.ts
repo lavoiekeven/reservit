@@ -70,7 +70,7 @@ export const validateDatabase = async () => {
     );
 
     await client.query(
-      `ALTER TABLE ${schemaName}.reservation ADD COLUMN IF NOT EXISTS playment_mode TEXT NOT NULL DEFAULT 'auto'`
+      `ALTER TABLE ${schemaName}.reservation ADD COLUMN IF NOT EXISTS payment_mode TEXT NOT NULL DEFAULT 'auto'`
     );
 
     // TABLE reservation_payment_history
@@ -79,6 +79,13 @@ export const validateDatabase = async () => {
       payment_amount numeric, creation_date timestamp NOT NULL DEFAULT NOW())`
     );
 
+    await client.query(
+      `ALTER TABLE ${schemaName}.reservation_payment_history ADD COLUMN IF NOT EXISTS transaction_id TEXT`
+    );
+
+    await client.query(
+      `ALTER TABLE ${schemaName}.reservation_payment_history ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'paid'`
+    );
 
     // TABLE reservation_session
     await client.query(

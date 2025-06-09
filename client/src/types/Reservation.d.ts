@@ -59,7 +59,9 @@ export interface PaymentHistory {
     reservation_id: string,
     payment_source: PaymentSource,
     payment_amount: number,
-    creation_date: Date
+    status: PaymentStatus,
+    transaction_id?: string,
+    creation_date?: Date
 }
 
 export interface Reservation extends Schedule {
@@ -75,7 +77,7 @@ export interface Reservation extends Schedule {
     payment_total?: number,
     payment_taxes?: number,
     payment_mode?: PaymentMode,
-    payment_hitory?: PaymentHistory[],
+    payment_history?: PaymentHistory[],
     card_ids: string[],
     note: string,
     invoice?: Invoice,

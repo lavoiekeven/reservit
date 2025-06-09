@@ -12,17 +12,6 @@ export interface CustomPrice {
     unit_price: number
 }
 
-export interface LineItem {
-    price_data: {
-        unit_amount: number,
-        currency: 'CAD' | 'USD',
-        product_data: {
-            name: string
-        },
-    },
-    quantity: number
-}
-
 export interface PricingModel {
     id?: string,
     name: string,

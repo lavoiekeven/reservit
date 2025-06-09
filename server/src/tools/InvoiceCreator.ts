@@ -46,7 +46,7 @@ export const createLineItems = (pricingModel: PricingModel, quantity: number) =>
     return line_items;
 }
 
-export const makeInvoice = (pricingModel: PricingModel, quantity: number, paymentStatus: PaymentStatus, paymentDeposit: number): Invoice => {
+export const makeInvoice = (pricingModel: PricingModel, quantity: number, paymentStatus: PaymentStatus, paymentDeposit?: number): Invoice => {
 
     let amount_paid = paymentStatus === 'paid' ? pricingModel.default_unit_price * quantity : 0;
     let total_excluding_tax = pricingModel.default_unit_price * quantity;
@@ -90,4 +90,27 @@ export const makeInvoice = (pricingModel: PricingModel, quantity: number, paymen
         lines
     }
 
+}
+
+export const updateInvoice = (invoice: Invoice, paymentStatus: PaymentStatus, paymentDeposit?: number): Invoice => {
+
+    let total_excluding_tax = 0
+
+    for (let line of invoice.lines.data) {
+        total_excluding_tax += line.amount_excluding_tax;
+    }
+
+    let tax = total_excluding_tax * (TPS + TVQ);
+    let total = total_excluding_tax + tax;
+    let amount_remaining = paymentStatus === 'paid' ? 0 : total;
+
+    return {
+        amount_paid: paymentStatus === 'paid' ? total : 0,
+        amount_remaining,
+        total_excluding_tax,
+        total,
+        tax,
+        status: '',
+        lines: invoice.lines
+    }
 }
