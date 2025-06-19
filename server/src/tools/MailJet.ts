@@ -4,12 +4,24 @@ import logger from "./Logger";
 import configs from "../config";
 
 const Mailjet = require('node-mailjet');
-const mailjet = new Mailjet({
-    apiKey: configs.mailjet.apiKey,
-    apiSecret: configs.mailjet.secret
-});
+let loadedApiKey = configs.fromDb.mailjet.apiKey;
+let loadedSecret = configs.fromDb.mailjet.secret;
+
+let mailjet = null;
+
+const checkMailJetConfigs = () => {
+    if (!mailjet || loadedApiKey != configs.fromDb.mailjet.apiKey || loadedSecret != configs.fromDb.mailjet.secret) {
+        mailjet = new Mailjet({
+            apiKey: configs.fromDb.mailjet.apiKey,
+            apiSecret: configs.fromDb.mailjet.secret
+        });
+        loadedApiKey = configs.fromDb.mailjet.apiKey;
+        loadedSecret = configs.fromDb.mailjet.secret;
+    }
+}
 
 export const sendMail = (email: string, subject: string, text: string) => {
+    checkMailJetConfigs();
 
     const request = mailjet
         .post('send', { version: 'v3.1' })
@@ -17,8 +29,8 @@ export const sendMail = (email: string, subject: string, text: string) => {
             Messages: [
                 {
                     From: {
-                        Email: configs.mailjet.emailSender,
-                        Name: configs.mailjet.emailSenderName
+                        Email: configs.fromDb.mailjet.emailSender,
+                        Name: configs.fromDb.mailjet.emailSenderName
                     },
                     To: [{ Email: email }],
                     Subject: subject,
@@ -39,14 +51,16 @@ export const sendMail = (email: string, subject: string, text: string) => {
 }
 
 export const sendHtmlMail = (email: string, subject: string, htmlText: string) => {
+    checkMailJetConfigs();
+
     const request = mailjet
         .post('send', { version: 'v3.1' })
         .request({
             Messages: [
                 {
                     From: {
-                        Email: configs.mailjet.emailSender,
-                        Name: configs.mailjet.emailSenderName
+                        Email: configs.fromDb.mailjet.emailSender,
+                        Name: configs.fromDb.mailjet.emailSenderName
                     },
                     To: [{ Email: email }],
                     Subject: subject,

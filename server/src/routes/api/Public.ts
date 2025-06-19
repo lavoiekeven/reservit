@@ -1,21 +1,52 @@
-import { PricingModel } from './../../types/PricingModel.d';
-import { ReservationSession, Reservation, LineItem } from './../../types/Reservation.d';
-import { getElectricityAmp } from '../../tools/ResourceHelper';
+import { Policy } from './../../types/PricingModel.d';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 
-import * as myStripe from '../../service/StripeManager';
+import configs from '../../config';
+import moment from 'moment';
+import { PoolClient } from 'pg';
+import db from '../../db';
+import { createLineItems } from '../../tools/InvoiceCreator';
+import logger from '../../tools/Logger';
+import { PricingModel } from '../../types/PricingModel';
+import { ReservationSession, Reservation, ReservationAvailableResource } from '../../types/Reservation';
 
 const requestIp = require('request-ip');
 
-const router = Router();
-import db from '../../db';
-import moment from 'moment';
-import { PoolClient } from 'pg';
+import * as myStripe from '../../service/StripeManager';
+import { getElectricityAmp } from '../../tools/ResourceHelper';
 import { CampField } from '../../types/CampField';
 import { Resource, ResourceType } from '../../types/Resource';
-import logger from '../../tools/Logger';
-import { createLineItems } from '../../tools/InvoiceCreator';
+
+const router = Router();
+
+router.get('/info', async (req: Request, res: Response) => {
+
+    let availableResourceTypes: ResourceType[] = [];
+
+    let client: null | PoolClient = null;
+    try {
+        client = await db.getConnection();
+        availableResourceTypes = await db.resourceTypes.find({}, { name: 1 }, client);
+    }
+    catch (err: any) {
+    } finally {
+        if (client)
+            client.release();
+    }
+
+    res.status(StatusCodes.OK).json({
+        reservationType: configs.fromDb.reservation.reservationType,
+        reservationBackgroundImageUid: configs.fromDb.reservation.backgroundImageUid,
+        reservationInfoMessage: configs.fromDb.reservation.infoMessage,
+        availableResourceTypes,
+        companyName: configs.fromDb.company.name,
+        companyEmail: configs.fromDb.company.email,
+        companyWebsite: configs.fromDb.company.website,
+        companyPhone: configs.fromDb.company.phone,
+        companyLogoImageUid: configs.fromDb.company.logoImageUid,
+    });
+});
 
 let waterSpecUid: string | null = null;
 let electricitySpecUid: string | null = null;
@@ -24,8 +55,6 @@ let lengthSpecUid: string | null = null;
 let campingFieldType: ResourceType | null = null;
 
 const init = async (client: PoolClient) => {
-
-
     if (!waterSpecUid || !electricitySpecUid || !sewersSpecUid || !lengthSpecUid || !campingFieldType) {
         campingFieldType = await db.resourceTypes.findOne({ alias: 'campingField' }, client);
 
@@ -34,7 +63,6 @@ const init = async (client: PoolClient) => {
         sewersSpecUid = campingFieldType.data_models.find(item => item.alias === 'rvSewers')?.uuid;
         lengthSpecUid = campingFieldType.data_models.find(item => item.alias === 'rvLength')?.uuid;
     }
-
 }
 
 const resourceToCampField = async (resource: Resource, pricingModelId: string, client: PoolClient): Promise<CampField> => {
@@ -57,8 +85,70 @@ const resourceToCampField = async (resource: Resource, pricingModelId: string, c
     }
 }
 
-router.get('/', async (req: Request, res: Response) => {
+const resourceToReservationAvailableResource = async (resource: Resource, pricingModelId: string, client: PoolClient): Promise<ReservationAvailableResource> => {
 
+    let pricingModel = await db.pricingModels.findOne({ id: pricingModelId }, client);
+    return {
+        ...resource,
+        unitPrice: pricingModel.default_unit_price,
+        schedule_pricing_model_id: pricingModel.id
+    }
+}
+
+const handleBaseReservation = async (req: Request, res: Response) => {
+    const startDate = moment(req.query.startDate as string).startOf('day').toDate();
+    const endDate = moment(req.query.startDate as string).subtract(1, 'days').endOf('day').add(parseInt(req.query.dayCount as string), 'days').toDate();
+
+    let client: null | PoolClient = null;
+    try {
+        client = await db.getConnection();
+
+        let filter: any = {
+            start_date: { $lte: startDate },
+            end_date: { $gte: endDate },
+            allow_online_reservation: true
+        }
+
+        if (req.query.resourceTypeId)
+            filter.resource_type_id = req.query.resourceTypeId;
+
+        let scheduleAvailabilities = await db.scheduleAvailabilities.find(filter, null, client);
+
+        let reservationAvailableResource: ReservationAvailableResource[] = [];
+
+        for (let schedule of scheduleAvailabilities) {
+            let resource = await db.resources.findOne({ id: schedule.resource_id }, client);
+
+            let campField = await resourceToReservationAvailableResource(resource, schedule.pricing_model_id, client);
+
+
+            // Ensure reservation is available
+            let reservationSessions = await db.reservationSessions.find({
+                resource_id: resource.id,
+                start_date: { $lte: endDate },
+                end_date: { $gte: startDate },
+                expiration_date: { $gte: new Date() },
+                client_ip_address: { $ne: requestIp.getClientIp(req) }
+            }, null, client);
+
+            if (reservationSessions.length == 0)
+                reservationAvailableResource.push(campField);
+        }
+
+        reservationAvailableResource.sort((a, b) => a.name.localeCompare(b.name));
+        res.status(StatusCodes.OK).json(reservationAvailableResource);
+    }
+    catch (err: any) {
+        logger.error(err);
+
+        return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+    } finally {
+        if (client)
+            client.release();
+    }
+};
+
+const handleCampFieldReservation = async (req: Request, res: Response) => {
     const { arrivalDate, rvLength, rvLengthType, rvType, serviceType, sleepCount, type } = req.query;
 
     if (type != 'campingField')
@@ -164,13 +254,20 @@ router.get('/', async (req: Request, res: Response) => {
         if (client)
             client.release();
     }
+};
+
+router.get('/', async (req: Request, res: Response) => {
+    if (configs.fromDb.reservation.reservationType === 'campingField')
+        handleCampFieldReservation(req, res);
+    else
+        handleBaseReservation(req, res);
 });
 
 router.post('/lock:id(*)', async (req: Request, res: Response) => {
-    const { arrivalDate, serviceType, sleepCount, rvType, rvLengthType, campField } = req.body;
+    const { resourceId, pricingModelId, dayCount } = req.body;
 
-    const startDate = moment(arrivalDate as string).startOf('day').toDate();
-    const endDate = moment(arrivalDate as string).subtract(1, 'days').endOf('day').add(parseInt(sleepCount as string), 'days').toDate();
+    const startDate = moment(req.body.startDate as string).startOf('day').toDate();
+    const endDate = moment(req.body.startDate as string).subtract(1, 'days').endOf('day').add(parseInt(dayCount as string), 'days').toDate();
 
     let client: null | PoolClient = null;
     try {
@@ -180,7 +277,7 @@ router.post('/lock:id(*)', async (req: Request, res: Response) => {
         await db.reservationSessions.delete({ client_ip_address: requestIp.getClientIp(req) }, client);
 
         let reservationSessions = await db.reservationSessions.find({
-            resource_id: campField.id,
+            resource_id: resourceId,
             start_date: { $lte: endDate },
             end_date: { $gte: startDate },
             expiration_date: { $gte: new Date() }
@@ -188,12 +285,12 @@ router.post('/lock:id(*)', async (req: Request, res: Response) => {
 
         if (reservationSessions.length == 0) {
             let reservationSession: ReservationSession = {
-                resource_id: campField.id,
+                resource_id: resourceId,
                 client_ip_address: requestIp.getClientIp(req),
                 expiration_date: moment().add(10, 'minutes').toDate(),
                 start_date: startDate,
                 end_date: endDate,
-                pricing_model_id: campField.schedule_pricing_model_id
+                pricing_model_id: pricingModelId
             };
 
             let newReservationSessions = await db.reservationSessions.insert(reservationSession, client);
@@ -206,6 +303,32 @@ router.post('/lock:id(*)', async (req: Request, res: Response) => {
         }
         else
             res.status(StatusCodes.CONFLICT).json({ error: 'This camp field is already reserved' });
+
+        await client.query('COMMIT');
+    } catch (err: any) {
+        logger.error(err);
+
+        await client.query('ROLLBACK');
+        res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+    }
+    finally {
+        if (client)
+            client.release();
+    }
+});
+
+router.post('/approvepolicy', async (req: Request, res: Response) => {
+
+    const { reservationSessionId, policy } = req.body;
+
+    let client: null | PoolClient = null;
+    try {
+        client = await db.getConnection();
+        await client.query('BEGIN');
+
+        await db.reservationSessions.update({ approved_policy: policy }, { id: reservationSessionId }, client);
+
+        res.send(reservationSessionId);
 
         await client.query('COMMIT');
     } catch (err: any) {
@@ -275,7 +398,12 @@ router.get('/checkout-status', async (req: Request, res: Response) => {
                 //if (reservation && session.payment_status == 'paid' || session.payment_status == 'no_payment_required') {
 
                 reservation.resource = await db.resources.findOne({ id: reservation.resource_id }, client);
-                reservation.resource = await resourceToCampField(reservation.resource, reservationSession.pricing_model_id, client);
+
+                if (reservation.resource.resource_type_id == campingFieldType?.id)
+                    reservation.resource = await resourceToCampField(reservation.resource, reservationSession.pricing_model_id, client);
+                else
+                    reservation.resource = await resourceToReservationAvailableResource(reservation.resource, reservationSession.pricing_model_id, client);
+
                 res.send({ reservation });
                 return;
                 //}
@@ -294,5 +422,6 @@ router.get('/checkout-status', async (req: Request, res: Response) => {
     else
         res.status(StatusCodes.BAD_REQUEST).json({ error: "Missing session_id" });
 });
+
 
 export default router;

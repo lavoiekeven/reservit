@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import './App.css';
 import { isUserLoggedIn, setThemeType, setUserSession } from './helpers/session';
 
@@ -20,16 +20,21 @@ import ReservationView from './components/views/Admin/Reservations/ReservationsV
 import ManageResourceTypeView from './components/views/Admin/ResourceTypes/ManageResourceTypeView';
 import ManageResourceView from './components/views/Admin/Resources/ManageResourceView';
 import ManageUserView from './components/views/Admin/Users/ManageUserView';
-import CampFieldReservationCompleted from './components/views/Public/CampFieldReservationCompletedView';
-import PublicReservation from './components/views/Public/CampFieldReservationView';
+import CampFieldReservationView from './components/views/Public/CampField/CampFieldReservationView';
+import PublicReservationCompletedView from './components/views/Public/PublicReservationCompletedView';
+import BaseReservationView from './components/views/Public/Base/BaseReservationView';
 import PoliciesView from './components/views/Admin/Policies/PoliciesView';
+
+import request from './helpers/myAxios';
+import { Info } from './types/Info';
+import ConfigurationView from './components/views/Admin/ConfigurationView';
 
 let theme = createTheme({
   palette: {
     mode: 'light',
-    primary: {
+    /*primary: {
       main: '#21A651',
-    },
+    },*/
 
     /*secondary: {
       main: '#0679FF',
@@ -71,133 +76,39 @@ let theme = createTheme({
     MuiDialogTitle: {
       styleOverrides: {
         root: {
-          backgroundColor: "#263340", // Custom background color
-          color: "#fff", // Text color
+          //backgroundColor: "#263340", // Custom background color
+          //color: "#fff", // Text color
           p: 0,
           m: 0,
           lineHeight: 1,
-          fontSize: "1,2rem"
+          fontSize: "1,3rem"
         },
       },
     },
   },
 });
 
-/*theme = {
-  ...theme,
-  components: {
-    MuiDrawer: {
-      styleOverrides: {
-        paper: {
-          backgroundColor: '#2F3D4C',
-        },
-      },
-    },
-    MuiButton: {
-      styleOverrides: {
-        root: {
-          size: 'small',
-          textTransform: 'none',
-        },
-        contained: {
-          boxShadow: 'none',
-          '&:active': {
-            boxShadow: 'none',
-          },
-        },
-      },
-    },
-    MuiTabs: {
-      styleOverrides: {
-        root: {
-          marginLeft: theme.spacing(1),
-        },
-        indicator: {
-          height: 3,
-          borderTopLeftRadius: 3,
-          borderTopRightRadius: 3,
-          backgroundColor: theme.palette.common.white,
-        },
-      },
-    },
-    MuiTab: {
-      styleOverrides: {
-        root: {
-          textTransform: 'none',
-          margin: '0 16px',
-          minWidth: 0,
-          padding: 0,
-          [theme.breakpoints.up('md')]: {
-            padding: 0,
-            minWidth: 0,
-          },
-        },
-      },
-    },
-    MuiIconButton: {
-      styleOverrides: {
-        root: {
-          padding: theme.spacing(1),
-        },
-      },
-    },
-    MuiTooltip: {
-      styleOverrides: {
-        tooltip: {
-          borderRadius: 4,
-        },
-      },
-    },
-    MuiDivider: {
-      styleOverrides: {
-        root: {
-          backgroundColor: 'rgb(255,255,255,0.15)',
-        },
-      },
-    },
-    MuiListItemButton: {
-      styleOverrides: {
-        root: {
-          '&.Mui-selected': {
-            color: '#21A651',
-          },
-        },
-      },
-    },
-    MuiListItemText: {
-      styleOverrides: {
-        primary: {
-          fontSize: 14,
-          fontWeight: theme.typography.fontWeightMedium,
-        },
-      },
-    },
-    MuiListItemIcon: {
-      styleOverrides: {
-        root: {
-          color: 'inherit',
-          minWidth: 'auto',
-          marginRight: theme.spacing(2),
-          '& svg': {
-            fontSize: 20,
-          },
-        },
-      },
-    },
-    MuiAvatar: {
-      styleOverrides: {
-        root: {
-          width: 32,
-          height: 32,
-        },
-      },
-    },
-  },
-};*/
+const PublicReservation = (props: { info?: Info | null }) => {
+  if (!props.info)
+    return <Box sx={{ p: 2 }}>Loading...</Box>;
+  if (props.info.reservationType === 'campingField')
+    return <CampFieldReservationView info={props.info} />;
+  return <BaseReservationView info={props.info!} />;
+
+}
 
 const App = () => {
 
-  const drawerWidth = 256;
+  const [info, setInfo] = React.useState<Info | null>(null);
+
+  useEffect(() => {
+    request().get('/api/public/info').then((res) => {
+      setInfo(res.data);
+    }).catch((err) => {
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
 
   //Force render on login/logout
   const [, forceUpdate] = React.useReducer(x => x + 1, 0);
@@ -231,29 +142,26 @@ const App = () => {
             <BrowserRouter >
               <NotifyProvider>
                 {(isUserLoggedIn() && window.location.pathname.startsWith("/admin")) ?
-                  <Box component="nav" sx={{ width: { sm: drawerWidth }, flexShrink: { sm: 0 } }}>
-                    <Navigator onLogout={onLogout} PaperProps={{ style: { width: drawerWidth } }}
-                      sx={{ display: { sm: 'block', xs: 'none' } }} />
-                  </Box>
+                  <Navigator info={info} onLogout={onLogout}
+                  />
                   : null
                 }
-                <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', width: { sm: `calc(100% - ${drawerWidth}px)` } }}>
-                  <Box component="main" sx={{ flex: 1 }}>
-                    <Routes>
-                      <Route path="/admin" element={<HomeRoute />} />
-                      <Route path="/admin/login" element={<Login onLogin={onLogin} />} />
-                      <Route path="/admin/users" element={<PrivateRoute><ManageUserView /></PrivateRoute>} />
-                      <Route path="/admin/cards" element={<PrivateRoute><ManageCardView /></PrivateRoute>} />
-                      <Route path="/admin/gates" element={<PrivateRoute><ManageGateView /></PrivateRoute>} />
-                      <Route path="/admin/resources" element={<PrivateRoute><ManageResourceView /></PrivateRoute>} />
-                      <Route path="/admin/reservations" element={<PrivateRoute><ReservationView /></PrivateRoute>} />
-                      <Route path="/admin/pricingmodels" element={<PrivateRoute><ManagePricingModelView /></PrivateRoute>} />
-                      <Route path="/admin/resourcetypes" element={<PrivateRoute><ManageResourceTypeView /></PrivateRoute>} />
-                      <Route path="/admin/policies" element={<PrivateRoute><PoliciesView /></PrivateRoute>} />
-                      <Route path="/completed" element={<CampFieldReservationCompleted />} />
-                      <Route path="*" element={<PublicReservation />} />
-                    </Routes>
-                  </Box>
+                <Box component="main" sx={{ flexGrow: 1 }}>
+                  <Routes>
+                    <Route path="/admin" element={<HomeRoute />} />
+                    <Route path="/admin/login" element={<Login onLogin={onLogin} info={info} />} />
+                    <Route path="/admin/users" element={<PrivateRoute><ManageUserView /></PrivateRoute>} />
+                    <Route path="/admin/cards" element={<PrivateRoute><ManageCardView /></PrivateRoute>} />
+                    <Route path="/admin/gates" element={<PrivateRoute><ManageGateView /></PrivateRoute>} />
+                    <Route path="/admin/resources" element={<PrivateRoute><ManageResourceView /></PrivateRoute>} />
+                    <Route path="/admin/reservations" element={<PrivateRoute><ReservationView /></PrivateRoute>} />
+                    <Route path="/admin/pricingmodels" element={<PrivateRoute><ManagePricingModelView /></PrivateRoute>} />
+                    <Route path="/admin/resourcetypes" element={<PrivateRoute><ManageResourceTypeView /></PrivateRoute>} />
+                    <Route path="/admin/policies" element={<PrivateRoute><PoliciesView /></PrivateRoute>} />
+                    <Route path="/admin/configurations" element={<PrivateRoute><ConfigurationView /></PrivateRoute>} />
+                    <Route path="/completed" element={<PublicReservationCompletedView info={info} />} />
+                    <Route path="*" element={<PublicReservation info={info} />} />
+                  </Routes>
                 </Box>
 
               </NotifyProvider>

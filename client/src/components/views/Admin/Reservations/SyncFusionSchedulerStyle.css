@@ -1,0 +1,16 @@
+.current-date {
+    background-color: #f6ddcc !important;
+}
+
+.e-schedule .e-work-cells {
+    max-height: 40px;
+    /* cap row height */
+    overflow: hidden;
+}
+
+.e-schedule .e-timeline-view .e-date-header-wrap table col,
+.e-schedule .e-timeline-view .e-content-wrap table col,
+.e-schedule .e-timeline-month-view .e-date-header-wrap table col,
+.e-schedule .e-timeline-month-view .e-content-wrap table col {
+    width: 35px;
+}

@@ -1,8 +1,6 @@
 import i18next from 'i18next';
 import React, { useEffect } from 'react';
 
-import logo from '../../../images/logo-only1.png';
-
 import { Box, Button, Container, Grid2, Hidden, Paper, Typography } from '@mui/material';
 import request from '../../../helpers/myAxios';
 import { useNotify } from '../../Notify/NotifyProvider';
@@ -12,9 +10,10 @@ import { Reservation } from '../../../types/Reservation';
 import { Email, Phone } from "@mui/icons-material";
 import moment from 'moment';
 import { Link, useSearchParams } from 'react-router-dom';
+import { Info } from '../../../types/Info';
 
 
-export default function PublicReservation() {
+export default function PublicReservation(props: { info: Info | null }) {
 
     const [reservation, setReservation] = React.useState<Reservation | null>(null);
 
@@ -24,7 +23,7 @@ export default function PublicReservation() {
     const reservation_session_id = searchParams.get("reservation_session_id");
 
     useEffect(() => {
-        request().get('/api/campingfield/checkout-status', { params: { reservation_session_id: reservation_session_id } }).then((res) => {
+        request().get('/api/public/checkout-status', { params: { reservation_session_id: reservation_session_id } }).then((res) => {
             if (res.data.length === 0)
                 notify.info(i18next.t('PublicReservation.msgReservationNotFound'));
 
@@ -49,8 +48,8 @@ export default function PublicReservation() {
         }}>
             <Grid2 container>
                 <Grid2 size={{ xs: 12, md: 2, lg: 2 }} sx={{ maxWidth: 300 }} justifyContent="center" alignItems="center">
-                    <Link to="https://campingdomainelavoie.com/">
-                        <img style={{ margin: '20px', width: '100%', height: 'auto' }} src={logo} alt="CampingDomaineLavoie" />
+                    <Link to={props.info!.companyWebsite}>
+                        <img style={{ margin: '20px', height: '100px' }} src={'/api/images/' + props.info!.companyLogoImageUid} alt="CampingDomaineLavoie" />
                     </Link>
                 </Grid2>
                 <Grid2 display="flex" justifyContent="center" alignItems="center" size={{ xs: 12, md: 10, lg: 8 }}>
@@ -85,11 +84,11 @@ export default function PublicReservation() {
                                 </Typography>
                                 <Typography>
                                     <strong>{i18next.t("PublicReservation.location") + ": "}</strong>
-                                    {reservation?.resource.name}
+                                    {reservation?.resource?.name}
                                 </Typography>
                                 <Typography>
                                     <strong>{i18next.t("PublicReservation.note") + ": "}</strong>
-                                    {reservation?.resource.note}
+                                    {reservation?.resource?.note}
                                 </Typography>
                                 <Typography>
                                     <strong>{i18next.t("PublicReservation.arrivalDate") + ": "}</strong>
@@ -118,12 +117,12 @@ export default function PublicReservation() {
                                 </Typography>
                                 <Typography>
                                     <Email sx={{ verticalAlign: "middle" }} />{" "}
-                                    <a href="mailto:info@campingdomainelavoie.com" style={{ textDecoration: "none" }}>
-                                        info@campingdomainelavoie.com
+                                    <a href={"mailto:" + props.info!.companyEmail} style={{ textDecoration: "none" }}>
+                                        {props.info!.companyEmail}
                                     </a>
                                 </Typography>
                                 <Typography>
-                                    <Phone sx={{ verticalAlign: "middle" }} /> 1 (418) 321-2315
+                                    <Phone sx={{ verticalAlign: "middle" }} /> {props.info!.companyPhone}
                                 </Typography>
                             </Box>
                         </Paper>

@@ -201,5 +201,5 @@ export const generateOrder = (orderBys: any) => {
   else {
     addOrder(orderBys);
   }
-  return '';
+  return orderClause;
 };

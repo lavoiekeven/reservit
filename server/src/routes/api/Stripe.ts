@@ -15,6 +15,7 @@ import moment from 'moment';
 import * as path from 'path';
 import Stripe from 'stripe';
 import configs from '../../config';
+import { replacePlaceholders } from '../../tools/DocumentEditor';
 
 
 
@@ -45,6 +46,9 @@ const paymentIntentSucceeded = async (paymentIntent: Stripe.PaymentIntent, clien
         start_date: reservationSession.start_date,
         end_date: reservationSession.end_date,
     }
+
+    if (reservationSession.approved_policy)
+        reservation.approved_policy = reservationSession.approved_policy;
 
     if (paymentIntent.metadata.line_items)
         reservation.line_items = JSON.parse(paymentIntent.metadata.line_items);
@@ -81,31 +85,20 @@ const invoiceCreated = async (invoice: Stripe.Invoice, client: PoolClient) => {
 
         const htmlFilePath = path.join(configs.workingDirectory, '/template/email_confirmation.html');
         let htmlContent = fs.readFileSync(htmlFilePath, 'utf-8');
-        let customerName = '';
-        if (reservation.customer)
-            customerName = reservation.customer.first_name + " " + reservation.customer.last_name;
 
-        htmlContent = htmlContent.replaceAll('[customer_name]', customerName);
-        htmlContent = htmlContent.replaceAll('[company_name]', configs.company.name);
-        htmlContent = htmlContent.replaceAll('[company_email]', configs.company.email);
-        htmlContent = htmlContent.replaceAll('[company_website]', configs.company.website);
-        htmlContent = htmlContent.replaceAll('[company_phone]', configs.company.phone);
-        htmlContent = htmlContent.replaceAll('[reservation_ref]', reservation.ref.toString());
-        htmlContent = htmlContent.replaceAll('[reservation_start_date]', moment(reservation.start_date).format("YYYY-MM-DD"));
-        htmlContent = htmlContent.replaceAll('[reservation_end_date]', moment(reservation.end_date).add(1, 'days').format("YYYY-MM-DD"));
-        htmlContent = htmlContent.replaceAll('[resource_name]', resource.name);
-        htmlContent = htmlContent.replaceAll('[resource_note]', resource.description);
-        htmlContent = htmlContent.replaceAll('[invoice_number]', reservation.invoice.number);
-        htmlContent = htmlContent.replaceAll('[invoice_url]', reservation.invoice.hosted_invoice_url);
+        htmlContent = replacePlaceholders(htmlContent, {
+            reservation: reservation,
+            resource: resource
+        });
 
         try {
-            sendHtmlMail(reservation.customer.email, configs.email.reservationSubject, htmlContent);
+            sendHtmlMail(reservation.customer.email, configs.fromDb.emailTemplates.reservationConfirmationSubjectText, htmlContent);
         } catch (err) { }
     }
 }
 
 router.get('/public_key', (req: Request, res: Response) => {
-    res.json({ publicKey: configs.stripe.publicKey });
+    res.json({ publicKey: configs.fromDb.stripe.publicKey });
 });
 
 router.post('/webhook', async (req, res) => {

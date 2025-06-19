@@ -38,6 +38,7 @@ export default {
     enableTestDataBase: () => { schemaName = "Reserv_test" },
     dropTestDataBase: async () => { await database.dropTestDataBase(); },
     init: () => database.validateDatabase(),
+    reloadConfigs: () => database.reloadConfigs(),
     getConnection: getConnection,
     reservations: new GenericDbModel<Reservation>('reservation'),
     reservationPaymentHistory: new GenericDbModel<PaymentHistory>('reservation_payment_history'),
@@ -50,5 +51,6 @@ export default {
     scheduleAvailabilities: new GenericDbModel<ScheduleAvailability>('schedule_availability'),
     gates: new GenericDbModel<Gate>('gate'),
     policies: new GenericDbModel<Policy>('policy'),
+    sytemConfigurations: new GenericDbModel<any>('system_configuration'), // 'any' because configuration can have different structures
     pool: pool,
 }

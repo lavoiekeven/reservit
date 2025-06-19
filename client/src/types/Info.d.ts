@@ -1,0 +1,13 @@
+import { ResourceType } from "./Resource"
+
+export interface Info {
+    reservationType: string,
+    reservationInfoMessage: string,
+    reservationBackgroundImageUid: string
+    availableResourceTypes: ResourceType[],
+    companyName: string,
+    companyEmail: string,
+    companyWebsite: string,
+    companyPhone: string
+    companyLogoImageUid: string,
+}

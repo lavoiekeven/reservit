@@ -1,4 +1,4 @@
-import { Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, Grid, MenuItem, TextField, Typography } from '@mui/material';
+import { Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, Grid, MenuItem, Radio, TextField, Typography } from '@mui/material';
 import i18next from 'i18next';
 import React, { useState } from 'react';
 import request from '../../../../helpers/myAxios';
@@ -84,6 +84,12 @@ const SellingModelEditorModal = (props: Props) => {
     }
 
     const handleSubmit = (e: React.FormEvent | null) => {
+
+        if (formData.require_full_weekend_booking && !formData.weekend_price) {
+            notify.error(i18next.t('SellingModelEditor.msgWeekendPriceRequired'));
+            return;
+        }
+
         const pricingModel: PricingModel = {
             ...formData
         };
@@ -145,8 +151,30 @@ const SellingModelEditorModal = (props: Props) => {
         setFormData(newFormData);
     }
 
-    const handleActiveChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const newFormData: any = { ...formData, allow_online_reservation: e.target.checked };
+    const handleCheckChange = (key: string, e: React.ChangeEvent<HTMLInputElement>) => {
+
+        const newFormData: any = { ...formData };
+
+        switch (key) {
+            case 'no_require_weekend':
+                newFormData.require_weekend_pair_booking = false;
+                newFormData.require_full_weekend_booking = false;
+                break;
+            case 'require_weekend_pair_booking':
+                newFormData[key] = e.target.checked;
+                if (e.target.checked)
+                    newFormData.require_full_weekend_booking = false;
+                break;
+            case 'require_full_weekend_booking':
+                newFormData[key] = e.target.checked;
+                if (e.target.checked)
+                    newFormData.require_weekend_pair_booking = false;
+                break;
+            case 'allow_online_reservation':
+                newFormData[key] = e.target.checked;
+                break;
+        }
+
         setFormData(newFormData);
     }
 
@@ -169,17 +197,17 @@ const SellingModelEditorModal = (props: Props) => {
                             </Grid>
                             <Grid item xs={12}>
                                 <TextField id="name" fullWidth label={i18next.t('SellingModelEditor.name')} size='small'
-                                    value={formData.name} onChange={handleChange} variant="filled" required error={isError('name')} />
+                                    value={formData.name} onChange={handleChange} variant="outlined" required error={isError('name')} />
                             </Grid>
                             <Grid item xs={12}>
                                 <TextField name="type" fullWidth label={i18next.t('SellingModelEditor.sellingScheduleType')} size='small'
-                                    value={formData.type} onChange={handleChange} select variant='filled'>
+                                    value={formData.type} onChange={handleChange} select variant='outlined'>
                                     <MenuItem key='daily' value='daily'>{i18next.t('SellingSchedule.daily')}</MenuItem>
                                 </TextField>
                             </Grid>
                             <Grid item xs={12}>
                                 <TextField id="description" fullWidth label={i18next.t('SellingModelEditor.description')} size='small' multiline
-                                    rows={2} value={formData.description} onChange={handleChange} variant="filled" />
+                                    rows={2} value={formData.description} onChange={handleChange} variant="outlined" />
                             </Grid>
 
                             <Grid item xs={12}>
@@ -191,7 +219,9 @@ const SellingModelEditorModal = (props: Props) => {
                             </Grid>
 
                             <Grid item xs={12}>
-                                <FormControlLabel control={<Checkbox checked={formData.allow_online_reservation} onChange={handleActiveChange} size='small' />} label={i18next.t('SellingModelEditor.allowOnlineReservation')} />
+                                <FormControlLabel control={<Checkbox checked={formData.allow_online_reservation}
+                                    onChange={(e) => handleCheckChange('allow_online_reservation', e)} size='small' />}
+                                    label={i18next.t('SellingModelEditor.allowOnlineReservation')} />
                             </Grid>
                             <Grid item xs={6}>
                                 <DatePicker label={i18next.t('SellingSchedule.startDate')}
@@ -217,11 +247,31 @@ const SellingModelEditorModal = (props: Props) => {
                         </Grid>
                         <Grid item xs={12}>
                             <TextField id="default_unit_price" fullWidth label={i18next.t('SellingModelEditor.basePrice')} size='small'
-                                value={formData.default_unit_price} onChange={handleChange} variant="filled" />
+                                value={formData.default_unit_price} onChange={handleChange} variant="outlined" />
                         </Grid>
                         <Grid item xs={12}>
-                            <VariablePricePicker custom_unit_prices={formData.custom_unit_prices} onChange={(newPrices) => handleTypedDataChange('custom_unit_prices', newPrices)} />
+
                         </Grid>
+                        <Grid item xs={12}>
+                            <Box sx={{ borderRadius: 1, border: '1px solid #ccc', p: 1 }}>
+                                <FormControlLabel control={<Radio checked={(!formData.require_weekend_pair_booking && !formData.require_full_weekend_booking)}
+                                    onChange={(e) => handleCheckChange('no_require_weekend', e)} size='small' />}
+                                    label={i18next.t('SellingModelEditor.weekendAsNormalDay')} />
+                                <FormControlLabel control={<Radio checked={formData.require_weekend_pair_booking}
+                                    onChange={(e) => handleCheckChange('require_weekend_pair_booking', e)} size='small' />}
+                                    label={i18next.t('SellingModelEditor.requireWeekendPairBooking')} />
+                                <FormControlLabel control={<Radio checked={formData.require_full_weekend_booking}
+                                    onChange={(e) => handleCheckChange('require_full_weekend_booking', e)} size='small' />}
+                                    label={i18next.t('SellingModelEditor.requireFullWeekendBooking')} />
+                                <Box sx={{ pl: 2 }}>
+                                    <TextField disabled={!formData.require_full_weekend_booking} id="weekend_price" fullWidth label={i18next.t('SellingModelEditor.weekendPrice')} size='small'
+                                        value={formData.weekend_price} onChange={handleChange} variant="outlined" />
+                                </Box>
+                            </Box>
+                        </Grid>
+                        {/*<Grid item xs={12}>
+                            <VariablePricePicker custom_unit_prices={formData.custom_unit_prices} onChange={(newPrices) => handleTypedDataChange('custom_unit_prices', newPrices)} />
+                        </Grid>*/}
                         <Grid item xs={12}>
                             <CustomFeesPicker customFees={formData.custom_fees} onChange={(newCustomFees) => handleTypedDataChange('custom_fees', newCustomFees)} />
                         </Grid>

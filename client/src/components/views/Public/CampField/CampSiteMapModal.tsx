@@ -2,7 +2,7 @@ import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconBut
 import i18next from 'i18next';
 import React from 'react';
 
-import map from '../images/campsite_map.png'; // Import using relative path
+import map from '../../../../images/campsite_map.png'; // Import using relative path
 import { Trans } from 'react-i18next';
 import { TransformComponent, TransformWrapper, useControls } from 'react-zoom-pan-pinch';
 

@@ -27,7 +27,7 @@ const notifyNewReservations = async () => {
             }
         }
 
-        sendMail(configs.company.email, title, msg);
+        sendMail(configs.fromDb.company.email, title, msg);
     }
     catch (err: any) {
         logger.error(err);

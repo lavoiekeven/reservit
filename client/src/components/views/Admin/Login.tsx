@@ -8,13 +8,13 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import request from '../../../helpers/myAxios';
 import { isUserLoggedIn } from '../../../helpers/session';
 
-import background from '../../../images/background.png'; // Import using relative path
-
 import { Trans } from 'react-i18next';
 import i18next from '../../../i18n';
+import { Info } from '../../../types/Info';
 
 interface LoginProps extends ReactCookieProps {
-    onLogin: (user: any, token: string, expiresIn: number) => void
+    onLogin: (user: any, token: string, expiresIn: number) => void,
+    info?: Info | null
 }
 
 const Login = (props: LoginProps) => {
@@ -57,7 +57,7 @@ const Login = (props: LoginProps) => {
             position: 'absolute',
             width: '100%',
             height: '100%',
-            backgroundImage: `url(${background})`,
+            backgroundImage: `url('/api/images/${props.info?.reservationBackgroundImageUid}')`,
             backgroundPosition: 'center',
             backgroundSize: 'cover',
             backgroundRepeat: 'no-repeat'

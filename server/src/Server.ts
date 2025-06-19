@@ -13,13 +13,16 @@ import BaseRouter from './routes';
 import logger from './tools/Logger';
 import { User } from './types/User';
 
+const fileUpload = require('express-fileupload');
+
 const requestIp = require('request-ip');
 
 
 declare global {
     namespace Express {
         interface Request {
-            token_user?: User
+            token_user?: User,
+            files: any
         }
     }
 }
@@ -33,6 +36,8 @@ app.use(requestIp.mw());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+
+app.use(fileUpload());
 
 logger.info('NODE_ENV: ' + process.env.NODE_ENV);
 console.log('NODE_ENV: ' + process.env.NODE_ENV);

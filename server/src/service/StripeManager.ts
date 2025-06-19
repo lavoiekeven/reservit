@@ -6,7 +6,7 @@ import configs from '../config';
 import { create } from 'lodash';
 import { createLineItems } from '../tools/InvoiceCreator';
 
-const stripe = new Stripe(configs.stripe.privateKey);
+const stripe = new Stripe(configs.fromDb.stripe.privateKey);
 export let endpoint: Stripe.WebhookEndpoint | null = null;
 
 const createWebhook = async () => {
@@ -15,7 +15,7 @@ const createWebhook = async () => {
     const webhookEndpoints = await stripe.webhookEndpoints.list({});
     for (let webhook of webhookEndpoints.data) {
         webhookFound
-        if (webhook.url === configs.stripe.webhookUrl)
+        if (webhook.url === configs.fromDb.stripe.webhookUrl)
             endpoint = webhook;
         else if (webhook.url.includes('ngrok'))
             await stripe.webhookEndpoints.del(webhook.id);
@@ -23,7 +23,7 @@ const createWebhook = async () => {
 
     if (!endpoint) {
         endpoint = await stripe.webhookEndpoints.create({
-            url: configs.stripe.webhookUrl,
+            url: configs.fromDb.stripe.webhookUrl,
             enabled_events: [
                 'payment_intent.payment_failed',
                 'payment_intent.succeeded',

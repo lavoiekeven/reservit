@@ -7,7 +7,7 @@ import logger from '../tools/Logger';
 import moment from 'moment';
 import { PoolClient } from 'pg';
 
-const init = async () => {
+export const init = async () => {
     let client: null | PoolClient = null;
     try {
         client = await db.getConnection();
@@ -28,8 +28,6 @@ const init = async () => {
             client.release();
     }
 }
-
-init();
 
 export const updateResourceSchedules = async (resource_id: string, client: PoolClient): Promise<boolean> => {
 

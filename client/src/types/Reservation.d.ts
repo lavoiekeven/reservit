@@ -85,7 +85,8 @@ export interface Reservation extends Schedule {
     stripe_session_id?: string,
     status: ReservationStatus,
     creation_date?: Date,
-    team_id?: string
+    team_id?: string,
+    approved_policy?: string
 }
 
 export interface ReservationSession extends Schedule {
@@ -99,5 +100,11 @@ export interface ReservationSession extends Schedule {
     stripe_session_id?: string,
     expiration_date: Date,
     creation_date?: Date,
-    policy?: Policy
+    policy?: Policy,
+    approved_policy?: string
+}
+
+export interface ReservationAvailableResource extends Resource {
+    unitPrice: number,
+    schedule_pricing_model_id: String
 }

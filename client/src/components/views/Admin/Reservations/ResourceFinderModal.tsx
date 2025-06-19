@@ -13,7 +13,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import React from 'react';
 import { formatPrice, resourceToCampfield } from '../../../../helpers/ResourceConverter';
 import { ScheduleAvailability } from '../../../../types/ScheduleAvailability';
-import { getElectricityIcon, getSewersIcon, getWaterIcon } from '../../Public/CampFieldServiceIcon';
+import { getElectricityIcon, getSewersIcon, getWaterIcon } from '../../Public/CampField/CampFieldServiceIcon';
 import { Reservation } from '../../../../types/Reservation';
 
 import EventAvailableIcon from '@mui/icons-material/EventAvailable';

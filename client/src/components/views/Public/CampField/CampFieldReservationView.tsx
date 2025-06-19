@@ -1,32 +1,30 @@
 import i18next from 'i18next';
 import React, { useEffect, FocusEvent, useState } from 'react';
 
-import logo from '../../../images/logo-only1.png';
-
 import { Box, Button, Fab, IconButton, TextField, Typography } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import { DatePicker } from '@mui/x-date-pickers';
 import moment from 'moment';
-import request from '../../../helpers/myAxios';
-import { useNotify } from '../../Notify/NotifyProvider';
+import request from '../../../../helpers/myAxios';
+import { useNotify } from '../../../Notify/NotifyProvider';
 
 import SearchIcon from '@mui/icons-material/Search';
-import { CampField } from '../../../types/CampField';
+import { CampField } from '../../../../types/CampField';
 
 import { Link } from 'react-router-dom';
-import { ReservationSession } from '../../../types/Reservation';
-import CampFieldReservationModal from './CampFieldReservationModal';
+import { ReservationSession } from '../../../../types/Reservation';
+import PublicReservationModal from '../PublicReservationModal';
 import { getElectricityIcon, getSewersIcon, getWaterIcon } from './CampFieldServiceIcon';
 
 import MapIcon from '@mui/icons-material/Map';
-import CampSiteMapModal from '../../CampSiteMapModal';
+import CampSiteMapModal from './CampSiteMapModal';
 
-import background from '../../../images/background2.png';
-import { formatPrice } from '../../../helpers/ResourceConverter';
+import { formatPrice } from '../../../../helpers/ResourceConverter';
 import { useTranslation } from 'react-i18next';
 
 import WarningIcon from '@mui/icons-material/Warning';
 import InfoIcon from '@mui/icons-material/Info';
+import { Info } from '../../../../types/Info';
 
 
 const rvSizes = [{ value: 8, label: "8 pi. (2,4 m)" },
@@ -73,7 +71,7 @@ const rvSizes = [{ value: 8, label: "8 pi. (2,4 m)" },
 { value: 49, label: "49 pi. (14,9 m)" },
 { value: 50, label: "50pi. (15,2 m)" }];
 
-export default function PublicReservation() {
+export default function PublicReservation(props: { info: Info }) {
 
     /*const screenSize = useScreenSize();
     const confirm = useConfirm();*/
@@ -148,7 +146,7 @@ export default function PublicReservation() {
         else {
             let params = { type: 'campingField', arrivalDate, serviceType, sleepCount, rvType, rvLength };
 
-            request().get('/api/campingfield', { params }).then((res) => {
+            request().get('/api/public', { params }).then((res) => {
                 if (res.data.length === 0)
                     notify.info(i18next.t('PublicReservation.msgNoCampingFieldFound'));
 
@@ -163,9 +161,9 @@ export default function PublicReservation() {
         }
     }
     const handleLock = (campField: CampField) => {
-        let body = { arrivalDate, serviceType, sleepCount, rvType, rvLength, campField };
+        let body = { arrivalDate, serviceType, sleepCount, rvType, rvLength, resourceId: campField.id, pricingModelId: campField.schedule_pricing_model_id };
 
-        request().post('/api/campingfield/lock/' + campField.id, body).then((res) => {
+        request().post('/api/public/lock/' + campField.id, body).then((res) => {
             setReservationSession({ ...res.data, resource: campField });
         }).catch((err) => {
             notify.error(i18next.t('PublicReservation.msgLockFailed'));
@@ -199,7 +197,7 @@ export default function PublicReservation() {
             /*position: 'absolute',*/
             width: '100%',
             height: '100%',
-            backgroundImage: `url(${background})`,
+            backgroundImage: `url('/api/images/${props.info.reservationBackgroundImageUid}')`,
             backgroundPosition: 'center',
             backgroundSize: 'cover',
             backgroundRepeat: 'no-repeat',
@@ -207,8 +205,8 @@ export default function PublicReservation() {
         }}>
             <Grid container>
                 <Grid size={{ xs: 2, lg: 2 }} sx={{ maxWidth: { xs: 150, md: 300 } }} justifyContent="center" alignItems="center">
-                    <Link to="https://campingdomainelavoie.com/">
-                        <img style={{ marginTop: '20px', marginLeft: '20px', width: '100%', height: 'auto' }} src={logo} alt="CampingDomaineLavoie" />
+                    <Link to={props.info.companyWebsite}>
+                        <img style={{ marginTop: '20px', marginLeft: '20px', height: '100px' }} src={'/api/images/' + props.info.companyLogoImageUid} alt="CampingDomaineLavoie" />
                     </Link>
                 </Grid>
                 <Grid display="flex" justifyContent="center" alignItems="center" size={{ xs: 10, lg: 8 }}>
@@ -292,7 +290,7 @@ export default function PublicReservation() {
 
             </Box >
             <CampSiteMapModal open={showMap} onAbort={() => { setShowMap(false); }} />
-            <CampFieldReservationModal open={reservationSession != null ? true : false} reservationSession={reservationSession}
+            <PublicReservationModal open={reservationSession != null ? true : false} reservationSession={reservationSession}
                 onAbort={() => { setReservationSession(null); }} />
             <Fab disableRipple={true} disableFocusRipple={true} variant="extended" size="small" sx={{ position: 'absolute', left: '10px', bottom: '10px' }}>
                 CITQ: 627581

@@ -248,13 +248,16 @@
         "reservations": "Réservations"
     },
     "PublicReservation": {
+        "allTypes": "Tous",
         "adultCount": "Nombre d'adultes",
         "arrivalDate": "Date d'arrivée",
         "childCount": "Nombre d'enfants",
         "customerInfo": "Information du client",
         "duration": "Durée",
+        "dayCount": "Nombre de jours",
         "electricity": "Électricité",
         "email": "Courriel",
+        "endDate": "Date du retour",
         "firstName": "Prénom",
         "lastName": "Nom",
         "leavingDate": "Date du départ",
@@ -284,6 +287,7 @@
         "reserve": "Réserver",
         "resourceName": "Nom",
         "reservationDetails": "Détails de la réservation",
+        "resourceType": "Type",
         "rvLength": "Longeur de l'équipement",
         "rvLength15": "Plus petit ou égale à 15 pi. (4.6 m. ou -)",
         "rvLength25": "Entre 16 et 25 pi. (4.9 m. <-> 7.6 m.)",
@@ -300,6 +304,7 @@
         "service3": "3 services (Eau-Électr.-Égouts)",
         "services": "Services",
         "sleepCount": "Nombre de nuitées",
+        "startDate": "Date de début",
         "title": "Réservation",
         "titleCheckout": "Réservation",
         "totalPrice": "Prix total",
@@ -312,7 +317,7 @@
         "consent": "J'ai pris connaissance de ces politiques.",
         "sewer": "Égouts",
         "water": "Eau",
-        "unitPrice": "Prix/nuitée",
+        "unitPrice": "Prix / jour",
         "sitePlan": "Plan du site"
     },
     "ReservationEditorModal": {
@@ -363,6 +368,7 @@
     },
     "ResourceEditor": {
         "description": "Description",
+        "product_description": "Description du produit (Format markdown)",
         "general": "Informations",
         "limitations": "Limitations",
         "msgNoSpecification": "Aucune spécification nécessaire",
@@ -402,6 +408,10 @@
         "trailer": "Roulotte"
     },
     "SellingModelEditor": {
+        "weekendAsNormalDay": "Fin de semaine comme jour normal",
+        "requireWeekendPairBooking": "Minimum de 2 jours de réservation la fin de semaine (Vendredi/Samedi/Dimanche)",
+        "requireFullWeekendBooking": "Réservation de fin de semaine complète (Samedi et Dimanche)",
+        "weekendPrice": "Prix de fin de semaine",
         "allowOnlineReservation": "Permettre la réservation en ligne",
         "basePrice": "Prix de base",
         "customFees": "Frais additionnels",
@@ -426,7 +436,8 @@
         "fixedPrice": "Fixe ($)",
         "ratioPrice": "Pourcentage (%)",
         "value": "valeur",
-        "fillAllFields": "Tous les champs doivent être remplis"
+        "fillAllFields": "Tous les champs doivent être remplis",
+        "msgWeekendPriceRequired": "Le prix de fin de semaine est requis si le modèle de vente est actif durant la fin de semaine."
     },
     "SellingModelView": {
         "activeDates": "Date d'activation",

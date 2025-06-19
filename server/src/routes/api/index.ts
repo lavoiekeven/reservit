@@ -8,9 +8,11 @@ import Resource from './Resource'
 import ResourceType from './ResourceType'
 import Schedule from './Schedule'
 import PricingModel from './PricingModel'
-import CampingField from './CampingField'
+import Public from './Public'
 import Stripe from './Stripe';
 import Policy from './Policy';
+import Image from './Image';
+import Configuration from './Configuration';
 
 const router = Router();
 
@@ -20,11 +22,13 @@ router.use('/user', User);
 router.use('/gate', Gate);
 router.use('/reservation', Reservation);
 router.use('/resource', Resource);
-router.use('/campingfield', CampingField);
 router.use('/resourcetype', ResourceType);
 router.use('/schedule', Schedule);
 router.use('/pricingmodel', PricingModel);
 router.use('/stripe', Stripe);
 router.use('/policy', Policy);
+router.use('/public', Public);
+router.use('/image', Image);
+router.use('/configuration', Configuration);
 
 export default router;

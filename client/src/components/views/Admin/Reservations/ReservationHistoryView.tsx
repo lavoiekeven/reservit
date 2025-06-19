@@ -87,7 +87,7 @@ function ReservationHistoryView(props: ReservationHistoryView) {
 
         setColDefs([
             { headerName: i18next.t('ReservationView.creationDate'), valueGetter: p => moment(p.data?.creation_date).format('YYYY-MM-DD') },
-            { headerName: i18next.t('ReservationView.resource_name'), valueGetter: p => p.data?.resource.name },
+            { headerName: i18next.t('ReservationView.resource_name'), valueGetter: p => p.data?.resource?.name },
             { headerName: i18next.t('ReservationView.first_name'), valueGetter: p => p.data?.customer.first_name },
             { headerName: i18next.t('ReservationView.last_name'), valueGetter: p => p.data?.customer.last_name, flex: 1 },
             { headerName: i18next.t('ReservationView.email'), valueGetter: p => p.data?.customer.email, width: 210 },

@@ -1,9 +1,15 @@
+import configs from './config';
+
 import app from './Server';
 import logger from './tools/Logger';
 import db from './db'
 import * as notificationManager from './service/NotificationManager';
+import { PoolClient } from 'pg';
+import * as scheduleManager from './service/ScheduleManager'
 
-db.init().then(() => {
+
+db.init().then(async () => {
+    await scheduleManager.init();
     notificationManager.init();
     // Start the server
     const port = Number(process.env.PORT || 10000);

@@ -2,6 +2,25 @@ import db, { schemaName } from '.';
 import log from '../tools/Logger';
 import { PoolClient } from 'pg';
 import { cryptPassword } from '../tools/PasswordTool';
+import configs from '../config';
+
+export const reloadConfigs = async () => {
+  let client: null | PoolClient = null;
+  try {
+    client = await db.getConnection();
+    var conf = await db.sytemConfigurations.findOne({}, client);
+
+    if (conf && conf.value)
+      configs.fromDb = conf.value;
+  }
+  catch (err: any) {
+    console.error("Error loading configurations:", err);
+    throw err;
+  } finally {
+    if (client)
+      client.release();
+  }
+}
 
 ///////////////////////////////////////////////////////////////////////////////
 ///
@@ -53,6 +72,18 @@ export const validateDatabase = async () => {
       `ALTER TABLE ${schemaName}.resource ADD COLUMN IF NOT EXISTS allow_online_reservation bool NOT NULL DEFAULT true`
     );
 
+    await client.query(
+      `ALTER TABLE ${schemaName}.resource ADD COLUMN IF NOT EXISTS note TEXT`
+    );
+
+    await client.query(
+      `ALTER TABLE ${schemaName}.resource ADD COLUMN IF NOT EXISTS image_uids JSON`
+    );
+
+    await client.query(
+      `ALTER TABLE ${schemaName}.resource ADD COLUMN IF NOT EXISTS product_description TEXT`
+    );
+
     // TABLE schedule_availability
     await client.query(
       `CREATE TABLE IF NOT EXISTS ${schemaName}.schedule_availability(id TEXT DEFAULT uuid_generate_v4(), start_date timestamp NOT NULL, 
@@ -71,6 +102,10 @@ export const validateDatabase = async () => {
 
     await client.query(
       `ALTER TABLE ${schemaName}.reservation ADD COLUMN IF NOT EXISTS payment_mode TEXT NOT NULL DEFAULT 'auto'`
+    );
+
+    await client.query(
+      `ALTER TABLE ${schemaName}.reservation ADD COLUMN IF NOT EXISTS approved_policy TEXT`
     );
 
     // TABLE reservation_payment_history
@@ -94,6 +129,10 @@ export const validateDatabase = async () => {
       expiration_date timestamp, pricing_model_id TEXT,stripe_session_id TEXT, creation_date timestamp NOT NULL DEFAULT NOW())`
     );
 
+    await client.query(
+      `ALTER TABLE ${schemaName}.reservation_session ADD COLUMN IF NOT EXISTS approved_policy TEXT`
+    );
+
     // TABLE PricingModel
     await client.query(
       `CREATE TABLE IF NOT EXISTS ${schemaName}.pricing_model(id TEXT DEFAULT uuid_generate_v4(), name text NOT NULL, description text,
@@ -107,9 +146,31 @@ export const validateDatabase = async () => {
     );
 
     await client.query(
+      `ALTER TABLE ${schemaName}.pricing_model ADD COLUMN IF NOT EXISTS require_weekend_pair_booking bool default false`
+    );
+
+    await client.query(
+      `ALTER TABLE ${schemaName}.pricing_model ADD COLUMN IF NOT EXISTS require_full_weekend_booking bool default false`
+    );
+
+    await client.query(
+      `ALTER TABLE ${schemaName}.pricing_model ADD COLUMN IF NOT EXISTS weekend_price numeric default 0`
+    );
+
+    await client.query(
       `CREATE TABLE IF NOT EXISTS ${schemaName}.policy(id TEXT DEFAULT uuid_generate_v4(), name text NOT NULL, description text,
       markdown_content json, creation_date timestamp NOT NULL DEFAULT NOW())`
     );
+
+    await client.query(
+      `DROP TABLE IF EXISTS ${schemaName}.configuration`
+    );
+
+    await client.query(
+      `CREATE TABLE IF NOT EXISTS ${schemaName}.system_configuration(id TEXT DEFAULT uuid_generate_v4(), value JSON)`
+    );
+
+    await reloadConfigs();
   }
   catch (err) {
     log.error('validateDatabase: exception - ' + err.stack);

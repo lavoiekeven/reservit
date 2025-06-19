@@ -71,13 +71,16 @@ export interface Resource {
     id?: string,
     name: string,
     description: string,
+    product_description?: string,
     resource_type_id: string,
     active: boolean,
     pricing_model_ids: string | string[],
     specs: { [x: string]: Data }
     creation_date?: Date,
     team_id?: string,
-    allow_online_reservation?: boolean
+    allow_online_reservation?: boolean,
+    note?: string,
+    image_uids?: string[]
 }
 
 export interface DataModel {

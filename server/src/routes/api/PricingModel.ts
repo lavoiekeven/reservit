@@ -48,6 +48,13 @@ router.post('/', authenticateJWT, async (req: Request, res: Response) => {
         client = await db.getConnection();
         await client.query('BEGIN');
 
+        if (pricingModel.require_weekend_pair_booking == null)
+            delete pricingModel.require_weekend_pair_booking;
+        if (pricingModel.require_full_weekend_booking == null)
+            delete pricingModel.require_full_weekend_booking;
+        if (pricingModel.weekend_price == null)
+            delete pricingModel.weekend_price;
+
         if (pricingModel.id) {
             let sqlRes = await db.pricingModels.update(pricingModel, { id: pricingModel.id }, client);
 

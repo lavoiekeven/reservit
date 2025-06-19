@@ -23,3 +23,5 @@ yarn-error.log*
 client/build/
 server/build/
 server/src/logs/
+server/src/public/images/98ec61a5-04a4-4011-ade1-af6f3398970f
+server/src/public/images/

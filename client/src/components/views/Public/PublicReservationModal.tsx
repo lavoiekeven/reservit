@@ -17,12 +17,13 @@ import {
 import { loadStripe } from '@stripe/stripe-js';
 import { CampField } from '../../../types/CampField';
 import useCountDownTimer from '../../hooks/useCountDownTimer';
-import { getElectricityIcon, getSewersIcon, getWaterIcon } from './CampFieldServiceIcon';
+import { getElectricityIcon, getSewersIcon, getWaterIcon } from './CampField/CampFieldServiceIcon';
 
 import CloseIcon from '@mui/icons-material/Close';
-import { formatPrice } from '../../../helpers/ResourceConverter';
 import Markdown from 'react-markdown';
-import { Policy } from '../../../types/PricingModel';
+import { formatPrice } from '../../../helpers/ResourceConverter';
+import { Info } from '../../../types/Info';
+import { replacePlaceholders } from '../../../helpers/DocumentEditor';
 
 
 export interface CheckoutFormProps {
@@ -47,7 +48,7 @@ const CheckoutForm = (props: CheckoutFormProps) => {
     const urlOrigin = window.location.origin;
 
     const fetchClientSecret = useCallback(() => {
-        return request().post('/api/campingfield/checkout', { reservationSession: props.reservationSession, customer: props.customer, redirectUrl: urlOrigin + "/completed" }).then((res) => {
+        return request().post('/api/public/checkout', { reservationSession: props.reservationSession, customer: props.customer, redirectUrl: urlOrigin + "/completed" }).then((res) => {
             return res.data.clientSecret;
         }).catch((err) => {
             throw err;
@@ -69,14 +70,15 @@ const CheckoutForm = (props: CheckoutFormProps) => {
     )
 }
 
-export interface CampFieldReservationModalProps {
+export interface PublicReservationModalProps {
     open?: boolean,
     onSave?: (object: Resource) => void,
     onAbort?: () => void,
     reservationSession: ReservationSession | null
+    info: Info
 }
 
-const CampFieldReservationModal = (props: CampFieldReservationModalProps) => {
+const PublicReservationModal = (props: PublicReservationModalProps) => {
 
     let emailInput = useRef<HTMLInputElement>(null);
     let firstNameInput = useRef<HTMLInputElement>(null);
@@ -135,8 +137,9 @@ const CampFieldReservationModal = (props: CampFieldReservationModalProps) => {
                     last_name: lastNameInput.current!.value,
                     phone: phoneInput.current!.value
                 });
-                if (props.reservationSession?.policy.markdown_content)
+                if (props.reservationSession?.policy?.markdown_content) {
                     setActiveScreen('consent');
+                }
                 else
                     setActiveScreen('pay');
             }
@@ -144,8 +147,14 @@ const CampFieldReservationModal = (props: CampFieldReservationModalProps) => {
         else if (activeScreen === 'consent') {
             if (!consent)
                 notify.error(i18next.t('PublicReservation.msgMustAcceptConsent'));
-            else
-                setActiveScreen('pay');
+            else {
+                request().post('/api/public/approvepolicy', {
+                    reservationSessionId: props.reservationSession?.id,
+                    policy: markdown_content
+                }).then((res) => {
+                    setActiveScreen('pay');
+                });
+            }
         }
     }
 
@@ -164,6 +173,13 @@ const CampFieldReservationModal = (props: CampFieldReservationModalProps) => {
     price *= sleepCount;
 
     let markdown_content = i18next.language === 'fr' ? props.reservationSession?.policy?.markdown_content.fr : props.reservationSession?.policy?.markdown_content.en;
+    if (activeScreen === 'consent' && markdown_content && customer && props.reservationSession) {
+        markdown_content = replacePlaceholders(markdown_content, {
+            reservationSession: { ...props.reservationSession, customer: customer },
+            resource: props.reservationSession?.resource as Resource,
+            info: props.info
+        });
+    }
 
     return (
         <Dialog open={props.open ? true : false} fullWidth maxWidth='md'>
@@ -193,13 +209,15 @@ const CampFieldReservationModal = (props: CampFieldReservationModalProps) => {
                         <Grid2 size={{ xs: 12, sm: 5 }} sx={{ border: 1, p: 1, borderRadius: 1 }}>
                             <Typography variant='h6' sx={{ borderBottom: 1 }}>{i18next.t('PublicReservation.reservationDetails')}</Typography>
                             <Typography variant='body1' sx={{ pt: 1 }}>{i18next.t('PublicReservation.resourceName') + " : " + campField?.name}</Typography>
-                            <Typography variant='body1' sx={{ pt: 1 }}>{i18next.t('PublicReservation.arrivalDate') + " : " + startDate}</Typography>
-                            <Typography variant='body1' sx={{ pt: 1 }}>{i18next.t('PublicReservation.leavingDate') + " : " + endDate}</Typography>
-                            <Typography variant='body1' sx={{ pt: 1 }}>{i18next.t('PublicReservation.sleepCount') + " : " + sleepCount}</Typography>
-                            <Typography display='inline' variant='body1' sx={{ pt: 1 }}>{i18next.t('PublicReservation.services') + " : "}</Typography>
-                            {getElectricityIcon(campField)}
-                            {getWaterIcon(campField)}
-                            {getSewersIcon(campField)}
+                            <Typography variant='body1' sx={{ pt: 1 }}>{i18next.t(props.info.reservationType === 'campingField' ? 'PublicReservation.arrivalDate' : 'PublicReservation.startDate') + " : " + startDate}</Typography>
+                            <Typography variant='body1' sx={{ pt: 1 }}>{i18next.t(props.info.reservationType === 'campingField' ? 'PublicReservation.leavingDate' : 'PublicReservation.endDate') + " : " + endDate}</Typography>
+                            <Typography variant='body1' sx={{ pt: 1 }}>{i18next.t(props.info.reservationType === 'campingField' ? 'PublicReservation.sleepCount' : 'PublicReservation.dayCount') + " : " + sleepCount}</Typography>
+                            {props.info.reservationType === 'campingField' && [
+                                <Typography display='inline' variant='body1' sx={{ pt: 1 }}>{i18next.t('PublicReservation.services') + " : "}</Typography>,
+                                getElectricityIcon(campField),
+                                getWaterIcon(campField),
+                                getSewersIcon(campField)
+                            ]}
                             <Typography variant='body1' sx={{ pt: 1 }}>{i18next.t('PublicReservation.unitPrice') + " : " + formatPrice(campField?.unitPrice) + "$"}</Typography>
                             <Typography variant='body1' sx={{ pt: 1 }}>{i18next.t('PublicReservation.totalPrice') + " : " + formatPrice(price) + "$ +Taxes"}</Typography>
                         </Grid2>
@@ -236,4 +254,4 @@ const CampFieldReservationModal = (props: CampFieldReservationModalProps) => {
     )
 }
 
-export default CampFieldReservationModal
+export default PublicReservationModal

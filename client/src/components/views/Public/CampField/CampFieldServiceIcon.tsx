@@ -1,6 +1,6 @@
 import { Tooltip, Box, Typography } from "@mui/material";
 import i18next from "i18next";
-import { CampField } from "../../../types/CampField";
+import { CampField } from "../../../../types/CampField";
 
 import BoltIcon from '@mui/icons-material/Bolt';
 import WaterIcon from '@mui/icons-material/Water';

@@ -1,8 +1,9 @@
-import { Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, Grid, MenuItem, TextField, Typography } from '@mui/material';
+import { Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, Grid, IconButton, MenuItem, TextField, Typography } from '@mui/material';
 import i18next from 'i18next';
-import React, { useState } from 'react';
+import React, { ChangeEvent, useState } from 'react';
 import request from '../../../../helpers/myAxios';
 
+import DeleteIcon from '@mui/icons-material/Delete';
 import moment from 'moment';
 import { useEffect } from 'react';
 import { Trans } from 'react-i18next';
@@ -12,6 +13,101 @@ import { Data, DataModel, Resource, ResourceType } from '../../../../types/Resou
 import { useNotify } from '../../../Notify/NotifyProvider';
 import { DataEditor } from './DataEditor';
 import PricingModelPicker from './PricingModelPicker';
+import PublicProductDescriptionDialog from '../../Public/PublicProductDescriptionDialog';
+
+export interface MultipleImagePickerProps {
+    onChange: (images: string[]) => void,
+    imagesUids: string[]
+}
+
+const MultipleImagePicker = (props: MultipleImagePickerProps) => {
+
+    const handleUploadImage = (
+        e: ChangeEvent<HTMLInputElement>
+    ) => {
+        const file = e.target.files?.[0];
+        if (!file)
+            return;
+
+        const fdata = new FormData();
+        fdata.append('file', file);
+        request().post('/api/image', fdata, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            }
+        }).then((res) => {
+            if (res.data)
+                props.onChange([...props.imagesUids, res.data]);
+
+        }).catch((err) => {
+        });
+    }
+
+    const handleDelete = (index: number) => {
+        props.onChange(props.imagesUids.filter((_, i) => i !== index));
+    };
+
+    return (
+        <Box>
+            <Typography variant="h6" gutterBottom>
+                Select Images
+            </Typography>
+            <Button variant="contained" component="label">
+                Upload Images
+                <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    hidden
+                    onChange={handleUploadImage}
+                />
+            </Button>
+
+            <Box mt={2} sx={{
+                display: 'flex',
+                overflowX: 'auto',
+                gap: 2,
+                py: 1,
+                '&::-webkit-scrollbar': { height: 6 },
+                '&::-webkit-scrollbar-thumb': {
+                    backgroundColor: '#aaa',
+                    borderRadius: 3
+                }
+            }}>
+                {props.imagesUids.map((uid, index) => (
+                    <Box
+                        key={index}
+                        position="relative"
+                        width={100}
+                        height={100}
+                        sx={{ borderRadius: 2, overflow: 'hidden', boxShadow: 1 }}
+                    >
+                        <Box
+                            component="img"
+                            src={`/api/images/${uid}`}
+                            alt={`preview-${index}`}
+                            sx={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                        />
+                        <IconButton
+                            size="small"
+                            onClick={() => handleDelete(index)}
+                            sx={{
+                                position: 'absolute',
+                                top: 2,
+                                right: 2,
+                                backgroundColor: 'rgba(0,0,0,0.5)',
+                                color: 'white',
+                                '&:hover': { backgroundColor: 'rgba(0,0,0,0.7)' }
+                            }}
+                        >
+                            <DeleteIcon fontSize="small" />
+                        </IconButton>
+                    </Box>
+                ))}
+            </Box>
+        </Box>
+    );
+};
 
 export interface ResourcesEditorModalProps {
     open?: boolean,
@@ -28,41 +124,48 @@ const ResourcesEditorModal = (props: ResourcesEditorModalProps) => {
         id: '',
         name: '',
         description: '',
+        product_description: '',
         resource_type_id: '',
         active: true,
         specs: {},
-        pricing_model_ids: []
+        pricing_model_ids: [],
+        image_uids: []
     }
 
     const [errors, setErrors] = useState<string[]>([]);
+    const [showPreview, setShowPreview] = useState(false);
+
 
     const [formData, setFormData] = useState<Resource>(emptyFormData);
     const [selectedResourceType, setSelectedResourceType] = useState<ResourceType | null>(null);
 
     const isEdition = (props.editResource) ? true : false;
 
-    const loadResource = (resource: Resource) => {
-        if (resource.id) {
-            const resourceType = props.resourceTypes.find(item => item.id === resource.resource_type_id);
-            const specs = makeResourceDatas(resourceType);
-            const formData = { ...emptyFormData, ...resource };
-            //Adding possibly missing resource specification or remove deprecated ones.
-            formData.specs = {};
-            Object.keys(specs).forEach(key => {
-                if (resource.specs[key])
-                    formData.specs[key] = resource.specs[key];
-                else
-                    formData.specs[key] = specs[key];
-            })
-
-            setSelectedResourceType(resourceType ? resourceType : null);
-            setFormData(formData);
-        }
-    }
-
     useEffect(() => {
-        if (props.editResource)
-            loadResource(props.editResource);
+        if (props.editResource) {
+            const resource = props.editResource;
+
+            if (props.editResource.id) {
+                const resourceType = props.resourceTypes.find(item => item.id === resource.resource_type_id);
+                const specs = makeResourceDatas(resourceType);
+                const newFormData = { ...emptyFormData, ...resource };
+                //Adding possibly missing resource specification or remove deprecated ones.
+                newFormData.specs = {};
+                Object.keys(specs).forEach(key => {
+                    if (resource.specs[key])
+                        newFormData.specs[key] = resource.specs[key];
+                    else
+                        newFormData.specs[key] = specs[key];
+                })
+
+                if (!newFormData.image_uids)
+                    newFormData.image_uids = [];
+
+                setSelectedResourceType(resourceType ? resourceType : null);
+                setFormData(newFormData);
+            }
+        }
+
         else
             handleClear();
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -91,7 +194,6 @@ const ResourcesEditorModal = (props: ResourcesEditorModalProps) => {
         if (!formData.name)
             newErrors.push('name');
 
-
         if (newErrors.length) {
             setErrors(newErrors);
             return;
@@ -99,9 +201,9 @@ const ResourcesEditorModal = (props: ResourcesEditorModalProps) => {
 
         request().post('/api/resource', resourceToPost).then((res) => {
             let createdResource = resourceToPost;
-            if (!createdResource.id) {
+            if (!createdResource.id)
                 createdResource.id = res.data.id;
-            }
+
             if (props.onSave)
                 props.onSave(createdResource);
 
@@ -197,8 +299,11 @@ const ResourcesEditorModal = (props: ResourcesEditorModalProps) => {
                                 value={formData.name} onChange={handleChange} variant="filled" required error={isError('name', true)} />
                         </Grid>
                         <Grid item xs={12}>
-                            <TextField id="description" fullWidth label={i18next.t('ResourceEditor.description')} size='small' multiline
-                                rows={4} value={formData.description} onChange={handleChange} variant="filled" error={isError('description', true)} />
+                            <TextField id="description" fullWidth label={i18next.t('ResourceEditor.description')} size='small' value={formData.description} onChange={handleChange} variant="filled" error={isError('description', true)} />
+                        </Grid>
+                        <Grid item xs={12}>
+                            <TextField id="product_description" fullWidth label={i18next.t('ResourceEditor.product_description')} size='small' multiline
+                                rows={4} value={formData.product_description} onChange={handleChange} variant="filled" error={isError('product_description', true)} />
                         </Grid>
                         <Grid item xs={12}>
                             <TextField name="resource_type_id" value={formData.resource_type_id} label={i18next.t('ManageResourceView.resourceType')}
@@ -208,6 +313,9 @@ const ResourcesEditorModal = (props: ResourcesEditorModalProps) => {
                         </Grid>
                         <Grid item xs={12}>
                             <FormControlLabel control={<Checkbox checked={formData.allow_online_reservation} onChange={e => setFormData(prev => { return { ...prev, allow_online_reservation: e.target.checked } })} size='small' />} label={i18next.t('SellingModelEditor.allowOnlineReservation')} />
+                        </Grid>
+                        <Grid item xs={12}>
+                            <MultipleImagePicker imagesUids={formData.image_uids ?? []} onChange={(imageUids: string[]) => { setFormData(prev => { return { ...prev, image_uids: imageUids } }) }} />
                         </Grid>
                     </Grid>
                     <Grid item container xs={6} spacing={1}>
@@ -226,6 +334,10 @@ const ResourcesEditorModal = (props: ResourcesEditorModalProps) => {
                 </Grid>
             </DialogContent>
             <DialogActions>
+                <Button variant='outlined' color='primary' onClick={() => setShowPreview(true)}>
+                    {<Trans i18nKey='Buttons.preview' />}
+                </Button>
+                <Box sx={{ flexGrow: 1 }}></Box>
                 <Button variant='contained' color='primary' onClick={handleSubmit}>
                     {isEdition ? <Trans i18nKey='Buttons.edit' /> : <Trans i18nKey='Buttons.create' />}
                 </Button>
@@ -233,6 +345,7 @@ const ResourcesEditorModal = (props: ResourcesEditorModalProps) => {
                     <Trans i18nKey='Buttons.cancel' />
                 </Button>
             </DialogActions>
+            <PublicProductDescriptionDialog onClose={() => setShowPreview(false)} resource={showPreview ? formData : null} />
         </Dialog >
     )
 }
