@@ -264,7 +264,7 @@ router.get('/', async (req: Request, res: Response) => {
 });
 
 router.post('/lock:id(*)', async (req: Request, res: Response) => {
-    const { resourceId, pricingModelId, dayCount } = req.body;
+    let { resourceId, pricingModelId, dayCount, language } = req.body;
 
     const startDate = moment(req.body.startDate as string).startOf('day').toDate();
     const endDate = moment(req.body.startDate as string).subtract(1, 'days').endOf('day').add(parseInt(dayCount as string), 'days').toDate();
@@ -273,6 +273,31 @@ router.post('/lock:id(*)', async (req: Request, res: Response) => {
     try {
         client = await db.getConnection();
         await client.query('BEGIN');
+
+        let pricingModel: PricingModel = await db.pricingModels.findOne({ id: pricingModelId }, client);
+
+        if (pricingModel.require_weekend_pair_booking && dayCount < 2) {
+            if (moment(startDate).day() == 6) {
+                dayCount = 2;
+                endDate.setDate(endDate.getDate() + 1);
+            }
+            else if (moment(startDate).day() == 0) {
+                dayCount = 2;
+                startDate.setDate(startDate.getDate() - 1);
+            }
+        }
+
+        if (pricingModel.require_full_weekend_booking) {
+            if (moment(startDate).day() == 0) {
+                startDate.setDate(startDate.getDate() - 1);
+                dayCount++;
+            }
+
+            if (moment(endDate).day() == 6) {
+                endDate.setDate(endDate.getDate() + 1);
+                dayCount++;
+            }
+        }
 
         await db.reservationSessions.delete({ client_ip_address: requestIp.getClientIp(req) }, client);
 
@@ -290,16 +315,24 @@ router.post('/lock:id(*)', async (req: Request, res: Response) => {
                 expiration_date: moment().add(10, 'minutes').toDate(),
                 start_date: startDate,
                 end_date: endDate,
-                pricing_model_id: pricingModelId
+                pricing_model_id: pricingModelId,
+
+                language: language || 'fr',
+                search_params: req.body
             };
 
-            let newReservationSessions = await db.reservationSessions.insert(reservationSession, client);
+            let newReservationSession = await db.reservationSessions.insert(reservationSession, client);
 
-            let pricingModel: PricingModel = await db.pricingModels.findOne({ id: reservationSession.pricing_model_id }, client);
             if (pricingModel)
-                newReservationSessions.policy = await db.policies.findOne({ id: pricingModel.policy_id }, client);
+                newReservationSession.policy = await db.policies.findOne({ id: pricingModel.policy_id }, client);
 
-            res.status(StatusCodes.OK).json(newReservationSessions);
+            var quantity = moment(reservationSession.end_date).diff(moment(reservationSession.start_date), 'days');
+            quantity++;
+
+            newReservationSession.line_items = createLineItems(pricingModel, reservationSession.start_date, quantity);
+            newReservationSession.pricing_model = pricingModel;
+
+            res.status(StatusCodes.OK).json(newReservationSession);
         }
         else
             res.status(StatusCodes.CONFLICT).json({ error: 'This camp field is already reserved' });
@@ -360,9 +393,7 @@ router.post('/checkout', async (req: Request, res: Response) => {
 
         let pricingModel = await db.pricingModels.findOne({ id: reservationSession.pricing_model_id }, client);
 
-        let lineItems = createLineItems(pricingModel, quantity);
-
-        let session = await myStripe.createCampFieldSession(customer, redirectUrl, pricingModel, quantity, reservationSession);
+        let [session, line_items] = await myStripe.createSession(customer, redirectUrl, pricingModel, reservationSession.start_date, quantity, reservationSession);
         reservationSession.stripe_session_id = session.id;
         reservationSession.customer = customer;
 

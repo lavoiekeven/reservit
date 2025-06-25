@@ -161,7 +161,16 @@ export default function PublicReservation(props: { info: Info }) {
         }
     }
     const handleLock = (campField: CampField) => {
-        let body = { arrivalDate, serviceType, sleepCount, rvType, rvLength, resourceId: campField.id, pricingModelId: campField.schedule_pricing_model_id };
+        let body = {
+            startDate: arrivalDate,
+            dayCount: sleepCount,
+            serviceType,
+            rvType,
+            rvLength,
+            resourceId: campField.id,
+            pricingModelId: campField.schedule_pricing_model_id,
+            language: i18next.language
+        };
 
         request().post('/api/public/lock/' + campField.id, body).then((res) => {
             setReservationSession({ ...res.data, resource: campField });
@@ -291,7 +300,7 @@ export default function PublicReservation(props: { info: Info }) {
             </Box >
             <CampSiteMapModal open={showMap} onAbort={() => { setShowMap(false); }} />
             <PublicReservationModal open={reservationSession != null ? true : false} reservationSession={reservationSession}
-                onAbort={() => { setReservationSession(null); }} />
+                onAbort={() => { setReservationSession(null); }} info={props.info} />
             <Fab disableRipple={true} disableFocusRipple={true} variant="extended" size="small" sx={{ position: 'absolute', left: '10px', bottom: '10px' }}>
                 CITQ: 627581
             </Fab>

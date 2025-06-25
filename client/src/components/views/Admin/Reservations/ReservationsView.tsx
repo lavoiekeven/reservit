@@ -87,7 +87,7 @@ function ReservationView() {
                 <Box sx={{ display: 'flex', pb: 1, width: '100%' }}>
                     <TextField name="resource_type_id" value={selectedResourceTypeId} label={i18next.t('ManageResourceView.resourceType')}
                         onChange={handleTypeChange} select size='small' sx={{ width: 400 }}>
-                        {<MenuItem key={'empty'} value={''}>N/A</MenuItem>}
+                        {<MenuItem key={'empty'} value={''}>{i18next.t('ManageResourceView.all')}</MenuItem>}
                         {data.resourceTypes.map(item => { return <MenuItem key={item.id} value={item.id?.toString()}>{item.name}</MenuItem> })}
                     </TextField>
                     <Box style={{ flexGrow: 1 }} />

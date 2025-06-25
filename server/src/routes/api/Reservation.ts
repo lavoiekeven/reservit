@@ -41,7 +41,7 @@ router.get('/invoice', authenticateJWT, async (req: Request, res: Response) => {
 
         let invoice: any = {};
         if (pricingModel) {
-            invoice = makeInvoice(pricingModel, duration, paymentStatus, paymentDeposit);
+            invoice = makeInvoice(pricingModel, startDate.toDate(), duration, paymentStatus, paymentDeposit);
             res.json(invoice);
         }
         else

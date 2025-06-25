@@ -13,6 +13,7 @@ import Stripe from './Stripe';
 import Policy from './Policy';
 import Image from './Image';
 import Configuration from './Configuration';
+import Notification from './Notification';
 
 const router = Router();
 
@@ -30,5 +31,6 @@ router.use('/policy', Policy);
 router.use('/public', Public);
 router.use('/image', Image);
 router.use('/configuration', Configuration);
+router.use('/notification', Notification);
 
 export default router;

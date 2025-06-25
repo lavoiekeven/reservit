@@ -1,4 +1,4 @@
-import { Policy } from "./PricingModel";
+import { Policy, PricingModel } from "./PricingModel";
 import { Resource } from "./Resource";
 import { Schedule } from "./ScheduleAvailability";
 
@@ -86,7 +86,9 @@ export interface Reservation extends Schedule {
     status: ReservationStatus,
     creation_date?: Date,
     team_id?: string,
-    approved_policy?: string
+    approved_policy?: string,
+    language?: string,
+    search_params?: any
 }
 
 export interface ReservationSession extends Schedule {
@@ -96,12 +98,16 @@ export interface ReservationSession extends Schedule {
     resource?: Resource,
     customer?: Customer,
     pricing_model_id: string,
+    pricing_model?: PricingModel,
     client_ip_address: string,
     stripe_session_id?: string,
     expiration_date: Date,
     creation_date?: Date,
     policy?: Policy,
-    approved_policy?: string
+    approved_policy?: string,
+    language?: string,
+    search_params?: any,
+    line_items?: LineItem[]
 }
 
 export interface ReservationAvailableResource extends Resource {

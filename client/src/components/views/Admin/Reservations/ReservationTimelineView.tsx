@@ -107,7 +107,11 @@ function ReservationTimelineView(props: ReservationTimelineViewProps) {
 
     const handleSearch = () => {
         if (data.resources.length) {
-            request().get('/api/reservation', { params: { resource_type_id: data.resources[0].resource_type_id } }).then((res) => {
+            request().get('/api/reservation', {
+                params: {
+
+                }
+            }).then((res) => {
                 const resourceItems = data.resources.map(item => { return { id: item.id, text: item.name } });
                 resourceItems.sort((a, b) => a.text.localeCompare(b.text));
                 const items = res.data.map((reservation: Reservation) => {
@@ -179,20 +183,22 @@ function ReservationTimelineView(props: ReservationTimelineViewProps) {
     }, [data.resources]);
 
     useEffect(() => {
-        if (props.selectedResourceType) {
-            request().get('/api/resource', { params: { resource_type_id: props.selectedResourceType.id } }).then((res) => {
-                setData((oldData) => {
-                    return {
-                        ...oldData,
-                        resources: res.data,
-                    };
-                });
-            }).catch((_err) => {
-                setTimeLineData({ resourceTypeItems: [], resourceItems: [], items: [] });
+
+        const filter: any = {};
+        if (props.selectedResourceType)
+            filter.resource_type_id = props.selectedResourceType.id;
+
+        request().get('/api/resource', { params: filter }).then((res) => {
+            setData((oldData) => {
+                return {
+                    ...oldData,
+                    resources: res.data,
+                };
             });
-        }
-        else
+        }).catch((_err) => {
             setTimeLineData({ resourceTypeItems: [], resourceItems: [], items: [] });
+        });
+
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [props.selectedResourceType]);
 

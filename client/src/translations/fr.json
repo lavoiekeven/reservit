@@ -122,7 +122,8 @@
         "sellingModels": "Modèle de vente",
         "title": "Ressources",
         "specs": "specifications",
-        "allowOnlineReservation": "Réservation en ligne"
+        "allowOnlineReservation": "Réservation en ligne",
+        "all": "Toutes les ressources"
     },
     "ManageUserView": {
         "barcode": "Code-barres",
@@ -173,6 +174,7 @@
         "history": "Historique",
         "myaccount": "Mon compte",
         "mysite": "Mon site",
+        "notifications": "Notifications",
         "Policies": "Politiques",
         "profile": "Profil",
         "reservations": "Réservations",
@@ -318,7 +320,10 @@
         "sewer": "Égouts",
         "water": "Eau",
         "unitPrice": "Prix / jour",
-        "sitePlan": "Plan du site"
+        "weekendPrice": "Prix / fin de semaine",
+        "sitePlan": "Plan du site",
+        "pairWeekendBooking": "Minimum de 2 jours, le vendredi et le samedi.",
+        "fullWeekendBooking": "La fin de semaine complète est obligatoire : samedi et dimanche."
     },
     "ReservationEditorModal": {
         "count": "Quantité",

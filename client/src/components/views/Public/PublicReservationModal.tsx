@@ -1,4 +1,4 @@
-import { Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, Grid2, IconButton, TextField, Typography } from '@mui/material';
+import { Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, Grid2, IconButton, TextField, Tooltip, Typography } from '@mui/material';
 import i18next from 'i18next';
 import React, { useCallback, useRef, useState } from 'react';
 import request from '../../../helpers/myAxios';
@@ -24,6 +24,8 @@ import Markdown from 'react-markdown';
 import { formatPrice } from '../../../helpers/ResourceConverter';
 import { Info } from '../../../types/Info';
 import { replacePlaceholders } from '../../../helpers/DocumentEditor';
+
+import InfoIcon from '@mui/icons-material/Info';
 
 
 export interface CheckoutFormProps {
@@ -70,9 +72,102 @@ const CheckoutForm = (props: CheckoutFormProps) => {
     )
 }
 
+interface CustomerFormProps {
+    emailInput?: React.RefObject<HTMLInputElement | null>,
+    firstNameInput?: React.RefObject<HTMLInputElement | null>,
+    lastNameInput?: React.RefObject<HTMLInputElement | null>,
+    phoneInput?: React.RefObject<HTMLInputElement | null>,
+}
+
+const CustomerForm = (props: CustomerFormProps) => {
+
+    return (
+        <Grid2 size={{ xs: 12 }} sx={{ border: 1, p: 1, borderRadius: 1 }}>
+            <Typography variant='h6' sx={{ borderBottom: 1 }}>{i18next.t('PublicReservation.customerInfo')}</Typography>
+            <TextField /*defaultValue='dafdsa'*/ id="first_name" inputRef={props.firstNameInput} label={i18next.t('PublicReservation.firstName')} variant="outlined" sx={{ mt: 1 }} size='small' fullWidth required />
+            <TextField /*defaultValue='dafdsa'*/ id="last_name" inputRef={props.lastNameInput} label={i18next.t('PublicReservation.lastName')} variant="outlined" sx={{ mt: 1 }} size='small' fullWidth required />
+            <TextField /*defaultValue='1234567891'*/ id="phone" inputRef={props.phoneInput} label={i18next.t('PublicReservation.phone')} variant="outlined" sx={{ mt: 1 }} size='small' fullWidth required />
+            <TextField /*defaultValue='dafdsa@dasd.ca'*/ id="email" inputRef={props.emailInput} label={i18next.t('PublicReservation.email')} variant="outlined" sx={{ mt: 1 }} size='small' fullWidth required />
+        </Grid2>
+    )
+}
+
+interface DetailsFormProps {
+    reservationSession: ReservationSession | null
+    info: Info
+}
+
+const DetailsForm = (props: DetailsFormProps) => {
+    const campField: CampField = props.reservationSession?.resource as CampField;
+
+    const startDate = moment(props.reservationSession?.start_date).format("YYYY-MM-DD");
+
+    const endDate = moment(props.reservationSession?.end_date).add(1, 'days').format("YYYY-MM-DD");
+    const sleepCount = moment(props.reservationSession?.end_date).diff(moment(props.reservationSession?.start_date), 'days') + 1;
+
+    let warnings: any[] = [];
+
+    if (props.reservationSession?.pricing_model) {
+        if (props.reservationSession?.pricing_model.require_weekend_pair_booking) {
+            warnings.push(
+                <Tooltip title={i18next.t('PublicReservation.pairWeekendBooking')} color='warning' arrow>
+                    <IconButton sx={{ p: 0, pl: 1, m: 0 }}>
+                        <InfoIcon color='warning' />
+                    </IconButton>
+                </Tooltip>);
+        }
+        else if (props.reservationSession?.pricing_model.require_full_weekend_booking) {
+            warnings.push(
+                <Tooltip title={i18next.t('PublicReservation.fullWeekendBooking')} arrow>
+                    <IconButton sx={{ p: 0, pl: 1, m: 0 }}>
+                        <InfoIcon color='warning' />
+                    </IconButton>
+                </Tooltip>);
+        }
+    }
+    let priceDetails: any[] = [];
+    let totalPrice = 0;
+    for (let lineItem of props.reservationSession?.line_items ?? []) {
+        totalPrice += lineItem.amount_excluding_tax;
+        if (lineItem.description == "Journalier/Daily") {
+            priceDetails.push(
+                <Typography variant='body1' sx={{ pt: 1 }}>
+                    {i18next.t('PublicReservation.unitPrice') + " : " + lineItem.quantity + " x " + formatPrice(lineItem.unit_amount_excluding_tax) + "$"}
+                </Typography>);
+        }
+        else if (lineItem.description == "Semaine/Weekly") {
+            priceDetails.push(
+                <Typography variant='body1' sx={{ pt: 1 }}>
+                    {i18next.t('PublicReservation.weekendPrice') + " : " + lineItem.quantity + " x " + formatPrice(lineItem.unit_amount_excluding_tax) + "$"}
+                </Typography>);
+        }
+
+    }
+
+    return (
+        <Grid2 size={{ xs: 12 }} sx={{ border: 1, p: 1, borderRadius: 1 }}>
+            <Typography variant='h6' sx={{ borderBottom: 1 }}>{i18next.t('PublicReservation.reservationDetails')}</Typography>
+            <Typography variant='body1' sx={{ pt: 1 }}>{i18next.t('PublicReservation.resourceName') + " : " + campField?.name}</Typography>
+            <Typography variant='body1' sx={{ pt: 1 }}>{i18next.t(props.info.reservationType === 'campingField' ? 'PublicReservation.arrivalDate' : 'PublicReservation.startDate') + " : " + startDate}</Typography>
+            <Typography variant='body1' sx={{ pt: 1 }}>{i18next.t(props.info.reservationType === 'campingField' ? 'PublicReservation.leavingDate' : 'PublicReservation.endDate') + " : " + endDate}</Typography>
+            <Typography variant='body1' sx={{ pt: 1 }}>{i18next.t(props.info.reservationType === 'campingField' ? 'PublicReservation.sleepCount' : 'PublicReservation.dayCount') + " : " + sleepCount}
+                {warnings}
+            </Typography>
+
+            {props.info.reservationType === 'campingField' && [
+                <Typography display='inline' variant='body1' sx={{ pt: 1 }}>{i18next.t('PublicReservation.services') + " : "}</Typography>,
+                getElectricityIcon(campField),
+                getWaterIcon(campField),
+                getSewersIcon(campField)
+            ]}
+            {priceDetails}
+            <Typography variant='body1' sx={{ pt: 1 }}>{i18next.t('PublicReservation.totalPrice') + " : " + formatPrice(totalPrice) + "$ +Taxes"}</Typography>
+        </Grid2>
+    )
+};
+
 export interface PublicReservationModalProps {
     open?: boolean,
-    onSave?: (object: Resource) => void,
     onAbort?: () => void,
     reservationSession: ReservationSession | null
     info: Info
@@ -91,14 +186,14 @@ const PublicReservationModal = (props: PublicReservationModalProps) => {
 
     const [customer, setCustomer] = useState<Customer | null>(null);
     const [consent, setConsent] = useState<boolean>(false);
-    const [activeScreen, setActiveScreen] = useState<'customer' | 'consent' | 'pay'>('customer');
+    const [activeScreen, setActiveScreen] = useState<'details' | 'customer' | 'consent' | 'pay'>('details');
 
     useEffect(() => {
         setCustomer(null);
         setConsent(false);
-        setActiveScreen('customer');
+        setActiveScreen('details');
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [props])
+    }, [props.reservationSession])
 
     useEffect(() => {
         if (sessionExpired && props.onAbort)
@@ -117,7 +212,9 @@ const PublicReservationModal = (props: PublicReservationModalProps) => {
     };
 
     const handleNext = (e: React.FormEvent | null) => {
-        if (activeScreen === 'customer') {
+        if (activeScreen === 'details')
+            setActiveScreen('customer');
+        else if (activeScreen === 'customer') {
             if (!emailInput.current?.value)
                 notify.error(i18next.t('PublicReservation.msgMustSelectEmail'));
             else if (!validateEmail(emailInput.current?.value))
@@ -159,18 +256,13 @@ const PublicReservationModal = (props: PublicReservationModalProps) => {
     }
 
     const handlePrev = (e: React.FormEvent | null) => {
-        if (activeScreen === 'consent')
+        if (activeScreen === 'customer')
+            setActiveScreen('details');
+        else if (activeScreen === 'consent')
             setActiveScreen('customer');
         else if (activeScreen === 'pay')
             setActiveScreen('consent');
     }
-
-    const startDate = moment(props.reservationSession?.start_date).format("YYYY-MM-DD");
-    const endDate = moment(props.reservationSession?.end_date).add(1, 'days').format("YYYY-MM-DD");
-    const sleepCount = moment(props.reservationSession?.end_date).diff(moment(props.reservationSession?.start_date), 'days') + 1;
-    const campField: CampField = props.reservationSession?.resource as CampField;
-    let price = campField?.unitPrice ?? 0;
-    price *= sleepCount;
 
     let markdown_content = i18next.language === 'fr' ? props.reservationSession?.policy?.markdown_content.fr : props.reservationSession?.policy?.markdown_content.en;
     if (activeScreen === 'consent' && markdown_content && customer && props.reservationSession) {
@@ -182,7 +274,7 @@ const PublicReservationModal = (props: PublicReservationModalProps) => {
     }
 
     return (
-        <Dialog open={props.open ? true : false} fullWidth maxWidth='md'>
+        <Dialog open={props.open ? true : false} fullWidth maxWidth={activeScreen === 'consent' ? 'md' : 'sm'}>
             <DialogTitle id="form-dialog-title">
                 <Box sx={{ display: 'flex', pb: 1, justifyContent: 'flex-end' }}>
                     {i18next.t('PublicReservation.titleCheckout')}
@@ -196,31 +288,11 @@ const PublicReservationModal = (props: PublicReservationModalProps) => {
             <DialogContent sx={{ width: '100%', pt: 2 }}>
                 <Grid2 container spacing={1}>
                     {activeScreen === 'customer' &&
-                        <Grid2 size={{ xs: 12, sm: 7 }} sx={{ border: 1, p: 1, borderRadius: 1 }}>
-                            <Typography display={'inline-flex'} variant='subtitle1' sx={{ mt: '2px', minWidth: "200px" }}>{i18next.t('PublicReservation.customerInfo')}</Typography>
-                            <TextField /*defaultValue='dafdsa'*/ id="first_name" inputRef={firstNameInput} label={i18next.t('PublicReservation.firstName')} variant="outlined" sx={{ mt: 1 }} size='small' fullWidth required />
-                            <TextField /*defaultValue='dafdsa'*/ id="last_name" inputRef={lastNameInput} label={i18next.t('PublicReservation.lastName')} variant="outlined" sx={{ mt: 1 }} size='small' fullWidth required />
-                            <TextField /*defaultValue='1234567891'*/ id="phone" inputRef={phoneInput} label={i18next.t('PublicReservation.phone')} variant="outlined" sx={{ mt: 1 }} size='small' fullWidth required />
-                            <TextField /*defaultValue='dafdsa@dasd.ca'*/ id="email" inputRef={emailInput} label={i18next.t('PublicReservation.email')} variant="outlined" sx={{ mt: 1 }} size='small' fullWidth required />
-                        </Grid2>
+                        <CustomerForm emailInput={emailInput} firstNameInput={firstNameInput} lastNameInput={lastNameInput} phoneInput={phoneInput} />
                     }
 
-                    {activeScreen === 'customer' &&
-                        <Grid2 size={{ xs: 12, sm: 5 }} sx={{ border: 1, p: 1, borderRadius: 1 }}>
-                            <Typography variant='h6' sx={{ borderBottom: 1 }}>{i18next.t('PublicReservation.reservationDetails')}</Typography>
-                            <Typography variant='body1' sx={{ pt: 1 }}>{i18next.t('PublicReservation.resourceName') + " : " + campField?.name}</Typography>
-                            <Typography variant='body1' sx={{ pt: 1 }}>{i18next.t(props.info.reservationType === 'campingField' ? 'PublicReservation.arrivalDate' : 'PublicReservation.startDate') + " : " + startDate}</Typography>
-                            <Typography variant='body1' sx={{ pt: 1 }}>{i18next.t(props.info.reservationType === 'campingField' ? 'PublicReservation.leavingDate' : 'PublicReservation.endDate') + " : " + endDate}</Typography>
-                            <Typography variant='body1' sx={{ pt: 1 }}>{i18next.t(props.info.reservationType === 'campingField' ? 'PublicReservation.sleepCount' : 'PublicReservation.dayCount') + " : " + sleepCount}</Typography>
-                            {props.info.reservationType === 'campingField' && [
-                                <Typography display='inline' variant='body1' sx={{ pt: 1 }}>{i18next.t('PublicReservation.services') + " : "}</Typography>,
-                                getElectricityIcon(campField),
-                                getWaterIcon(campField),
-                                getSewersIcon(campField)
-                            ]}
-                            <Typography variant='body1' sx={{ pt: 1 }}>{i18next.t('PublicReservation.unitPrice') + " : " + formatPrice(campField?.unitPrice) + "$"}</Typography>
-                            <Typography variant='body1' sx={{ pt: 1 }}>{i18next.t('PublicReservation.totalPrice') + " : " + formatPrice(price) + "$ +Taxes"}</Typography>
-                        </Grid2>
+                    {activeScreen === 'details' &&
+                        <DetailsForm reservationSession={props.reservationSession} info={props.info} />
                     }
 
                     {activeScreen === 'consent' &&
@@ -238,11 +310,11 @@ const PublicReservationModal = (props: PublicReservationModalProps) => {
                 </Grid2>
             </DialogContent>
             <DialogActions>
-                {activeScreen !== 'customer' &&
+                {activeScreen !== 'details' &&
                     <Button variant='outlined' color='primary' onClick={handlePrev}>{<Trans i18nKey='Buttons.back' />}</Button>
                 }
 
-                {activeScreen === 'customer' &&
+                {(activeScreen === 'customer' || activeScreen === 'details') &&
                     <Button variant='contained' color='primary' onClick={handleNext}>{<Trans i18nKey='Buttons.next' />}</Button>
                 }
 

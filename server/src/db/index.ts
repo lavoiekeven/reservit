@@ -10,9 +10,8 @@ import { Card } from '../types/Card';
 import { Policy, PricingModel } from '../types/PricingModel';
 import { Resource, ResourceType } from '../types/Resource';
 import { ScheduleAvailability } from '../types/ScheduleAvailability';
+import { Notification } from '../types/Notification';
 import { Gate } from '../types/Gate';
-
-export let schemaName = "Reserv";
 
 const params = new URL(config.db.url);
 
@@ -35,7 +34,6 @@ const getConnection = async (): Promise<PoolClient> => {
 };
 
 export default {
-    enableTestDataBase: () => { schemaName = "Reserv_test" },
     dropTestDataBase: async () => { await database.dropTestDataBase(); },
     init: () => database.validateDatabase(),
     reloadConfigs: () => database.reloadConfigs(),
@@ -50,6 +48,7 @@ export default {
     resourceTypes: new GenericDbModel<ResourceType>('resource_type'),
     scheduleAvailabilities: new GenericDbModel<ScheduleAvailability>('schedule_availability'),
     gates: new GenericDbModel<Gate>('gate'),
+    notifications: new GenericDbModel<Notification>('notification'),
     policies: new GenericDbModel<Policy>('policy'),
     sytemConfigurations: new GenericDbModel<any>('system_configuration'), // 'any' because configuration can have different structures
     pool: pool,

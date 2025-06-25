@@ -1,6 +1,7 @@
 import * as pgTool from './pgTool';
-import db, { schemaName } from '.';
+import db from '.';
 import { Client, PoolClient } from 'pg';
+import configs from '../config';
 
 export class GenericDbModel<ModelType> {
   tableName: string;
@@ -15,7 +16,7 @@ export class GenericDbModel<ModelType> {
     let [whereClause, params] = pgTool.generateWhereClause(param);
     let orderClause = pgTool.generateOrder(order);
     let res = await (client ?? db.pool).query(
-      `SELECT * FROM ${schemaName}.${this.tableName} ${whereClause} ${orderClause}`,
+      `SELECT * FROM ${configs.db.schemaName}.${this.tableName} ${whereClause} ${orderClause}`,
       params
     );
     return res.rows;
@@ -26,7 +27,7 @@ export class GenericDbModel<ModelType> {
   findOne = async (param: any, client: Client | PoolClient): Promise<ModelType | null> => {
     let [whereClause, params] = pgTool.generateWhereClause(param);
     let res = await (client ?? db.pool).query(
-      `SELECT * FROM ${schemaName}.${this.tableName} ${whereClause} LIMIT 1`,
+      `SELECT * FROM ${configs.db.schemaName}.${this.tableName} ${whereClause} LIMIT 1`,
       params
     );
     if (res.rowCount > 0)
@@ -38,7 +39,7 @@ export class GenericDbModel<ModelType> {
   ///
   insert = async (newValue: any, client: Client | PoolClient): Promise<ModelType | null> => {
     let [insertStatement, params] = pgTool.generateInsertQuery(
-      `${schemaName}.${this.tableName}`,
+      `${configs.db.schemaName}.${this.tableName}`,
       newValue
     );
     let res = await (client ?? db.pool).query(
@@ -54,7 +55,7 @@ export class GenericDbModel<ModelType> {
   ///
   update = async (newValue, where, client: Client | PoolClient): Promise<ModelType | null> => {
     let [updateStatement, params] = pgTool.generateUpdateQuery(
-      `${schemaName}.${this.tableName}`,
+      `${configs.db.schemaName}.${this.tableName}`,
       newValue,
       where
     );
@@ -72,7 +73,7 @@ export class GenericDbModel<ModelType> {
   delete = async (where, client: Client | PoolClient) => {
     let [whereClause, params] = pgTool.generateWhereClause(where);
     let res = await (client ? client : db.pool).query(
-      `DELETE FROM ${schemaName}.${this.tableName} ${whereClause}`,
+      `DELETE FROM ${configs.db.schemaName}.${this.tableName} ${whereClause}`,
       params
     );
   };

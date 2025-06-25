@@ -6,23 +6,71 @@ const TPS = 0.05;
 const TVQ = 0.09975;
 
 
-export const createLineItems = (pricingModel: PricingModel, quantity: number) => {
+export const createLineItems = (pricingModel: PricingModel, startDate: Date, quantity: number) => {
 
-    let price_without_fee = pricingModel.default_unit_price * quantity;
-
+    let price_without_fee = 0;
     let line_items: any = [];
-    line_items.push({
-        price_data: {
-            unit_amount: pricingModel!.default_unit_price,
-            currency: 'CAD',
-            product_data: {
-                name: pricingModel.name,
-                tax_code: 'txcd_20030000'
+
+    let weekendCount = 0;
+    let workingDayCount = 0;
+
+    if (pricingModel.weekend_price && pricingModel.weekend_price > 0) {
+        for (let i = 0; i < quantity; i++) {
+            let currentDate = new Date(startDate);
+
+            if (currentDate.getDay() === 6) { // Sunday
+                i++; // Skip the next day
+                weekendCount++;
+            } else
+                workingDayCount++;
+        }
+
+    }
+    else {
+
+        workingDayCount = quantity;
+    }
+
+    price_without_fee = workingDayCount * pricingModel!.default_unit_price;
+
+    if (workingDayCount) {
+        line_items.push({
+            price_data: {
+                unit_amount: pricingModel!.default_unit_price,
+                currency: 'CAD',
+                product_data: {
+                    name: pricingModel.name,
+                    tax_code: 'txcd_20030000'
+                },
+
+                tax_behavior: "exclusive"
             },
-            tax_behavior: "exclusive"
-        },
-        quantity: quantity,
-    });
+            description: "Journalier/Daily",
+            amount_excluding_tax: workingDayCount * pricingModel!.default_unit_price,
+            unit_amount_excluding_tax: pricingModel.default_unit_price,
+            quantity: workingDayCount,
+        });
+    }
+
+    if (weekendCount) {
+        price_without_fee += weekendCount * pricingModel.weekend_price;
+        line_items.push({
+            price_data: {
+                unit_amount: pricingModel.weekend_price,
+                currency: 'CAD',
+                product_data: {
+                    name: pricingModel.name,
+                    tax_code: 'txcd_20030000'
+                },
+
+                tax_behavior: "exclusive"
+            },
+            description: "Fin de semaine/Weekend",
+            amount_excluding_tax: weekendCount * pricingModel.weekend_price,
+            unit_amount_excluding_tax: pricingModel.weekend_price,
+            quantity: weekendCount,
+        });
+    }
 
     if (pricingModel.custom_fees) {
         for (let customFee of pricingModel.custom_fees) {
@@ -46,7 +94,7 @@ export const createLineItems = (pricingModel: PricingModel, quantity: number) =>
     return line_items;
 }
 
-export const makeInvoice = (pricingModel: PricingModel, quantity: number, paymentStatus: PaymentStatus, paymentDeposit?: number): Invoice => {
+export const makeInvoice = (pricingModel: PricingModel, startDate: Date, quantity: number, paymentStatus: PaymentStatus, paymentDeposit?: number): Invoice => {
 
     let amount_paid = paymentStatus === 'paid' ? pricingModel.default_unit_price * quantity : 0;
     let total_excluding_tax = pricingModel.default_unit_price * quantity;

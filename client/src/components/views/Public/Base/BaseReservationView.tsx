@@ -93,7 +93,13 @@ export default function PublicReservation(props: { info: Info }) {
     }
     const handleLock = (reservationAvailableResource: ReservationAvailableResource) => {
         setViewResource(null);
-        let body = { startDate, dayCount, resourceId: reservationAvailableResource.id, pricingModelId: reservationAvailableResource.schedule_pricing_model_id };
+        let body = {
+            startDate,
+            dayCount,
+            resourceId: reservationAvailableResource.id,
+            pricingModelId: reservationAvailableResource.schedule_pricing_model_id,
+            language: i18next.language
+        };
 
         request().post('/api/public/lock/' + reservationAvailableResource.id, body).then((res) => {
             setReservationSession({ ...res.data, resource: reservationAvailableResource });

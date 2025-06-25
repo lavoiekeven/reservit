@@ -1,16 +1,12 @@
 import { Request, Response, Router } from 'express';
-import { StatusCodes } from 'http-status-codes';
-import { authenticateJWT } from '../../tools/JwtTool'
-const router = Router();
-import db from '../../db';
-import { cryptPassword, comparePassword } from '../../tools/PasswordTool';
-import { User } from '../../types/User';
-import { PoolClient } from 'pg';
-import logger from '../../tools/Logger';
-import { v4 as uuidv4 } from 'uuid';
-import { config } from 'dotenv';
-import configs from '../../config';
 import fs from 'fs';
+import { StatusCodes } from 'http-status-codes';
+import { PoolClient } from 'pg';
+import configs from '../../config';
+import db from '../../db';
+import { authenticateJWT } from '../../tools/JwtTool';
+import logger from '../../tools/Logger';
+const router = Router();
 
 
 fs.mkdirSync(configs.imageDirectory, { recursive: true });
@@ -42,12 +38,13 @@ router.get('/:id(*)', async (req: Request, res: Response) => {
 
 
 router.post('/', authenticateJWT, async (req: Request, res: Response) => {
-    if (!req.files || Object.keys(req.files).length === 0) {
+    const reqFiles = (req as any).files;
+    if (!reqFiles || Object.keys(reqFiles).length === 0) {
         return res.status(400).send('No files were uploaded.');
     }
 
     // The name of the input field (i.e. "sampleFile") is used to retrieve the uploaded file
-    let sampleFile = req.files.file;
+    let sampleFile = reqFiles.file;
 
     let filename = req.body.filename ?? sampleFile.md5;
     let uploadFilePath = configs.imageDirectory + '/' + filename;

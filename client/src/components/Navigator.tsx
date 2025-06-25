@@ -10,6 +10,7 @@ import ManageSearchIcon from '@mui/icons-material/ManageSearch';
 import SellingModelOnIcon from '@mui/icons-material/MonetizationOn';
 import PeopleIcon from '@mui/icons-material/People';
 import SensorDoorIcon from '@mui/icons-material/SensorDoor';
+import NotificationsIcon from '@mui/icons-material/Notifications';
 import SettingsIcon from '@mui/icons-material/Settings';
 import TerrainIcon from '@mui/icons-material/Terrain';
 import Box from '@mui/material/Box';
@@ -63,7 +64,6 @@ export default function Navigator(props: Props) {
                 { id: 'resources', label: i18next.t("Navigator.resources"), icon: <TerrainIcon color='info' />, path: '/admin/resources' },
                 { id: 'SellingModel', label: i18next.t("Navigator.SellingModel"), icon: <SellingModelOnIcon color='info' />, path: '/admin/pricingmodels' },
                 { id: 'Policies', label: i18next.t("Navigator.Policies"), icon: <PolicyIcon color='info' />, path: '/admin/policies' },
-                { id: 'resourcetypes', label: i18next.t("Navigator.resourcetypes"), icon: <CategoryIcon color='info' />, path: '/admin/resourcetypes' },
             ],
         },
         {
@@ -79,8 +79,9 @@ export default function Navigator(props: Props) {
             id: 'admin',
             label: i18next.t("Navigator.admin"),
             children: [
-                { id: 'Configurations', label: i18next.t("Navigator.configurations"), icon: <SettingsIcon color='info' />, path: '/admin/configurations' }
-                /*{ id: 'Historique', label: i18next.t("Navigator.history"), icon: <ManageSearchIcon />, path: '/admin/history' },*/
+                { id: 'Configurations', label: i18next.t("Navigator.configurations"), icon: <SettingsIcon color='info' />, path: '/admin/configurations' },
+                { id: 'Notifications', label: i18next.t("Navigator.notifications"), icon: <NotificationsIcon color='info' />, path: '/admin/notifications' },
+                { id: 'resourcetypes', label: i18next.t("Navigator.resourcetypes"), icon: <CategoryIcon color='info' />, path: '/admin/resourcetypes' },
             ],
         },
         /*{

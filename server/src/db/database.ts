@@ -1,4 +1,4 @@
-import db, { schemaName } from '.';
+import db from '.';
 import log from '../tools/Logger';
 import { PoolClient } from 'pg';
 import { cryptPassword } from '../tools/PasswordTool';
@@ -26,6 +26,8 @@ export const reloadConfigs = async () => {
 ///
 export const validateDatabase = async () => {
   let client: PoolClient | null = null;
+
+  const schemaName = configs.db.schemaName;
 
   try {
     //TEST await pg.getPool().query('DROP SCHEMA IF EXISTS fs CASCADE');
@@ -108,6 +110,14 @@ export const validateDatabase = async () => {
       `ALTER TABLE ${schemaName}.reservation ADD COLUMN IF NOT EXISTS approved_policy TEXT`
     );
 
+    await client.query(
+      `ALTER TABLE ${schemaName}.reservation ADD COLUMN IF NOT EXISTS language TEXT`
+    );
+
+    await client.query(
+      `ALTER TABLE ${schemaName}.reservation ADD COLUMN IF NOT EXISTS search_params JSON`
+    );
+
     // TABLE reservation_payment_history
     await client.query(
       `CREATE TABLE IF NOT EXISTS ${schemaName}.reservation_payment_history(reservation_id TEXT NOT NULL, payment_source TEXT, 
@@ -131,6 +141,14 @@ export const validateDatabase = async () => {
 
     await client.query(
       `ALTER TABLE ${schemaName}.reservation_session ADD COLUMN IF NOT EXISTS approved_policy TEXT`
+    );
+
+    await client.query(
+      `ALTER TABLE ${schemaName}.reservation_session ADD COLUMN IF NOT EXISTS language TEXT`
+    );
+
+    await client.query(
+      `ALTER TABLE ${schemaName}.reservation_session ADD COLUMN IF NOT EXISTS search_params JSON`
     );
 
     // TABLE PricingModel
@@ -160,6 +178,15 @@ export const validateDatabase = async () => {
     await client.query(
       `CREATE TABLE IF NOT EXISTS ${schemaName}.policy(id TEXT DEFAULT uuid_generate_v4(), name text NOT NULL, description text,
       markdown_content json, creation_date timestamp NOT NULL DEFAULT NOW())`
+    );
+
+    await client.query(
+      `CREATE TABLE IF NOT EXISTS ${schemaName}.notification(id TEXT DEFAULT uuid_generate_v4(), type text NOT NULL, resource_type_id text,
+      content_html json, creation_date timestamp NOT NULL DEFAULT NOW())`
+    );
+
+    await client.query(
+      `ALTER TABLE ${schemaName}.notification ADD COLUMN IF NOT EXISTS subject json`
     );
 
     await client.query(

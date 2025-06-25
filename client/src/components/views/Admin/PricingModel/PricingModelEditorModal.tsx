@@ -58,6 +58,8 @@ const SellingModelEditorModal = (props: Props) => {
         if (resourceType) {
             const formData: PricingModel = { ...emptyFormData, ...resourceType };
             formData.default_unit_price /= 100;
+            if (formData.weekend_price)
+                formData.weekend_price /= 100;
             if (!formData.custom_fees)
                 formData.custom_fees = [];
             setFormData(formData);
@@ -95,6 +97,8 @@ const SellingModelEditorModal = (props: Props) => {
         };
 
         pricingModel.default_unit_price *= 100;
+        if (pricingModel.weekend_price)
+            pricingModel.weekend_price *= 100;
 
         if (formData.id)
             pricingModel.id = formData.id;

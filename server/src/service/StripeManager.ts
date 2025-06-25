@@ -36,10 +36,10 @@ const createWebhook = async () => {
 }
 createWebhook();
 
-export const createCampFieldSession = async (formData: Customer, returnUrl: string, pricingModel: PricingModel, quantity: number,
+export const createSession = async (formData: Customer, returnUrl: string, pricingModel: PricingModel, startDate: Date, quantity: number,
     reservationSession: ReservationSession) => {
 
-    let line_items = createLineItems(pricingModel, quantity);
+    let line_items = createLineItems(pricingModel, startDate, quantity);
     const session = await stripe.checkout.sessions.create({
         invoice_creation:
         {
@@ -74,7 +74,7 @@ export const createCampFieldSession = async (formData: Customer, returnUrl: stri
         return_url: returnUrl + '?reservation_session_id=' + reservationSession.id,
         automatic_tax: { enabled: true }
     });
-    return session;
+    return [session, line_items];
 }
 
 export const retrieveCampFieldSession = async (sessionId: string) => {
