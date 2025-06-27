@@ -1,45 +1,66 @@
+import { cleanLineItems } from './../tools/InvoiceCreator';
 import { PricingModel } from '../types/PricingModel';
 import Stripe from 'stripe';
 import { Customer, Invoice, ReservationSession } from '../types/Reservation';
 import moment from 'moment';
 import configs from '../config';
-import { create } from 'lodash';
 import { createLineItems } from '../tools/InvoiceCreator';
+import logger from '../tools/Logger';
 
-const stripe = new Stripe(configs.fromDb.stripe.privateKey);
+
+
+let stripe: Stripe | null = null;
+let loadedPrivateKey = '';
+let loadedWebhookUrl = '';
 export let endpoint: Stripe.WebhookEndpoint | null = null;
 
-const createWebhook = async () => {
+const checkConfigs = async () => {
+    try {
 
-    let webhookFound = false;
-    const webhookEndpoints = await stripe.webhookEndpoints.list({});
-    for (let webhook of webhookEndpoints.data) {
-        webhookFound
-        if (webhook.url === configs.fromDb.stripe.webhookUrl)
-            endpoint = webhook;
-        else if (webhook.url.includes('ngrok'))
-            await stripe.webhookEndpoints.del(webhook.id);
-    }
+        if (configs.fromDb.stripe.privateKey != loadedPrivateKey) {
+            stripe = new Stripe(configs.fromDb.stripe.privateKey);
+            loadedPrivateKey = configs.fromDb.stripe.privateKey;
+        }
 
-    if (!endpoint) {
-        endpoint = await stripe.webhookEndpoints.create({
-            url: configs.fromDb.stripe.webhookUrl,
-            enabled_events: [
-                'payment_intent.payment_failed',
-                'payment_intent.succeeded',
-                'invoice.created',
-                'refund.created',
-                'application_fee.created'
-            ],
-        });
+        if (configs.fromDb.stripe.webhookUrl != loadedWebhookUrl) {
+            let webhookFound = false;
+            const webhookEndpoints = await stripe.webhookEndpoints.list({});
+            for (let webhook of webhookEndpoints.data) {
+                webhookFound
+                if (webhook.url === configs.fromDb.stripe.webhookUrl)
+                    endpoint = webhook;
+                else if (webhook.url.includes('ngrok'))
+                    await stripe.webhookEndpoints.del(webhook.id);
+            }
+
+            if (!endpoint) {
+                endpoint = await stripe.webhookEndpoints.create({
+                    url: configs.fromDb.stripe.webhookUrl,
+                    enabled_events: [
+                        'payment_intent.payment_failed',
+                        'payment_intent.succeeded',
+                        'invoice.created',
+                        'refund.created',
+                        'application_fee.created'
+                    ],
+                });
+
+                loadedWebhookUrl = configs.fromDb.stripe.webhookUrl;
+            }
+        }
+    } catch (error) {
+        logger.error("Stripe initialization failed: ", error);
     }
 }
-createWebhook();
+checkConfigs();
 
 export const createSession = async (formData: Customer, returnUrl: string, pricingModel: PricingModel, startDate: Date, quantity: number,
     reservationSession: ReservationSession) => {
 
+    checkConfigs();
+
     let line_items = createLineItems(pricingModel, startDate, quantity);
+    let stripeLineItems = cleanLineItems(line_items) as any;
     const session = await stripe.checkout.sessions.create({
         invoice_creation:
         {
@@ -64,7 +85,7 @@ export const createSession = async (formData: Customer, returnUrl: string, prici
         },
 
         ui_mode: 'embedded',
-        line_items,
+        line_items: stripeLineItems,
         customer_email: formData.email,
         payment_method_types: [
             "card"
@@ -78,10 +99,14 @@ export const createSession = async (formData: Customer, returnUrl: string, prici
 }
 
 export const retrieveCampFieldSession = async (sessionId: string) => {
+    checkConfigs();
+
     return await stripe.checkout.sessions.retrieve(sessionId as string);
 }
 
 export const retriveInvoice = async (customerId: string) => {
+    checkConfigs();
+
     return await stripe.invoices.search({
         query: `customer:"${customerId}"`,
     });

@@ -1,10 +1,27 @@
 import { PaymentStatus } from './../types/Reservation.d';
 import { PricingModel } from "../types/PricingModel";
 import { Customer, Invoice, LineItem } from "../types/Reservation";
+import moment from 'moment';
 
 const TPS = 0.05;
 const TVQ = 0.09975;
 
+export const cleanLineItems = (line_items: any[]) => {
+    return line_items.map(item => {
+        return {
+            price_data: {
+                unit_amount: item.price_data.unit_amount,
+                currency: 'CAD',
+                product_data: {
+                    name: item.price_data.product_data.name,
+                    tax_code: 'txcd_20030000'
+                },
+                tax_behavior: "exclusive"
+            },
+            quantity: item.quantity,
+        };
+    });
+}
 
 export const createLineItems = (pricingModel: PricingModel, startDate: Date, quantity: number) => {
 
@@ -16,20 +33,17 @@ export const createLineItems = (pricingModel: PricingModel, startDate: Date, qua
 
     if (pricingModel.weekend_price && pricingModel.weekend_price > 0) {
         for (let i = 0; i < quantity; i++) {
-            let currentDate = new Date(startDate);
+            let date = moment(startDate).add(i, 'days');
 
-            if (currentDate.getDay() === 6) { // Sunday
+            if (date.day() === 6) { // Sunday
                 i++; // Skip the next day
                 weekendCount++;
             } else
                 workingDayCount++;
         }
-
     }
-    else {
-
+    else
         workingDayCount = quantity;
-    }
 
     price_without_fee = workingDayCount * pricingModel!.default_unit_price;
 

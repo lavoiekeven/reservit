@@ -4,7 +4,8 @@
     "target": "esnext",
     "module": "commonjs",
     "outDir": "./build",
-    "sourceMap": true
+    "sourceMap": true,
+    "skipLibCheck": true
   },
   "include": [
     "src/**/*"

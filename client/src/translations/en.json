@@ -181,7 +181,8 @@
         "resourcetypes": "Resource Types",
         "SellingModel": "Selling Model",
         "users": "Users",
-        "about": "About"
+        "about": "About",
+        "notifications": "Notifications"
     },
     "ObjectType": {
         "all": "All",
@@ -317,7 +318,13 @@
         "sewer": "Sewer",
         "water": "Water",
         "unitPrice": "Price/night",
-        "sitePlan": "Site Plan"
+        "sitePlan": "Site Plan",
+        "endDate": "Return Date",
+        "msgResourceLockFailed": "Failed to lock the resource",
+        "msgNoResourceFound": "No resource available.",
+        "pricePerWeekend": "$ / weekend",
+        "pairWeekendBooking": "Minimum 2 days, Friday and Saturday.",
+        "fullWeekendBooking": "Full weekend required: Saturday and Sunday."
     },
     "ReservationEditorModal": {
         "count": "Quantity",

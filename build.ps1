@@ -1,3 +1,3 @@
-docker build --no-cache --tag registry.imagemsoft.com/keven/reservit:1.2.0 .
-docker login --username imagem --password imagem registry.imagemsoft.com
-docker push registry.imagemsoft.com/keven/reservit:1.2.0
+docker build --no-cache --tag registry.imagemsoft.com/keven/reservit:2.0.4 .
+docker login --username imagem --password Im@gems0ftRegistry registry.imagemsoft.com
+docker push registry.imagemsoft.com/keven/reservit:2.0.4

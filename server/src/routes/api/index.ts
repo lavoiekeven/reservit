@@ -14,6 +14,8 @@ import Policy from './Policy';
 import Image from './Image';
 import Configuration from './Configuration';
 import Notification from './Notification';
+import express from 'express';
+import configs from '../../config';
 
 const router = Router();
 
@@ -30,6 +32,7 @@ router.use('/stripe', Stripe);
 router.use('/policy', Policy);
 router.use('/public', Public);
 router.use('/image', Image);
+router.use('/images', express.static(configs.imageDirectory));
 router.use('/configuration', Configuration);
 router.use('/notification', Notification);
 

@@ -1,7 +1,7 @@
 import i18next from 'i18next';
-import React, { useEffect, FocusEvent, useState } from 'react';
+import React, { FocusEvent, useEffect, useState } from 'react';
 
-import { Box, Button, Fab, IconButton, TextField, Typography } from '@mui/material';
+import { Box, Button, Fab, TextField, Typography } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import { DatePicker } from '@mui/x-date-pickers';
 import moment from 'moment';
@@ -16,14 +16,13 @@ import { Link } from 'react-router-dom';
 import { ReservationAvailableResource, ReservationSession } from '../../../../types/Reservation';
 import PublicReservationModal from '../PublicReservationModal';
 
-import { formatPrice } from '../../../../helpers/ResourceConverter';
 import { useTranslation } from 'react-i18next';
+import { formatPrice } from '../../../../helpers/ResourceConverter';
 
-import WarningIcon from '@mui/icons-material/Warning';
 import InfoIcon from '@mui/icons-material/Info';
-import { Resource, ResourceType } from '../../../../types/Resource';
+import WarningIcon from '@mui/icons-material/Warning';
 import { Info } from '../../../../types/Info';
-import SafeImage from '../../../SafeImageZoom';
+import { ResourceType } from '../../../../types/Resource';
 import PublicProductDescriptionDialog from '../PublicProductDescriptionDialog';
 
 export default function PublicReservation(props: { info: Info }) {
@@ -79,7 +78,7 @@ export default function PublicReservation(props: { info: Info }) {
 
             request().get('/api/public', { params }).then((res) => {
                 if (res.data.length === 0)
-                    notify.info(i18next.t('PublicReservation.msgNoCampingFieldFound'));
+                    notify.info(i18next.t('PublicReservation.msgNoResourceFound'));
 
                 setResults(res.data);
 
@@ -87,7 +86,7 @@ export default function PublicReservation(props: { info: Info }) {
                 if (err.response && err.response.status === 404)
                     setResults([]);
                 else
-                    notify.info(i18next.t('PublicReservation.msgNoCampingFieldFound'));
+                    notify.info(i18next.t('PublicReservation.msgNoResourceFound'));
             });
         }
     }
@@ -104,7 +103,7 @@ export default function PublicReservation(props: { info: Info }) {
         request().post('/api/public/lock/' + reservationAvailableResource.id, body).then((res) => {
             setReservationSession({ ...res.data, resource: reservationAvailableResource });
         }).catch((err) => {
-            notify.error(i18next.t('PublicReservation.msgLockFailed'));
+            notify.error(i18next.t('PublicReservation.msgResourceLockFailed'));
         });
     }
 
@@ -120,10 +119,23 @@ export default function PublicReservation(props: { info: Info }) {
             <MuiLink onClick={() => setViewResource(item)} display={'inline-flex'} variant='subtitle1' sx={{ mt: '2px', minWidth: { md: "200px" } }} >{item.name}</MuiLink>
 
             <Typography display={'inline-flex'} variant='subtitle2' sx={{ mt: '4px', ml: 1, mr: 1 }}>{item.description}</Typography>
+
+
+
             <Box sx={{ textAlign: 'right', flexGrow: 1 }}>
-                <Typography display={'inline-flex'} variant='subtitle1' sx={{ mt: '2px', pr: 1 }}>{formatPrice(item.unitPrice) + i18next.t('PublicReservation.pricePerDay')}</Typography>
-                <Button variant="contained" size='small' color='info' onClick={e => handleLock(item)}>{i18next.t('PublicReservation.reserve')}</Button>
+                <Box sx={{ textAlign: 'right' }}>
+                    <Typography variant='caption' sx={{ display: 'block', mt: '2px', pr: 1 }}>
+                        {formatPrice(item.unitPrice) + i18next.t('PublicReservation.pricePerDay')}
+                    </Typography>
+                    {item.weekendPrice > 0 && (
+                        <Typography variant='caption' sx={{ display: 'block', mt: '2px', pr: 1 }}>
+                            {formatPrice(item.weekendPrice) + i18next.t('PublicReservation.pricePerWeekend')}
+                        </Typography>
+                    )}
+                </Box>
+
             </Box>
+            <Button variant="contained" size='small' color='info' onClick={e => handleLock(item)}>{i18next.t('PublicReservation.reserve')}</Button>
         </Box>
     );
 

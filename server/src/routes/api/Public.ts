@@ -91,6 +91,7 @@ const resourceToReservationAvailableResource = async (resource: Resource, pricin
     return {
         ...resource,
         unitPrice: pricingModel.default_unit_price,
+        weekendPrice: pricingModel.weekend_price ?? 0,
         schedule_pricing_model_id: pricingModel.id
     }
 }

@@ -127,6 +127,8 @@ const DetailsForm = (props: DetailsFormProps) => {
     }
     let priceDetails: any[] = [];
     let totalPrice = 0;
+
+    priceDetails.push(<Box sx={{ pt: 1, width: '100%', borderBottom: 1 }} />);
     for (let lineItem of props.reservationSession?.line_items ?? []) {
         totalPrice += lineItem.amount_excluding_tax;
         if (lineItem.description == "Journalier/Daily") {
@@ -135,7 +137,7 @@ const DetailsForm = (props: DetailsFormProps) => {
                     {i18next.t('PublicReservation.unitPrice') + " : " + lineItem.quantity + " x " + formatPrice(lineItem.unit_amount_excluding_tax) + "$"}
                 </Typography>);
         }
-        else if (lineItem.description == "Semaine/Weekly") {
+        else if (lineItem.description == "Fin de semaine/Weekend") {
             priceDetails.push(
                 <Typography variant='body1' sx={{ pt: 1 }}>
                     {i18next.t('PublicReservation.weekendPrice') + " : " + lineItem.quantity + " x " + formatPrice(lineItem.unit_amount_excluding_tax) + "$"}
@@ -143,6 +145,7 @@ const DetailsForm = (props: DetailsFormProps) => {
         }
 
     }
+    priceDetails.push(<Box sx={{ pt: 1, width: '100%', borderBottom: 1 }} />);
 
     return (
         <Grid2 size={{ xs: 12 }} sx={{ border: 1, p: 1, borderRadius: 1 }}>

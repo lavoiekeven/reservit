@@ -112,5 +112,6 @@ export interface ReservationSession extends Schedule {
 
 export interface ReservationAvailableResource extends Resource {
     unitPrice: number,
+    weekendPrice: number,
     schedule_pricing_model_id: String
 }
