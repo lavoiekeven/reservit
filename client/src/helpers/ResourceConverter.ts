@@ -4,7 +4,7 @@ import { Resource, ResourceType } from "../types/Resource";
 
 export const formatPrice = (price: number | null | undefined): string => {
     if (price)
-        return (price / 100).toFixed(2);
+        return (price / 100).toFixed(0);
     else return "";
 }
 
@@ -48,8 +48,9 @@ export const resourceToCampfield = (resource: Resource, campFieldResourceType: R
         electricity: electricitySpec,
         length: lengthSpec,
         sewers: sewersSpec,
-        unitPrice: pricingModel?.default_unit_price,
-        schedule_pricing_model_id: pricingModel?.id
+        unitPrice: pricingModel?.default_unit_price ?? 0,
+        weekendPrice: pricingModel?.weekend_price ?? 0,
+        schedule_pricing_model_id: pricingModel?.id ?? "",
     }
 
 }

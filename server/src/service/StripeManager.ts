@@ -80,7 +80,6 @@ export const createSession = async (formData: Customer, returnUrl: string, prici
                 customer_first_name: formData.first_name,
                 customer_last_name: formData.last_name,
                 customer_phone: formData.phone,
-                line_items: JSON.stringify(line_items),
             },
         },
 

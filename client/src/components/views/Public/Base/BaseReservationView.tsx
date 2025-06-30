@@ -1,7 +1,7 @@
 import i18next from 'i18next';
 import React, { FocusEvent, useEffect, useState } from 'react';
 
-import { Box, Button, Fab, TextField, Typography } from '@mui/material';
+import { Box, Button, Fab, IconButton, TextField, Typography } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import { DatePicker } from '@mui/x-date-pickers';
 import moment from 'moment';
@@ -25,10 +25,13 @@ import { Info } from '../../../../types/Info';
 import { ResourceType } from '../../../../types/Resource';
 import PublicProductDescriptionDialog from '../PublicProductDescriptionDialog';
 
+import ShoppingCartCheckoutIcon from '@mui/icons-material/ShoppingCartCheckout';
+import { useScreenSize } from '../../../hooks/useScreenSize';
+
 export default function PublicReservation(props: { info: Info }) {
 
-    /*const screenSize = useScreenSize();
-    const confirm = useConfirm();*/
+    const screenSize = useScreenSize();
+    /*const confirm = useConfirm();*/
     const notify = useNotify();
 
     const [resourceType, setResourceType] = React.useState<ResourceType | null>(null);
@@ -116,13 +119,11 @@ export default function PublicReservation(props: { info: Info }) {
                 onClick={() => setViewResource(item)}
             />
             }
-            <MuiLink onClick={() => setViewResource(item)} display={'inline-flex'} variant='subtitle1' sx={{ mt: '2px', minWidth: { md: "200px" } }} >{item.name}</MuiLink>
+            <MuiLink onClick={() => setViewResource(item)} display={'inline-flex'} variant='subtitle1' sx={{ mt: '2px' }} >{item.name}</MuiLink>
 
             <Typography display={'inline-flex'} variant='subtitle2' sx={{ mt: '4px', ml: 1, mr: 1 }}>{item.description}</Typography>
 
-
-
-            <Box sx={{ textAlign: 'right', flexGrow: 1 }}>
+            <Box sx={{ textAlign: 'right', flexGrow: 1, minWidth: '100px' }}>
                 <Box sx={{ textAlign: 'right' }}>
                     <Typography variant='caption' sx={{ display: 'block', mt: '2px', pr: 1 }}>
                         {formatPrice(item.unitPrice) + i18next.t('PublicReservation.pricePerDay')}
@@ -135,7 +136,9 @@ export default function PublicReservation(props: { info: Info }) {
                 </Box>
 
             </Box>
-            <Button variant="contained" size='small' color='info' onClick={e => handleLock(item)}>{i18next.t('PublicReservation.reserve')}</Button>
+            <Button sx={{ p: 0, m: 0, height: '40px', width: '30px', display: { xs: 'inline-flex', md: 'none' } }} variant="contained" size='small' color='info' onClick={e => handleLock(item)}><ShoppingCartCheckoutIcon /></Button>
+
+            <Button sx={{ height: '40px', width: '90px', display: { xs: 'none', md: 'inline-flex' } }} variant="contained" size='small' color='info' onClick={e => handleLock(item)}>{i18next.t('PublicReservation.reserve')}</Button>
         </Box>
     );
 
@@ -164,7 +167,7 @@ export default function PublicReservation(props: { info: Info }) {
                     </Link>
                 </Grid>
                 <Grid display="flex" justifyContent="center" alignItems="center" size={{ xs: 10, lg: 8 }}>
-                    <Typography alignContent={'center'} variant='h3' sx={{ display: { xs: 'inline-flex', md: 'none' }, mt: 0 }}>{i18next.t('PublicReservation.title')}</Typography>
+                    <Typography alignContent={'center'} variant='h4' sx={{ display: { xs: 'inline-flex', md: 'none' }, mt: 0 }}>{i18next.t('PublicReservation.title')}</Typography>
                     <Typography alignContent={'center'} variant='h1' sx={{ display: { xs: 'none', md: 'inline-flex' }, mt: 0 }}>{i18next.t('PublicReservation.title')}</Typography>
                 </Grid>
             </Grid>

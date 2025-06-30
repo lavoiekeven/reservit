@@ -25,12 +25,16 @@ const myFormat = format.printf(({ level, message, timestamp, ...metadata }: any)
     msg = msg.padEnd(29, ' ');
     if (typeof (message) === 'object')
         msg += JSON.stringify(message);
-    else
+    else if (message)
         msg += message;
 
     if (typeof (metadata) === 'object') {
         msg += ' ';
-        //msg += JSON.stringify(metadata);
+        try {
+            msg += JSON.stringify(metadata);
+        } catch (error) {
+
+        }
     }
 
     return msg

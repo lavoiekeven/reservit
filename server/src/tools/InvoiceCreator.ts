@@ -100,6 +100,9 @@ export const createLineItems = (pricingModel: PricingModel, startDate: Date, qua
                     },
                     tax_behavior: "exclusive"
                 },
+                description: customFee.name,
+                amount_excluding_tax: unit_amount,
+                unit_amount_excluding_tax: unit_amount,
                 quantity: 1,
             });
         }
