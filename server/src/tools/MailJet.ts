@@ -23,23 +23,29 @@ const checkMailJetConfigs = () => {
 export const sendMail = (email: string, subject: string, text: string) => {
     checkMailJetConfigs();
 
-    const request = mailjet
+    let message: any = {
+        From: {
+            Email: configs.fromDb.mailjet.emailSender,
+            Name: configs.fromDb.mailjet.emailSenderName
+        },
+        To: [{ Email: email }],
+        Subject: subject,
+        TextPart: text,
+    };
+
+    if (configs.fromDb.mailjet.emailCc && configs.fromDb.mailjet.emailCc.length > 0) {
+        message.Cc = [{
+            Email: configs.fromDb.mailjet.emailCc
+        }];
+    }
+
+    mailjet
         .post('send', { version: 'v3.1' })
         .request({
             Messages: [
-                {
-                    From: {
-                        Email: configs.fromDb.mailjet.emailSender,
-                        Name: configs.fromDb.mailjet.emailSenderName
-                    },
-                    To: [{ Email: email }],
-                    Subject: subject,
-                    TextPart: text,
-                }
+                { ...message }
             ]
         })
-
-    request
         .then((result) => {
             logger.error("Email sent to: " + email + ", subject: " + subject)
             console.log(result.body)
@@ -50,25 +56,33 @@ export const sendMail = (email: string, subject: string, text: string) => {
         })
 }
 
-export const sendHtmlMail = (email: string, subject: string, htmlText: string) => {
+export const sendHtmlMail = ({ email, subject, htmlText, senderEmail, ccEmail }: { email: string, subject: string, htmlText: string, senderEmail: string, ccEmail?: string[] }) => {
     checkMailJetConfigs();
 
-    const request = mailjet
+    let message: any = {
+        From: {
+            Email: senderEmail,
+            Name: configs.fromDb.company.name
+        },
+        To: [{ Email: email }],
+        Subject: subject,
+        HTMLPart: htmlText,
+    };
+
+    if (ccEmail && ccEmail.length > 0) {
+        message.Cc = [];
+        for (const email of ccEmail) {
+            message.Cc.push({ Email: email });
+        }
+    }
+
+    mailjet
         .post('send', { version: 'v3.1' })
         .request({
             Messages: [
-                {
-                    From: {
-                        Email: configs.fromDb.mailjet.emailSender,
-                        Name: configs.fromDb.mailjet.emailSenderName
-                    },
-                    To: [{ Email: email }],
-                    Subject: subject,
-                    HTMLPart: htmlText,
-                }
+                { ...message }
             ]
         })
-    request
         .then((result) => {
             logger.error("Email sent to: " + email + ", subject: " + subject)
             console.log(result.body)

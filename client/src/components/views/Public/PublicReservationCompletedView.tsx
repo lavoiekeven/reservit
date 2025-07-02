@@ -34,7 +34,7 @@ export default function PublicReservation(props: { info: Info | null }) {
             notify.info(i18next.t('PublicReservation.msgReservationNotFound'));
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [reservation_session_id])
+    }, [reservation_session_id, searchParams])
 
     return (
         <Box sx={{
@@ -48,13 +48,13 @@ export default function PublicReservation(props: { info: Info | null }) {
         }}>
             <Grid2 container>
                 <Grid2 size={{ xs: 12, md: 2, lg: 2 }} sx={{ maxWidth: 300 }} justifyContent="center" alignItems="center">
-                    <Link to={props.info!.companyWebsite}>
-                        <img style={{ margin: '20px', height: '100px' }} src={'/api/images/' + props.info!.companyLogoImageUid} alt="CampingDomaineLavoie" />
-                    </Link>
+                    {props.info?.companyWebsite && <Link to={props.info?.companyWebsite}>
+                        <img style={{ margin: '20px', height: '100px' }} src={'/api/images/' + props.info?.companyLogoImageUid} alt="CampingDomaineLavoie" />
+                    </Link>}
                 </Grid2>
                 <Grid2 display="flex" justifyContent="center" alignItems="center" size={{ xs: 12, md: 10, lg: 8 }}>
-                    <Typography alignContent={'center'} display={'inline-flex'} variant='h1' sx={{ display: { xs: 'none', md: 'block' }, mt: 0 }}>{i18next.t('PublicReservation.title')}</Typography>
-                    <Typography alignContent={'center'} display={'inline-flex'} variant='h4' sx={{ display: { xs: 'block', md: 'none' }, mt: 0 }}>{i18next.t('PublicReservation.title')}</Typography>
+                    <Typography alignContent={'center'} variant='h4' sx={{ display: { xs: 'inline-flex', md: 'none' }, mt: 0 }}>{i18next.t('PublicReservation.title')}</Typography>
+                    <Typography alignContent={'center'} variant='h1' sx={{ display: { xs: 'none', md: 'inline-flex' }, mt: 0 }}>{i18next.t('PublicReservation.title')}</Typography>
                 </Grid2>
             </Grid2>
 
@@ -86,16 +86,16 @@ export default function PublicReservation(props: { info: Info | null }) {
                                     <strong>{i18next.t("PublicReservation.location") + ": "}</strong>
                                     {reservation?.resource?.name}
                                 </Typography>
-                                <Typography>
+                                {reservation?.resource?.note && reservation?.resource?.note != 'null' && <Typography>
                                     <strong>{i18next.t("PublicReservation.note") + ": "}</strong>
-                                    {reservation?.resource?.note}
-                                </Typography>
+                                    {reservation.resource.note}
+                                </Typography>}
                                 <Typography>
-                                    <strong>{i18next.t("PublicReservation.arrivalDate") + ": "}</strong>
+                                    <strong>{i18next.t(props.info?.reservationType === 'campingField' ? "PublicReservation.arrivalDate" : "PublicReservation.startDate") + ": "}</strong>
                                     {reservation?.start_date && moment(reservation?.start_date).format("YYYY-MM-DD")}
                                 </Typography>
                                 <Typography>
-                                    <strong>{i18next.t("PublicReservation.leavingDate") + ": "}</strong>
+                                    <strong>{i18next.t(props.info?.reservationType === 'campingField' ? "PublicReservation.leavingDate" : "PublicReservation.endDate") + ": "}</strong>
                                     {reservation?.start_date && moment(reservation?.end_date).add(1, 'days').format("YYYY-MM-DD")}
                                 </Typography>
                                 <Typography>
@@ -117,12 +117,12 @@ export default function PublicReservation(props: { info: Info | null }) {
                                 </Typography>
                                 <Typography>
                                     <Email sx={{ verticalAlign: "middle" }} />{" "}
-                                    <a href={"mailto:" + props.info!.companyEmail} style={{ textDecoration: "none" }}>
-                                        {props.info!.companyEmail}
+                                    <a href={"mailto:" + props.info?.companyEmail} style={{ textDecoration: "none" }}>
+                                        {props.info?.companyEmail}
                                     </a>
                                 </Typography>
                                 <Typography>
-                                    <Phone sx={{ verticalAlign: "middle" }} /> {props.info!.companyPhone}
+                                    <Phone sx={{ verticalAlign: "middle" }} /> {props.info?.companyPhone}
                                 </Typography>
                             </Box>
                         </Paper>

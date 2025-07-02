@@ -8,7 +8,6 @@ import { Trans } from 'react-i18next';
 import { Notification } from '../../../../types/Notification';
 import { useNotify } from '../../../Notify/NotifyProvider';
 
-
 export const UNIT_TYPE = ["mm", "cm", "m", "in", "ft"];
 export const DATA_TYPE = ["boolean", "string", "number", "length", "surface", "volume", "combobox", "combobox_multiple"];
 
@@ -27,10 +26,12 @@ const NotificationEditorModal = (props: NotificationEditorModalProps) => {
         resource_type_id: '',
         subject: { fr: '', en: '' },
         content_html: { fr: '', en: '' },
+        cc_email: '',
+        sender_email: '',
     }
 
     const [notification, setNotification] = useState<Notification>(emptyNotification);
-    const [preview, setPreview] = useState(false);
+    const [preview, setPreview] = useState(true);
     const [lang, setLang] = useState<'fr' | 'en'>('fr');
 
     const isEdition = (props.editNotification) ? true : false;
@@ -38,8 +39,16 @@ const NotificationEditorModal = (props: NotificationEditorModalProps) => {
     useEffect(() => {
         if (props.editNotification)
             setNotification(props.editNotification);
-        else
+        else {
             handleClear();
+
+            if (props.open) {
+                request().get('/api/notification/template').then((res) => {
+                    setNotification({ ...notification, content_html: { fr: res.data, en: res.data } });
+                }).catch(() => {
+                });
+            }
+        }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [props])
 
@@ -125,41 +134,36 @@ const NotificationEditorModal = (props: NotificationEditorModalProps) => {
                         </Grid>
                     </Grid>
                 </Grid>*/}
+
+
+                <TextField id="sender_email" fullWidth label={i18next.t('NotificationEditor.senderEmail')} size='small'
+                    value={notification.sender_email} onChange={handleChange} variant="outlined" sx={{ mt: 1 }} />
+                <TextField id="cc_email" fullWidth label={i18next.t('NotificationEditor.ccEmail')} size='small'
+                    value={notification.cc_email} onChange={handleChange} variant="outlined" sx={{ my: 1 }}
+                />
+                <Box sx={{ borderBottom: 2, borderColor: 'divider' }}>
+                    <ToggleButtonGroup
+                        color="primary"
+                        value={lang}
+                        exclusive
+                        onChange={(_e, value) => setLang(value)}
+                        aria-label="Platform"
+                        size='small'>
+                        <ToggleButton value="fr">{i18next.t("NotificationEditor.french")}</ToggleButton>
+                        <ToggleButton value="en">{i18next.t("NotificationEditor.english")}</ToggleButton>
+                    </ToggleButtonGroup>
+                </Box>
                 <Box
                     sx={{
                         flexGrow: 1, // Ensures the Box fills available space
                         bgcolor: 'background.default',
                         p: 2,
-                        border: '3px solid grey',
+                        border: '1px solid grey',
                     }}
                 >
-                    <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
-                        <ToggleButtonGroup
-                            color="primary"
-                            value={lang}
-                            exclusive
-                            onChange={(_e, value) => setLang(value)}
-                            aria-label="Platform"
-                            size='small'>
-                            <ToggleButton value="fr">{i18next.t("NotificationEditor.french")}</ToggleButton>
-                            <ToggleButton value="en">{i18next.t("NotificationEditor.english")}</ToggleButton>
-                        </ToggleButtonGroup>
-                    </Box>
-
-                    <TextField id="subject" fullWidth label={i18next.t('NotificationEditor.subject')} size='small' multiline
-                        value={lang === 'fr' ? notification.subject.fr : notification.subject.en} onChange={handleChange} variant="filled" slotProps={{
-                            input: {
-                                sx: {
-                                    height: '100%', // Make the input fill the height
-                                    alignItems: 'flex-start', // Align text at the top
-                                    overflowY: 'auto', // Enable vertical scrolling
-                                    display: 'block', // Ensure proper block-level layout
-                                },
-                            },
-                        }}
-                        sx={{
-                            height: '100%', // Make the TextField take the full height
-                        }} />
+                    <TextField id="subject" fullWidth label={i18next.t('NotificationEditor.subject')} size='small'
+                        value={lang === 'fr' ? notification.subject.fr : notification.subject.en} onChange={handleChange} variant="outlined"
+                        sx={{ my: 1 }} />
 
                     {(preview ?
                         <div
@@ -186,7 +190,7 @@ const NotificationEditorModal = (props: NotificationEditorModalProps) => {
             </DialogContent>
             <DialogActions>
                 {preview ?
-                    <Button variant='contained' onClick={() => setPreview(prev => { return !prev; })}><Trans i18nKey='Buttons.edit' /></Button>
+                    <Button variant='contained' onClick={() => setPreview(prev => { return !prev; })}><Trans i18nKey='Buttons.editContent' /></Button>
                     :
                     <Button variant='outlined' onClick={() => setPreview(prev => { return !prev; })}><Trans i18nKey='Buttons.preview' /></Button>
                 }

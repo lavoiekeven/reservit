@@ -35,10 +35,6 @@ const configs = {
             phone: process.env.COMPANY_PHONE || '1(123)456-7891',
             logoImageUid: ''
         },
-        emailTemplates: {
-            reservationConfirmationTemplateHtml: "",
-            reservationConfirmationSubjectText: process.env.EMAIL_RESERVATION_SUBJECT || 'Confirmation de la réservation',
-        },
         stripe:
         {
             privateKey: process.env.STRIPE_PKEY || process.env.STRIPE_PRIVATE_KEY || 'sk_test_key',
@@ -50,6 +46,7 @@ const configs = {
             apiKey: process.env.MAILJET_APIKEY || 'key',
             secret: process.env.MAILJET_SECRET || 'key',
             emailSender: process.env.MAILJET_EMAIL_SENDER || "noreply@mail.com",
+            emailCc: process.env.MAILJET_EMAIL_CC || "",
             emailSenderName: process.env.MAILJET_EMAIL_SENDER_NAME || process.env.COMPANY_NAME || 'Email sender'
         }
     }

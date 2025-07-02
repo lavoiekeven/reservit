@@ -11,4 +11,6 @@ export interface Notification {
         fr: string,
         en: string
     },
+    sender_email: string,
+    cc_email: string,
 }

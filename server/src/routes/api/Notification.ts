@@ -7,7 +7,19 @@ import { authenticateJWT } from '../../tools/JwtTool';
 import logger from '../../tools/Logger';
 import { Policy } from '../../types/PricingModel';
 import { Notification } from '../../types/Notification';
+import client from 'node-mailjet/declarations/client';
+import path from 'path';
+import configs from '../../config';
+import * as fs from 'fs';
 const router = Router();
+
+router.get('/template', authenticateJWT, async (req: Request, res: Response) => {
+    const htmlFilePath = path.join(configs.workingDirectory, '/template/email_confirmation.html');
+    let htmlContent = fs.readFileSync(htmlFilePath, 'utf-8');
+    res.status(StatusCodes.OK).send(htmlContent);
+
+});
+
 
 router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
     let client: null | PoolClient = null;

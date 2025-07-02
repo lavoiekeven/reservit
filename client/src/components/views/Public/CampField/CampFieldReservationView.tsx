@@ -219,7 +219,7 @@ export default function PublicReservation(props: { info: Info }) {
                     </Link>
                 </Grid>
                 <Grid display="flex" justifyContent="center" alignItems="center" size={{ xs: 10, lg: 8 }}>
-                    <Typography alignContent={'center'} variant='h3' sx={{ display: { xs: 'inline-flex', md: 'none' }, mt: 0 }}>{i18next.t('PublicReservation.title')}</Typography>
+                    <Typography alignContent={'center'} variant='h4' sx={{ display: { xs: 'inline-flex', md: 'none' }, mt: 0 }}>{i18next.t('PublicReservation.title')}</Typography>
                     <Typography alignContent={'center'} variant='h1' sx={{ display: { xs: 'none', md: 'inline-flex' }, mt: 0 }}>{i18next.t('PublicReservation.title')}</Typography>
                 </Grid>
             </Grid>

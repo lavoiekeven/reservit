@@ -3,6 +3,7 @@ import log from '../tools/Logger';
 import { PoolClient } from 'pg';
 import { cryptPassword } from '../tools/PasswordTool';
 import configs from '../config';
+import { sendHtmlMail } from '../tools/MailJet';
 
 export const reloadConfigs = async () => {
   let client: null | PoolClient = null;
@@ -10,8 +11,12 @@ export const reloadConfigs = async () => {
     client = await db.getConnection();
     var conf = await db.sytemConfigurations.findOne({}, client);
 
+    if (conf.emailTemplates)
+      delete conf.emailTemplates;
+
     if (conf && conf.value)
       configs.fromDb = conf.value;
+
   }
   catch (err: any) {
     console.error("Error loading configurations:", err);
@@ -187,6 +192,13 @@ export const validateDatabase = async () => {
 
     await client.query(
       `ALTER TABLE ${schemaName}.notification ADD COLUMN IF NOT EXISTS subject json`
+    );
+
+    await client.query(
+      `ALTER TABLE ${schemaName}.notification ADD COLUMN IF NOT EXISTS sender_email text`
+    );
+    await client.query(
+      `ALTER TABLE ${schemaName}.notification ADD COLUMN IF NOT EXISTS cc_email text`
     );
 
     await client.query(

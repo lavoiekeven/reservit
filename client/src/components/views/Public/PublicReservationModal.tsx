@@ -211,7 +211,8 @@ const PublicReservationModal = (props: PublicReservationModalProps) => {
     };
 
     const validatePhone = (phone: string) => {
-        const regex = /^(\+?1)?[-. ]?\(?([0-9]{3})\)?[-. ]?([0-9]{3})[-. ]?([0-9]{4})$/;
+        const regex = /^(1-)?\d{3}-\d{3}-\d{4}$|^1?\d{10,11}$/;
+        //const regex = /^(\+?1)?[-. ]?\(?([0-9]{3})\)?[-. ]?([0-9]{3})[-. ]?([0-9]{4})$/;
         return regex.test(phone);
     };
 

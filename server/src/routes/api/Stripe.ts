@@ -45,6 +45,7 @@ const paymentIntentSucceeded = async (paymentIntent: Stripe.PaymentIntent, clien
         status: 'ordered',
         start_date: reservationSession.start_date,
         end_date: reservationSession.end_date,
+        language: reservationSession.language || 'fr',
     }
 
     if (reservationSession.approved_policy)
@@ -83,16 +84,25 @@ const invoiceCreated = async (invoice: Stripe.Invoice, client: PoolClient) => {
 
         let resource = await db.resources.findOne({ id: reservation.resource_id }, client);
 
-        const htmlFilePath = path.join(configs.workingDirectory, '/template/email_confirmation.html');
-        let htmlContent = fs.readFileSync(htmlFilePath, 'utf-8');
-
-        htmlContent = replacePlaceholders(htmlContent, {
-            reservation: reservation,
-            resource: resource
-        });
 
         try {
-            sendHtmlMail(reservation.customer.email, configs.fromDb.emailTemplates.reservationConfirmationSubjectText, htmlContent);
+            let notification = await db.notifications.findOne({ type: "confirmation" }, client);
+
+            let subject = reservation.language === 'en' ? notification.subject.en : notification.subject.fr;
+
+            let htmlContent = reservation.language === 'en' ? notification.content_html.en : notification.content_html.fr;
+            htmlContent = replacePlaceholders(htmlContent, {
+                reservation: reservation,
+                resource: resource
+            });
+
+            sendHtmlMail({
+                email: reservation.customer.email,
+                subject: subject,
+                htmlText: htmlContent,
+                senderEmail: notification.sender_email,
+                ccEmail: notification.cc_email ? notification.cc_email.split(',') : []
+            });
         } catch (err) { }
     }
 }

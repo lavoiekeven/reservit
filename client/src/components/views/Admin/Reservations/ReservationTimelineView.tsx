@@ -1,4 +1,4 @@
-import { Box, Button, useTheme } from '@mui/material';
+import { Box, Button, useMediaQuery, useTheme } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import request from '../../../../helpers/myAxios';
 import { Reservation } from '../../../../types/Reservation';
@@ -31,7 +31,9 @@ interface TimelineGroupingProps {
     items: any[],
     resourceTypeItems: any[],
     resourceItems: any[],
+    eventClick?: (args: EventClickArgs) => void,
     eventDoubleClick?: (args: EventClickArgs) => void,
+    cellClick?: (args: EventClickArgs) => void
     cellDoubleClick?: (args: EventClickArgs) => void
 }
 
@@ -40,9 +42,9 @@ const TimelineGrouping = (props: TimelineGroupingProps) => {
     return (<Box sx={{ flexGrow: 1, minWidth: 601 }}>
         <ScheduleComponent enableAdaptiveUI={false} cssClass='timeline-resource-grouping' width='auto' height='100%' selectedDate={new Date()} locale='fr-CH'
             currentView='TimelineWeek' dateFormat="yyyy-MM-dd" workDays={workDays} eventSettings={{ dataSource: props.items, enableMaxHeight: true }}
-            eventClick={(args) => { args.cancel = true; }}
+            eventClick={props.eventClick ?? ((args) => { args.cancel = true; })}
             eventDoubleClick={props.eventDoubleClick}
-            cellClick={(args) => { args.cancel = true; }}
+            cellClick={props.cellClick ?? ((args) => { args.cancel = true; })}
             cellDoubleClick={props.cellDoubleClick}
             renderCell={(args) => {
                 if ((args.elementType === "monthCells" || args.elementType === "workCells") && args.date) {
@@ -92,6 +94,7 @@ interface ReservationEditorState {
 function ReservationTimelineView(props: ReservationTimelineViewProps) {
     const theme = useTheme();
     const notify = useNotify();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
     const [reservationEditor, setReservationEditor] = useState<ReservationEditorState | null>(null);
 
@@ -225,8 +228,11 @@ function ReservationTimelineView(props: ReservationTimelineViewProps) {
                 <Button variant='outlined' color='primary' onClick={handleAddReservation}><Trans i18nKey='Buttons.addReservation' /></Button>
                 <Button variant='contained' sx={{ ml: 1 }} onClick={handleSearch}><RefreshIcon /></Button>
             </Box>
-            <TimelineGrouping items={timeLineData.items} resourceItems={timeLineData.resourceItems} resourceTypeItems={timeLineData.resourceTypeItems}
+            <TimelineGrouping items={timeLineData.items} resourceItems={timeLineData.resourceItems}
+                resourceTypeItems={timeLineData.resourceTypeItems}
+                eventClick={isMobile ? handleReservationDoubleClick : undefined}
                 eventDoubleClick={handleReservationDoubleClick}
+                cellClick={isMobile ? handleCellDateClick : undefined}
                 cellDoubleClick={handleCellDateClick} />
             <ReservationEditorModal open={reservationEditor?.open} editReservation={reservationEditor?.editReservation}
                 defaultResourceId={reservationEditor?.defaultResourceId} defaultStartDate={reservationEditor?.defaultStartDate}
