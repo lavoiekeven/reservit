@@ -1,0 +1,14 @@
+{
+  "files": {
+    "main.css": "/static/css/main.101c62db.css",
+    "main.js": "/static/js/main.f2fec7ec.js",
+    "static/media/campsite_map.png": "/static/media/campsite_map.073a65f12723a46de31f.png",
+    "index.html": "/index.html",
+    "main.101c62db.css.map": "/static/css/main.101c62db.css.map",
+    "main.f2fec7ec.js.map": "/static/js/main.f2fec7ec.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.101c62db.css",
+    "static/js/main.f2fec7ec.js"
+  ]
+}
