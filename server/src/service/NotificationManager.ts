@@ -4,30 +4,30 @@ import { StatusCodes } from 'http-status-codes';
 import { PoolClient } from 'pg';
 import logger from '../tools/Logger';
 import moment from 'moment';
-import { sendMail } from '../tools/MailJet';
+import { sendHtmlMail } from '../tools/MailJet';
 import configs from '../config';
+import { replaceCompanyPlaceholders, replaceNewReservationPlaceholders } from '../tools/DocumentEditor';
 
 const notifyNewReservations = async () => {
 
     let client: null | PoolClient = null;
     try {
         client = await db.getConnection();
-        const reservations = await db.reservations.find({ creation_date: { $gte: moment().subtract(24, 'd').toDate() } }, {}, client);
 
-        let title = `Nouvelles réservations 24 dernières heures (${reservations.length})`;
-        let msg = "";
-        if (reservations.length === 0)
-            msg = "Il n'y a pas de nouvelles réservations dans les 24 dernières heures";
-        else {
-            msg = "Nouvelles réservations dans les 24 dernières heures:\n";
-            for (const reservation of reservations) {
-                var dayCount = moment(reservation.end_date).diff(moment(reservation.start_date), 'days');
-                dayCount++;
-                msg += `    * Nom: ${reservation.customer.first_name} ${reservation.customer.last_name}, Email: ${reservation.customer.email}, Date: ${moment(reservation.start_date).format("YYYY-MM-DD")}, Nombre de jours: ${dayCount}\n`;
-            }
+        let notification = await db.notifications.findOne({ type: 'internal_daily_new_reservations', enabled: true }, client);
+
+        if (notification) {
+            const reservations = await db.reservations.find({ creation_date: { $gte: moment().subtract(24, 'd').toDate() } }, {}, client);
+            let htmlText = notification.content_html;
+
+            htmlText = replaceCompanyPlaceholders(htmlText);
+            htmlText = replaceNewReservationPlaceholders(htmlText, reservations);
+
+            const subject = notification.subject + ` (${reservations.length})`;
+
+
+            await sendHtmlMail({ emails: notification.to_emails, subject, htmlText });
         }
-
-        sendMail(configs.fromDb.company.email, title, msg);
     }
     catch (err: any) {
         logger.error(err);
@@ -35,9 +35,36 @@ const notifyNewReservations = async () => {
         if (client)
             client.release();
     }
+}
 
+const notifyReminders = async () => {
+    let client: null | PoolClient = null;
+    try {
+        client = await db.getConnection();
+        let notification = await db.notifications.findOne({ type: 'reminder', enabled: true }, client);
+        if (notification) {
+            const reservations = await db.reservations.find({ date_from: { $eq: moment().add(1, 'd').startOf('day').toDate() }, reminder_sent: false }, {}, client);
+            for (let reservation of reservations) {
+                let htmlText = notification.content_html;
+                htmlText = replaceCompanyPlaceholders(htmlText);
+                htmlText = replaceNewReservationPlaceholders(htmlText, [reservation]);
+                const subject = notification.subject;
+
+                await sendHtmlMail({ emails: reservation.customer.email ? [reservation.customer.email] : [], subject, htmlText });
+                reservation.reminder_sent = true;
+                await db.reservations.update(reservation, { id: reservation.id }, client);
+            }
+        }
+    }
+    catch (err: any) {
+        logger.error(err);
+    } finally {
+        if (client)
+            client.release();
+    }
 }
 
 export const init = () => {
-    schedule.scheduleJob('0 0 8 * *', notifyNewReservations);
+    schedule.scheduleJob('0 12 * * *', notifyNewReservations);
+    schedule.scheduleJob('0 8 * * *', notifyReminders);
 }

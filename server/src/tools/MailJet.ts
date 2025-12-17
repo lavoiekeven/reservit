@@ -20,7 +20,7 @@ const checkMailJetConfigs = () => {
     }
 }
 
-export const sendMail = (email: string, subject: string, text: string) => {
+/*export const sendMail = (email: string, subject: string, text: string) => {
     checkMailJetConfigs();
 
     let message: any = {
@@ -54,17 +54,17 @@ export const sendMail = (email: string, subject: string, text: string) => {
             logger.error(err);
             console.log(err.statusCode)
         })
-}
+}*/
 
-export const sendHtmlMail = ({ email, subject, htmlText, senderEmail, ccEmail }: { email: string, subject: string, htmlText: string, senderEmail: string, ccEmail?: string[] }) => {
+export const sendHtmlMail = ({ emails, subject, htmlText, ccEmail }: { emails: string[], subject: string, htmlText: string, ccEmail?: string[] }) => {
     checkMailJetConfigs();
 
     let message: any = {
         From: {
-            Email: senderEmail,
-            Name: configs.fromDb.company.name
+            Email: configs.fromDb.mailjet.emailSender,
+            Name: configs.fromDb.mailjet.emailSenderName
         },
-        To: [{ Email: email }],
+        To: emails.map(email => ({ Email: email })),
         Subject: subject,
         HTMLPart: htmlText,
     };
@@ -84,7 +84,7 @@ export const sendHtmlMail = ({ email, subject, htmlText, senderEmail, ccEmail }:
             ]
         })
         .then((result) => {
-            logger.error("Email sent to: " + email + ", subject: " + subject)
+            logger.error("Email sent to: " + emails.join(", ") + ", subject: " + subject)
             console.log(result.body)
         })
         .catch((err) => {

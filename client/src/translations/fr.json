@@ -8,7 +8,7 @@
         "add": "Ajouter",
         "addAttribute": "Ajouter un attribut",
         "addReservation": "Ajouter une réservation",
-        "assignSellingModel": "Assigner un modèle",
+        "assignSellingModel": "Assigner un modèle de prix",
         "back": "Précédent",
         "cancel": "Annuler",
         "close": "Fermer",
@@ -46,6 +46,50 @@
         "newPassword": "Nouveau mot de passe",
         "oldPassword": "Ancien mot de passe",
         "title": "Changer de mot de passe"
+    },
+    "ConfigurationView": {
+        "title": "Configurations",
+        "reservation": "Réservation",
+        "reservationType": "Type de réservation",
+        "reservationTypes": {
+            "baseReservation": "Réservation de base",
+            "campingField": "Terrain de camping"
+        },
+        "infoMessage": "Message d'information",
+        "campsite": {
+            "licenceNumber": "Numéro de licence",
+            "mapImage": "Image de la carte du camping"
+        },
+        "uploadCampsiteMapImage": "Téléverser",
+        "company": "Entreprise",
+        "companyFields": {
+            "name": "Nom de l'entreprise",
+            "email": "Courriel",
+            "website": "Site Web",
+            "phone": "Téléphone"
+        },
+        "logo": "Logo",
+        "uploadLogo": "Téléverser",
+        "backgroundImage": "Image de fond",
+        "uploadBackgroundImage": "Téléverser",
+        "emailTemplates": "Modèles de courriel",
+        "emailTemplatesFields": {
+            "reservationConfirmationTemplateHtml": "Modèle de confirmation de réservation (HTML)",
+            "reservationConfirmationSubjectText": "Objet de la confirmation de réservation"
+        },
+        "stripe": "Stripe",
+        "stripeFields": {
+            "privateKey": "Clé privée",
+            "publicKey": "Clé publique",
+            "webhookUrl": "URL du webhook"
+        },
+        "mailjet": "Mailjet",
+        "mailjetFields": {
+            "apiKey": "Clé API",
+            "secret": "Secret",
+            "emailSender": "Expéditeur du courriel",
+            "emailSenderName": "Nom de l'expéditeur"
+        }
     },
     "Customer": {
         "address1": "Adresse postale",
@@ -107,24 +151,24 @@
         "active": "Statut",
         "alias": "Alias",
         "description": "Description",
-        "msgCantDelete": "Il n'est pas possible de supprimer un type de ressource utilisé par une ressource.",
-        "msgConfirmDelete": "Voulez-vous vraiment supprimer ce type de ressource?",
+        "msgCantDelete": "Il n'est pas possible de supprimer un type d'article utilisé par une article.",
+        "msgConfirmDelete": "Voulez-vous vraiment supprimer ce type d'article?",
         "name": "Nom",
-        "title": "Types de ressource"
+        "title": "Types d'article"
     },
     "ManageResourceView": {
         "active": "Statut",
         "allocationType": "Fréquence de location",
         "allowOnlineReservation": "Réservation en ligne",
-        "all": "Toutes les ressources",
+        "all": "Toutes les articles",
         "description": "Description",
-        "msgNoSellingModelSelected": "Aucun modèle n'est sélectionné",
+        "msgNoSellingModelSelected": "Aucun modèle de prix n'est sélectionné",
         "name": "Nom",
-        "pricingModel": "Modèles de vente",
+        "pricingModel": "Liste de prix",
         "resourceType": "Type",
         "sellingModels": "Modèle de vente",
         "specs": "specifications",
-        "title": "Ressources"
+        "title": "Articles"
     },
     "ManageUserView": {
         "barcode": "Code-barres",
@@ -180,30 +224,42 @@
         "Policies": "Politiques",
         "profile": "Profil",
         "reservations": "Réservations",
-        "resources": "Ressources",
-        "resourcetypes": "Types de ressource",
-        "SellingModel": "Modèle de vente",
+        "resources": "Articles",
+        "resourcetypes": "Types d'article",
+        "SellingModel": "Liste de prix",
         "users": "Utilisateurs"
     },
     "NotificationEditor": {
-        "ccEmail": "Courriel en copie (CC)",
-        "content": "Contenu",
-        "english": "Anglais",
-        "french": "Français",
-        "msgConfirmDelete": "Êtes-vous sûr de vouloir supprimer cette notification?",
-        "msgContentRequired": "Le contenu est requis",
-        "msgNoNotificationFound": "Aucune notification trouvée.",
-        "msgNotificationCreated": "La notification a été créée",
-        "msgNotificationDeleted": "La notification a été supprimée.",
-        "msgNotificationModified": "La notification a été modifiée",
-        "msgSubjectRequired": "Le sujet est requis",
-        "resourceType": "Ressource",
-        "senderEmail": "Courriel de l'expéditeur",
-        "subject": "Sujet",
-        "title": "Titre",
-        "titleCreate": "Créer une notification",
-        "titleEdit": "Modifier une notification",
-        "type": "Type"
+        "title": "Paramètres des notifications",
+        "titleEdit": "Modifier le message la notification",
+        "enabled": "Activé",
+        "subject": "Objet de l'email",
+        "cc_email": "Emails en copie",
+        "to_email": "Emails destinataires",
+        "editContent": "Modifier le contenu de l'email",
+        "notification": {
+            "confirmation": {
+                "label": "Confirmation de réservation",
+                "description": "Envoyé aux clients lorsque leur réservation est confirmée."
+            },
+            "reminder": {
+                "label": "Rappel de réservation",
+                "description": "Envoyé aux clients avant leur réservation prévue."
+            },
+            "cancellation": {
+                "label": "Annulation de réservation",
+                "description": "Envoyé aux clients lorsque leur réservation est annulée."
+            },
+            "internal_daily_new_reservations": {
+                "label": "Nouvelles réservations quotidiennes (interne)",
+                "description": "Résumé quotidien des nouvelles réservations envoyé au personnel interne."
+            },
+            "internal_last_minute_reservation": {
+                "label": "Réservation de dernière minute (interne)",
+                "description": "Notification immédiate lorsqu'une réservation du dernier moment est créée (même jour), envoyé au personnel interne."
+            }
+        },
+        "reminder_delay_days": "Jours de délai pour le rappel"
     },
     "ObjectType": {
         "all": "Tous",
@@ -307,10 +363,10 @@
         "msgMustSelectPhone": "Vous devez sélectionner un numéro de téléphone.",
         "msgMustSelectSleepCount": "Vous devez sélectionner un nombre de nuitée.",
         "msgNoCampingFieldFound": "Il n'y a aucun terrain de disponible.",
-        "msgNoResourceFound": "Il n'y a aucune ressource de disponible.",
+        "msgNoResourceFound": "Il n'y a aucune article de disponible.",
         "msgReservationNotFound": "Réservation introuvable",
         "msgReservationNotYetProcessed": "Réservation en cours de traitement...",
-        "msgResourceLockFailed": "Impossible de verrouiller la ressource",
+        "msgResourceLockFailed": "Impossible de verrouiller la article",
         "msgSuccessReservation": "Votre réservation a été confirmée avec succès. Vous receverez un confirmation par courriel sous peu. Nous sommes impatients de vous accueillir.",
         "msgThanksForReservation": "Merci pour votre réservation !",
         "note": "Information additionnelle",
@@ -373,7 +429,7 @@
         "total": "Total",
         "unpaid": "Impayé",
         "unpaid_with_deposit": "Dépot reçu",
-        "what": "Ressource",
+        "what": "Article",
         "when": "Cédule",
         "who": "Détails"
     },
@@ -390,7 +446,7 @@
         "last_name": "Nom",
         "leavingDate": "Date du départ",
         "phone": "Téléphone",
-        "resource_name": "Ressource",
+        "resource_name": "Article",
         "title": "Réservations"
     },
     "ResourceEditor": {
@@ -402,16 +458,16 @@
         "product_description": "Description du produit (Format markdown)",
         "size": "Grandeurs",
         "specification": "Spécifications",
-        "titleCreateResource": "Ajout d'une ressource",
-        "titleEditResource": "Modification d'une ressource"
+        "titleCreateResource": "Ajout d'une article",
+        "titleEditResource": "Modification d'une article"
     },
     "ResourceFinderModal": {
-        "availableResources": "Ressources disponibles",
-        "msgAlreadyReserved": "Ressource déjà réservée ou non disponible, voulez-vous continuer ?",
-        "msgNoResourceFound": "Aucune ressource n'est disponible",
-        "msgNotActive": "Ressource non active, voulez-vous continuer ?",
+        "availableResources": "Articles disponibles",
+        "msgAlreadyReserved": "Article déjà réservée ou non disponible, voulez-vous continuer ?",
+        "msgNoResourceFound": "Aucune article n'est disponible",
+        "msgNotActive": "Article non active, voulez-vous continuer ?",
         "options": "Options",
-        "title": "Recherche d'une ressource",
+        "title": "Recherche d'une article",
         "when": "Quand ?"
     },
     "ResourceTypeEditor": {
@@ -423,8 +479,8 @@
         "general": "Informations",
         "name": "Nom",
         "possibleValues": "Valeurs possibles",
-        "titleCreateResource": "Ajout d'un type de ressource",
-        "titleEditResource": "Modification d'un type de ressource"
+        "titleCreateResource": "Ajout d'un type d'article",
+        "titleEditResource": "Modification d'un type d'article"
     },
     "RvTypes": {
         "camping_car": "Campeur",
@@ -455,7 +511,7 @@
         "ratioPrice": "Pourcentage (%)",
         "requireFullWeekendBooking": "Réservation de fin de semaine complète (Samedi et Dimanche)",
         "requireWeekendPairBooking": "Minimum de 2 jours de réservation la fin de semaine (Vendredi/Samedi/Dimanche)",
-        "resourceType": "Ressources touchées",
+        "resourceType": "Articles touchées",
         "sellingSchedule": "Cédule de vente",
         "sellingScheduleType": "Type",
         "startDate": "À partir du",
@@ -471,10 +527,10 @@
         "allowOnlineReservation": "Réservation en ligne",
         "defaultUnitPrice": "Prix unitaire par défaut",
         "description": "Description",
-        "msgCantDelete": "Il n'est pas possible de supprimer ce modèle car utilisé par une ressource.",
+        "msgCantDelete": "Il n'est pas possible de supprimer ce modèle car utilisé par une article.",
         "msgConfirmDelete": "Voulez-vous vraiment supprimer ce modèle ce vente?",
         "name": "Nom",
-        "title": "Modèles de vente",
+        "title": "Liste de prix",
         "to": "à"
     },
     "SellingSchedule": {

@@ -28,7 +28,7 @@ import PoliciesView from './components/views/Admin/Policies/PoliciesView';
 import request from './helpers/myAxios';
 import { Info } from './types/Info';
 import ConfigurationView from './components/views/Admin/ConfigurationView';
-import NotificationsEditorView from './components/views/Admin/Notifications/NotificationsView';
+import NotificationSettings from './components/views/Admin/Notifications/NotificationSettings';
 
 let theme = createTheme({
   palette: {
@@ -160,7 +160,7 @@ const App = () => {
                     <Route path="/admin/resourcetypes" element={<PrivateRoute><ManageResourceTypeView /></PrivateRoute>} />
                     <Route path="/admin/policies" element={<PrivateRoute><PoliciesView /></PrivateRoute>} />
                     <Route path="/admin/configurations" element={<PrivateRoute><ConfigurationView /></PrivateRoute>} />
-                    <Route path="/admin/notifications" element={<PrivateRoute><NotificationsEditorView /></PrivateRoute>} />
+                    <Route path="/admin/notifications" element={<PrivateRoute><NotificationSettings /></PrivateRoute>} />
                     <Route path="/completed" element={<PublicReservationCompletedView info={info} />} />
                     <Route path="*" element={<PublicReservation info={info} />} />
                   </Routes>

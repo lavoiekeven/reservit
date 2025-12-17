@@ -123,6 +123,10 @@ export const validateDatabase = async () => {
       `ALTER TABLE ${schemaName}.reservation ADD COLUMN IF NOT EXISTS search_params JSON`
     );
 
+    await client.query(
+      `ALTER TABLE ${schemaName}.reservation ADD COLUMN IF NOT EXISTS reminder_sent BOOLEAN NOT NULL DEFAULT false`
+    );
+
     // TABLE reservation_payment_history
     await client.query(
       `CREATE TABLE IF NOT EXISTS ${schemaName}.reservation_payment_history(reservation_id TEXT NOT NULL, payment_source TEXT, 
@@ -187,18 +191,11 @@ export const validateDatabase = async () => {
 
     await client.query(
       `CREATE TABLE IF NOT EXISTS ${schemaName}.notification(id TEXT DEFAULT uuid_generate_v4(), type text NOT NULL, resource_type_id text,
-      content_html json, creation_date timestamp NOT NULL DEFAULT NOW())`
+      content_html text, cc_emails json, to_emails json, subject text, enabled boolean, creation_date timestamp NOT NULL DEFAULT NOW())`
     );
 
     await client.query(
-      `ALTER TABLE ${schemaName}.notification ADD COLUMN IF NOT EXISTS subject json`
-    );
-
-    await client.query(
-      `ALTER TABLE ${schemaName}.notification ADD COLUMN IF NOT EXISTS sender_email text`
-    );
-    await client.query(
-      `ALTER TABLE ${schemaName}.notification ADD COLUMN IF NOT EXISTS cc_email text`
+      `ALTER TABLE ${schemaName}.notification ADD COLUMN IF NOT EXISTS reminder_delay_days numeric default 1`
     );
 
     await client.query(

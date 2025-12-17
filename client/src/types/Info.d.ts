@@ -3,7 +3,9 @@ import { ResourceType } from "./Resource"
 export interface Info {
     reservationType: string,
     reservationInfoMessage: string,
-    reservationBackgroundImageUid: string
+    reservationBackgroundImageUid: string,
+    campsiteMapImageUid?: string,
+    campsiteLicenceNumber?: string,
     availableResourceTypes: ResourceType[],
     companyName: string,
     companyEmail: string,

@@ -88,7 +88,8 @@ export interface Reservation extends Schedule {
     team_id?: string,
     approved_policy?: string,
     language?: string,
-    search_params?: any
+    search_params?: any,
+    reminder_sent?: boolean
 }
 
 export interface ReservationSession extends Schedule {

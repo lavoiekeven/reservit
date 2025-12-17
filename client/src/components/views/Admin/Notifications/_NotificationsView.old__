@@ -14,8 +14,8 @@ import { useConfirm } from '../../../modals/ConfirmModal';
 
 import { AllCommunityModule, ColDef, ModuleRegistry, RowDoubleClickedEvent, SelectionChangedEvent } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react'; // React Data Grid Component
-import { Notification } from '../../../../types/Notification';
-import NotificationEditorModal from './NotificationEditorModal';
+import { Notification } from '../../../../types/NotificationMessage';
+import NotificationEditorModal from './_NotificationEditorModal.t__';
 ModuleRegistry.registerModules([AllCommunityModule]);
 
 var doit: any;

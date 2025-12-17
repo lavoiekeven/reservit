@@ -1,25 +1,24 @@
-import { PricingModel } from '../../types/PricingModel';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { PoolClient } from 'pg';
 import db from '../../db';
 import { authenticateJWT } from '../../tools/JwtTool';
 import logger from '../../tools/Logger';
-import { Policy } from '../../types/PricingModel';
 import { Notification } from '../../types/Notification';
-import client from 'node-mailjet/declarations/client';
-import path from 'path';
-import configs from '../../config';
-import * as fs from 'fs';
+
+import Templates from '../../service/templates';
+
 const router = Router();
 
 router.get('/template', authenticateJWT, async (req: Request, res: Response) => {
-    const htmlFilePath = path.join(configs.workingDirectory, '/template/email_confirmation.html');
-    let htmlContent = fs.readFileSync(htmlFilePath, 'utf-8');
-    res.status(StatusCodes.OK).send(htmlContent);
-
+    let templates: Notification[] = [];
+    templates.push(Templates.CANCELLATION_TEMPLATE);
+    templates.push(Templates.CONFIRMATION_TEMPLATE);
+    templates.push(Templates.REMINDER_TEMPLATE);
+    templates.push(Templates.INTERNAL_DAILY_NEW_RESERVATIONS_TEMPLATE);
+    templates.push(Templates.INTERNAL_LAST_MINUTE_RESERVATION_TEMPLATE);
+    res.status(StatusCodes.OK).json(templates);
 });
-
 
 router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
     let client: null | PoolClient = null;
@@ -51,22 +50,26 @@ router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
 });
 
 router.post('/', authenticateJWT, async (req: Request, res: Response) => {
-    let notification: Notification = req.body;
+    let notifications: Notification[] = req.body;
     let client: null | PoolClient = null;
     try {
         client = await db.getConnection();
         await client.query('BEGIN');
-        if (notification.id) {
-            let sqlRes = await db.notifications.update(notification, { id: notification.id }, client);
-            res.json(notification);
-        }
-        else {
-            if (notification.id !== undefined)
-                delete notification.id;
-            let newNotification = await db.notifications.insert(notification, client);
-            res.json(newNotification);
+
+        for (let notification of notifications) {
+            if (notification.id) {
+                let sqlRes = await db.notifications.update(notification, { id: notification.id }, client);
+
+            }
+            else {
+                if (notification.id !== undefined)
+                    delete notification.id;
+                let newNotification = await db.notifications.insert(notification, client);
+            }
         }
         await client.query('COMMIT');
+
+        res.json(notifications);
     }
     catch (err: any) {
         logger.error(err);

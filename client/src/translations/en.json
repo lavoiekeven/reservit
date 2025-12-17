@@ -47,6 +47,50 @@
         "oldPassword": "Old password",
         "title": "Change password"
     },
+    "ConfigurationView": {
+        "title": "Configurations",
+        "reservation": "Reservation",
+        "reservationType": "Reservation Type",
+        "reservationTypes": {
+            "baseReservation": "Base Reservation",
+            "campingField": "Camping Field"
+        },
+        "infoMessage": "Information Message",
+        "campsite": {
+            "licenceNumber": "Licence Number",
+            "mapImage": "Campsite Map Image"
+        },
+        "uploadCampsiteMapImage": "Upload Campsite Map Image",
+        "company": "Company",
+        "companyFields": {
+            "name": "Company Name",
+            "email": "Email",
+            "website": "Website",
+            "phone": "Phone"
+        },
+        "logo": "Logo",
+        "uploadLogo": "Upload Logo",
+        "backgroundImage": "Background Image",
+        "uploadBackgroundImage": "Upload Background Image",
+        "emailTemplates": "Email Templates",
+        "emailTemplatesFields": {
+            "reservationConfirmationTemplateHtml": "Reservation Confirmation Template (HTML)",
+            "reservationConfirmationSubjectText": "Reservation Confirmation Subject"
+        },
+        "stripe": "Stripe",
+        "stripeFields": {
+            "privateKey": "Private Key",
+            "publicKey": "Public Key",
+            "webhookUrl": "Webhook URL"
+        },
+        "mailjet": "Mailjet",
+        "mailjetFields": {
+            "apiKey": "API Key",
+            "secret": "Secret",
+            "emailSender": "Email Sender",
+            "emailSenderName": "Email Sender Name"
+        }
+    },
     "Customer": {
         "address1": "Mailing address",
         "address2": "Apartment, suite, unit, building",
@@ -186,24 +230,36 @@
         "users": "Users"
     },
     "NotificationEditor": {
-        "ccEmail": "CC Email",
-        "content": "Content",
-        "english": "English",
-        "french": "French",
-        "msgConfirmDelete": "Are you sure you want to delete this notification?",
-        "msgContentRequired": "Content is required",
-        "msgNoNotificationFound": "No notification found.",
-        "msgNotificationCreated": "Notification created",
-        "msgNotificationDeleted": "Notification deleted.",
-        "msgNotificationModified": "Notification modified",
-        "msgSubjectRequired": "Subject is required",
-        "resourceType": "Resource",
-        "senderEmail": "Sender Email",
-        "subject": "Subject",
-        "title": "Title",
-        "titleCreate": "Create Notification",
-        "titleEdit": "Edit Notification",
-        "type": "Type"
+        "title": "Notification settings",
+        "titleEdit": "Edit notification's message",
+        "enabled": "Enabled",
+        "subject": "Email subject",
+        "cc_email": "CC emails",
+        "to_email": "To emails",
+        "editContent": "Edit email content",
+        "notification": {
+            "confirmation": {
+                "label": "Reservation confirmation",
+                "description": "Sent to customers when a reservation is confirmed."
+            },
+            "reminder": {
+                "label": "Reservation reminder",
+                "description": "Sent to customers before their scheduled reservation."
+            },
+            "cancellation": {
+                "label": "Reservation cancellation",
+                "description": "Sent to customers when a reservation is cancelled."
+            },
+            "internal_daily_new_reservations": {
+                "label": "Daily new reservations (internal)",
+                "description": "Daily summary of newly created reservations sent to internal staff."
+            },
+            "internal_last_minute_reservation": {
+                "label": "Last-minute reservation (internal)",
+                "description": "Immediate notification when a last-minute reservation is created (same day), sent to internal staff."
+            }
+        },
+        "reminder_delay_days": "Days delay for reminder"
     },
     "ObjectType": {
         "all": "All",

@@ -1,16 +1,17 @@
+export type NotificationType = "confirmation" |
+    "reminder" |
+    "cancellation" |
+    "internal_daily_new_reservations" |
+    "internal_last_minute_reservation";
 
 export interface Notification {
     id?: string,
-    type: "confirmation" | "reminder" | "cancellation",
+    enabled?: boolean,
+    type: NotificationType,
     resource_type_id?: string,
-    subject: {
-        fr: string,
-        en: string
-    },
-    content_html: {
-        fr: string,
-        en: string
-    },
-    sender_email: string,
-    cc_email: string,
+    subject: string,
+    content_html: string
+    cc_emails: string[],
+    to_emails: string[],
+    reminder_delay_days?: number
 }

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+
+        .email-container {
+            max-width: 600px;
+            margin: 0 auto;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            background-color: #f44336;
+            color: #fff;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .language-block {
+            margin-bottom: 30px;
+        }
+
+        .language-block h2 {
+            margin-bottom: 10px;
+            font-size: 1.2em;
+            color: #f44336;
+        }
+
+        .reservation-details {
+            background-color: #f9f9f9;
+            padding: 15px;
+            margin: 15px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .footer {
+            background-color: #f4f4f4;
+            text-align: center;
+            padding: 10px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .footer a {
+            color: #f44336;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        p {
+            margin: 0.5em 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="email-container">
+        <div class="header">
+            <h1>Annulation de réservation / Reservation Cancellation</h1>
+        </div>
+
+        <!-- Bloc français -->
+        <div class="content language-block" style="background-color:#f0f8ff;">
+            <h6>Français</h6>
+            <p>[customer_name],</p>
+            <p>Nous vous informons que votre réservation chez [company_name] a été annulée.</p>
+
+            <div class="reservation-details">
+                <h3>Détails de la réservation annulée</h3>
+                <p><strong>Numéro de référence :</strong> [reservation_ref]</p>
+                <p><strong>Emplacement :</strong> [resource_name]</p>
+                <p><strong>Information additionnelle :</strong> [resource_note]</p>
+                <p><strong>Date d'arrivée :</strong> [reservation_start_date]</p>
+                <p><strong>Date du départ :</strong> [reservation_end_date]</p>
+                <p><strong>Facture :</strong> <a href="[invoice_url]">[invoice_number]</a></p>
+            </div>
+
+            <p>Si vous avez des questions, contactez-nous : <a href="mailto:[company_email]">[company_email]</a> ou
+                appelez-nous au [company_phone].</p>
+            <p>Nous espérons vous accueillir à une autre occasion.</p>
+            <p>Cordialement,<br>L'équipe de [company_name]</p>
+        </div>
+
+        <!-- Bloc anglais -->
+        <div class="content language-block" style="background-color:#fff8dc;">
+            <h6>English</h6>
+            <p>[customer_name],</p>
+            <p>We would like to inform you that your reservation at [company_name] has been cancelled.</p>
+
+            <div class="reservation-details">
+                <h3>Cancelled Reservation Details</h3>
+                <p><strong>Reference Number:</strong> [reservation_ref]</p>
+                <p><strong>Location:</strong> [resource_name]</p>
+                <p><strong>Additional Information:</strong> [resource_note]</p>
+                <p><strong>Check-in Date:</strong> [reservation_start_date]</p>
+                <p><strong>Check-out Date:</strong> [reservation_end_date]</p>
+                <p><strong>Invoice:</strong> <a href="[invoice_url]">[invoice_number]</a></p>
+            </div>
+
+            <p>If you have any questions, contact us at <a href="mailto:[company_email]">[company_email]</a> or call us
+                at [company_phone].</p>
+            <p>We hope to welcome you on another occasion.</p>
+            <p>Best regards,<br>The [company_name] Team</p>
+        </div>
+
+        <div class="footer">
+            <p>&copy; 2024 [company_name]. Tous droits réservés / All rights reserved.</p>
+            <p><a href="[company_website]">Visiter notre site internet / Visit our website</a></p>
+        </div>
+    </div>
+</body>
+
+</html>

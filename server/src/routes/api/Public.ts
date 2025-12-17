@@ -40,6 +40,8 @@ router.get('/info', async (req: Request, res: Response) => {
         reservationBackgroundImageUid: configs.fromDb.reservation.backgroundImageUid,
         reservationInfoMessage: configs.fromDb.reservation.infoMessage,
         availableResourceTypes,
+        campsiteMapImageUid: configs.fromDb.campsite?.mapImageUid,
+        campsiteLicenceNumber: configs.fromDb.campsite?.licenceNumber,
         companyName: configs.fromDb.company.name,
         companyEmail: configs.fromDb.company.email,
         companyWebsite: configs.fromDb.company.website,

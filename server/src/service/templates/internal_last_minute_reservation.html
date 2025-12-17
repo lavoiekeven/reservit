@@ -36,7 +36,7 @@
         .reservation-details {
             background-color: #f9f9f9;
             padding: 15px;
-            margin: 20px 0;
+            margin: 15px 0;
             border: 1px solid #ddd;
             border-radius: 5px;
         }
@@ -57,39 +57,33 @@
         .footer a:hover {
             text-decoration: underline;
         }
+
+        p {
+            margin: 0.5em 0;
+        }
     </style>
 </head>
 
 <body>
     <div class="email-container">
         <div class="header">
-            <h1>Votre reservation au [company_name]</h1>
+            <h1>Réservation de dernière minute</h1>
         </div>
+
         <div class="content">
-            <p>[customer_name],</p>
-
-            <p>Merci d'avoir choisi [company_name].</p>
-
             <div class="reservation-details">
-                <h2>Détails de la réservation</h2>
-                <p><strong>Numéro de référence:</strong> [reservation_ref]</p>
-                <p><strong>Emplacement:</strong> [resource_name]</p>
-                <p><strong></strong>Information additionnelle: [resource_note]</p>
-                <p><strong>Date d'arrivée:</strong> [reservation_start_date]</p>
-                <p><strong>Date du départ:</strong> [reservation_end_date]</p>
-                <p><strong>Facture:</strong> <a href="[invoice_url]">[invoice_number]</a></p>
+                <h3>Détails de la réservation</h3>
+                <p><strong>Numéro de référence :</strong> [reservation_ref]</p>
+                <p><strong>Emplacement :</strong> [resource_name]</p>
+                <p><strong>Information additionnelle :</strong> [resource_note]</p>
+                <p><strong>Date d'arrivée :</strong> [reservation_start_date]</p>
+                <p><strong>Date du départ :</strong> [reservation_end_date]</p>
+                <p><strong>Facture :</strong> <a href="[invoice_url]">[invoice_number]</a></p>
             </div>
-
-            <p>Si vous avez des questions, contactez-nous : <a href="mailto:[company_email]">[company_email]</a> or call
-                us at
-                [company_phone].</p>
-
-            <p>Nous sommes impatients de vous accueillir.</p>
-
-            <p>Au plaisir,<br>L'équipe de [company_name]</p>
         </div>
+
         <div class="footer">
-            <p>&copy; 2024 [company_name]. All rights reserved.</p>
+            <p>&copy; 2024 [company_name]. Tous droits réservés.</p>
             <p><a href="[company_website]">Visiter notre site internet</a></p>
         </div>
     </div>

@@ -1,3 +1,4 @@
+import { Notification } from './../../types/Notification.d';
 import { Request, Response, Router } from 'express';
 
 import db from '../../db';
@@ -10,12 +11,10 @@ import logger from '../../tools/Logger';
 import { sendHtmlMail } from '../../tools/MailJet';
 import { Reservation } from '../../types/Reservation';
 
-import * as fs from 'fs';
-import moment from 'moment';
-import * as path from 'path';
 import Stripe from 'stripe';
 import configs from '../../config';
 import { replacePlaceholders } from '../../tools/DocumentEditor';
+import moment from 'moment';
 
 
 
@@ -84,26 +83,42 @@ const invoiceCreated = async (invoice: Stripe.Invoice, client: PoolClient) => {
 
         let resource = await db.resources.findOne({ id: reservation.resource_id }, client);
 
-
         try {
             let notification = await db.notifications.findOne({ type: "confirmation" }, client);
 
-            let subject = reservation.language === 'en' ? notification.subject.en : notification.subject.fr;
+            let subject = notification.subject;
 
-            let htmlContent = reservation.language === 'en' ? notification.content_html.en : notification.content_html.fr;
+            let htmlContent = notification.content_html;
             htmlContent = replacePlaceholders(htmlContent, {
                 reservation: reservation,
                 resource: resource
             });
 
             sendHtmlMail({
-                email: reservation.customer.email,
+                emails: [reservation.customer.email],
                 subject: subject,
                 htmlText: htmlContent,
-                senderEmail: notification.sender_email,
-                ccEmail: notification.cc_email ? notification.cc_email.split(',') : []
+                ccEmail: notification.cc_emails ? notification.cc_emails : []
             });
         } catch (err) { }
+
+        if (moment(reservation.start_date).isSame(moment(), 'day')) {
+            try {
+                let Notification = await db.notifications.findOne({ type: "internal_last_minute_reservation" }, client);
+                let subject = Notification.subject;
+                let htmlContent = Notification.content_html;
+                htmlContent = replacePlaceholders(htmlContent, {
+                    reservation: reservation,
+                    resource: resource
+                });
+                sendHtmlMail({
+                    emails: Notification.to_emails,
+                    subject: subject,
+                    htmlText: htmlContent,
+                    ccEmail: Notification.cc_emails ? Notification.cc_emails : []
+                });
+            } catch (err) { }
+        }
     }
 }
 

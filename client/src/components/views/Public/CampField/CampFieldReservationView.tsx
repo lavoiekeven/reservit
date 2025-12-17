@@ -1,7 +1,7 @@
 import i18next from 'i18next';
-import React, { useEffect, FocusEvent, useState } from 'react';
+import React, { FocusEvent, useEffect, useState } from 'react';
 
-import { Box, Button, Fab, IconButton, TextField, Typography } from '@mui/material';
+import { Box, Button, Fab, TextField, Typography } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import { DatePicker } from '@mui/x-date-pickers';
 import moment from 'moment';
@@ -19,11 +19,11 @@ import { getElectricityIcon, getSewersIcon, getWaterIcon } from './CampFieldServ
 import MapIcon from '@mui/icons-material/Map';
 import CampSiteMapModal from './CampSiteMapModal';
 
-import { formatPrice } from '../../../../helpers/ResourceConverter';
 import { useTranslation } from 'react-i18next';
+import { formatPrice } from '../../../../helpers/ResourceConverter';
 
-import WarningIcon from '@mui/icons-material/Warning';
 import InfoIcon from '@mui/icons-material/Info';
+import WarningIcon from '@mui/icons-material/Warning';
 import { Info } from '../../../../types/Info';
 
 
@@ -180,7 +180,7 @@ export default function PublicReservation(props: { info: Info }) {
     }
 
     const availableCampFields = results.map(item =>
-        <Box key={item.id} sx={{ width: "100%", border: 1, p: 1, borderRadius: 1, mt: 1, display: 'flex', backgroundColor: '#FFFFFF99' }}>
+        <Box key={item.id} sx={{ width: "100%", border: 1, p: 1, borderRadius: 1, mt: 1, display: 'flex', backgroundColor: '#FFFFFFDD', borderColor: '#CCCCCC' }}>
             <Typography display={'inline-flex'} variant='subtitle1' sx={{ mt: '2px', minWidth: { md: "200px" } }}>{item.name}</Typography>
             {getElectricityIcon(item)}
             {getWaterIcon(item)}
@@ -219,8 +219,16 @@ export default function PublicReservation(props: { info: Info }) {
                     </Link>
                 </Grid>
                 <Grid display="flex" justifyContent="center" alignItems="center" size={{ xs: 10, lg: 8 }}>
-                    <Typography alignContent={'center'} variant='h4' sx={{ display: { xs: 'inline-flex', md: 'none' }, mt: 0 }}>{i18next.t('PublicReservation.title')}</Typography>
-                    <Typography alignContent={'center'} variant='h1' sx={{ display: { xs: 'none', md: 'inline-flex' }, mt: 0 }}>{i18next.t('PublicReservation.title')}</Typography>
+                    <Typography alignContent={'center'} variant='h4' sx={{
+                        display: { xs: 'inline-flex', md: 'none' }, mt: 0, WebkitTextStroke: "1px #CCCCCC", fontWeight: "bold"
+                    }}>
+                        {i18next.t('PublicReservation.title')}
+                    </Typography>
+                    <Typography alignContent={'center'} variant='h1' sx={{
+                        display: { xs: 'none', md: 'inline-flex' }, mt: 0, WebkitTextStroke: "1px #CCCCCC", fontWeight: "bold"
+                    }}>
+                        {i18next.t('PublicReservation.title')}
+                    </Typography>
                 </Grid>
             </Grid>
 
@@ -234,7 +242,7 @@ export default function PublicReservation(props: { info: Info }) {
                 height: '80vh',
                 overflowY: 'auto',
             }}>
-                <Grid container spacing={1} sx={{ border: 1, p: 2, borderRadius: 1, backgroundColor: '#FFFFFF99' }}>
+                <Grid container spacing={1} sx={{ border: 1, p: 2, borderRadius: 1, backgroundColor: '#FFFFFFDD', borderColor: '#CCCCCC' }}>
                     <Grid size={{ xs: 12, sm: 7, md: 5 }}>
                         <DatePicker label={i18next.t('PublicReservation.arrivalDate')} slotProps={{ textField: { size: 'small', fullWidth: true } }}
                             format='YYYY-MM-DD' onChange={(newValue: any) => setArrivalDate(newValue.toDate())} value={moment(arrivalDate)} />
@@ -273,37 +281,38 @@ export default function PublicReservation(props: { info: Info }) {
                                 <SearchIcon />
                             </Button>
 
-                            <Button variant="contained" color='info' sx={{ ml: 1 }} onClick={e => setShowMap(true)}>
-                                <MapIcon />
-                                {i18next.t('PublicReservation.sitePlan')}
-                            </Button>
+                            {props.info.campsiteMapImageUid &&
+                                <Button variant="contained" color='info' sx={{ ml: 1 }} onClick={e => setShowMap(true)}>
+                                    <MapIcon />
+                                    {i18next.t('PublicReservation.sitePlan')}
+                                </Button>
+                            }
                         </Box>
                     </Grid>
                 </Grid>
 
                 {getMinimumSleepCount(arrivalDate) === 2 &&
-                    <Box sx={{ width: "100%", border: 2, px: 1, py: "0.5px", borderRadius: 1, mt: 1, display: 'flex', backgroundColor: '#fab34599' }}>
-                        <WarningIcon sx={{ mr: 1 }} />
+                    <Box sx={{ width: "100%", border: 1, px: 1, py: "0.5px", borderRadius: 1, mt: 1, display: 'flex', backgroundColor: '#fab345DD', borderColor: '#e67e2299' }}>
+                        <WarningIcon color='warning' sx={{ mr: 1, mt: '2px' }} />
                         <Typography display={'inline-flex'} variant='subtitle1' sx={{ mt: '2px', minWidth: "200px" }}>{i18next.t('PublicReservation.msgMinimum2Days')}</Typography>
                     </Box>
                 }
-
-                <Box sx={{ width: "100%", border: 2, px: 1, py: "0.5px", borderRadius: 1, mt: 1, display: 'flex', backgroundColor: '#aed6f1' }}>
-                    <InfoIcon sx={{ mr: 1 }} />
-                    <Typography display={'inline-flex'} variant='subtitle1' sx={{ mt: '2px', minWidth: "200px" }}>{i18next.t('PublicReservation.msgLongReservation')}</Typography>
-                </Box>
-
+                {props.info.reservationInfoMessage &&
+                    <Box sx={{ width: "100%", border: 1, px: 1, py: "0.5px", borderRadius: 1, mt: 1, display: 'flex', backgroundColor: '#aed6f1DD', borderColor: '#3498db' }}>
+                        <InfoIcon color="info" sx={{ mr: 1, mt: '2px' }} />
+                        <Typography display={'inline-flex'} variant='subtitle1' sx={{ mt: '2px', minWidth: "200px" }}>{props.info.reservationInfoMessage}</Typography>
+                    </Box>
+                }
                 {availableCampFields}
-
-
-
             </Box >
-            <CampSiteMapModal open={showMap} onAbort={() => { setShowMap(false); }} />
+            <CampSiteMapModal open={showMap} imageUid={props.info.campsiteMapImageUid} onAbort={() => { setShowMap(false); }} />
             <PublicReservationModal open={reservationSession != null ? true : false} reservationSession={reservationSession}
                 onAbort={() => { setReservationSession(null); }} info={props.info} />
-            <Fab disableRipple={true} disableFocusRipple={true} variant="extended" size="small" sx={{ position: 'absolute', left: '10px', bottom: '10px' }}>
-                CITQ: 627581
-            </Fab>
+            {props.info.campsiteLicenceNumber &&
+                <Fab disableRipple={true} disableFocusRipple={true} variant="extended" size="small" sx={{ position: 'absolute', left: '10px', bottom: '10px' }}>
+                    {props.info.campsiteLicenceNumber}
+                </Fab>
+            }
             <Fab variant="extended" size="small" color='info' sx={{
                 position: 'absolute', top: 16,
                 right: 16,

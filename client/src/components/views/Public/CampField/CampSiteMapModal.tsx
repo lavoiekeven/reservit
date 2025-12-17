@@ -2,19 +2,19 @@ import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconBut
 import i18next from 'i18next';
 import React from 'react';
 
-import map from '../../../../images/campsite_map.png'; // Import using relative path
 import { Trans } from 'react-i18next';
-import { TransformComponent, TransformWrapper, useControls } from 'react-zoom-pan-pinch';
+import { useControls } from 'react-zoom-pan-pinch';
 
 import ZoomInIcon from '@mui/icons-material/ZoomIn';
-import ZoomOutIcon from '@mui/icons-material/ZoomOut';
 import ZoomInMapIcon from '@mui/icons-material/ZoomInMap';
+import ZoomOutIcon from '@mui/icons-material/ZoomOut';
 
-import Zoom from 'react-medium-image-zoom'
-import 'react-medium-image-zoom/dist/styles.css'
+import Zoom from 'react-medium-image-zoom';
+import 'react-medium-image-zoom/dist/styles.css';
 
 export interface CampSiteMapModalProps {
     open?: boolean
+    imageUid?: string,
     onAbort?: () => void,
 }
 
@@ -44,7 +44,7 @@ const CampSiteMapModal = (props: CampSiteMapModalProps) => {
                             width: { xs: '100%', md: '850px' },
                         }}
                         alt="CampingDomaineLavoie"
-                        src={map}
+                        src={`/api/images/${props.imageUid}`}
                     />
 
                 </Zoom>

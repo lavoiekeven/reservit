@@ -11,19 +11,19 @@ const configs = {
     },
     superUser: {
         username: process.env.SU_USERNAME || 'cdl',
-        password: process.env.SU_PASSWORD || 'Chapito2025'
+        password: process.env.SU_PASSWORD || 'C@mping2315'
     },
     devices: {
         password: process.env.SU_PASSWORD || 'C@mping2315'
     },
     db: {
-        url: process.env.DB_URL || 'postgresql://postgres:example@66.70.190.77:5432/postgres',
-        schemaName: process.env.DB_SCHEMA || 'chapiteau',
+        url: process.env.DB_URL || 'postgresql://postgres:example@127.0.0.1:5432/postgres',
+        schemaName: process.env.DB_SCHEMA || 'reserv',
     },
     fromDb: {
         reservation:
         {
-            reservationType: /*'campingField' |*/ 'baseReservation',
+            reservationType: 'campingField' /*| 'baseReservation'*/,
             backgroundImageUid: '',
             infoMessage: ''
         },
@@ -34,6 +34,11 @@ const configs = {
             website: process.env.COMPANY_WEBSITE || 'https://website.com',
             phone: process.env.COMPANY_PHONE || '1(123)456-7891',
             logoImageUid: ''
+        },
+        campsite:
+        {
+            mapImageUid: '',
+            licenceNumber: ''
         },
         stripe:
         {
@@ -46,7 +51,6 @@ const configs = {
             apiKey: process.env.MAILJET_APIKEY || 'key',
             secret: process.env.MAILJET_SECRET || 'key',
             emailSender: process.env.MAILJET_EMAIL_SENDER || "noreply@mail.com",
-            emailCc: process.env.MAILJET_EMAIL_CC || "",
             emailSenderName: process.env.MAILJET_EMAIL_SENDER_NAME || process.env.COMPANY_NAME || 'Email sender'
         }
     }
