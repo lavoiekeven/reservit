@@ -1,10 +1,8 @@
-const configs = {
+import { Configs } from "./types/Configs";
+
+const configs: Configs = {
     workingDirectory: __dirname,
     imageDirectory: process.env.IMAGE_DIRECTORY || __dirname + '/public/images',
-    /*host:
-    {
-        url: process.env.HOST_URL,
-    },*/
     jwt: {
         secret: 'camping_domaine_lavoie',
         expires_in: 28800000,
@@ -29,10 +27,10 @@ const configs = {
         },
         company:
         {
-            name: process.env.COMPANY_NAME || 'Nom compagnie',
-            email: process.env.COMPANY_EMAIL || 'compagnie@mail.com',
-            website: process.env.COMPANY_WEBSITE || 'https://website.com',
-            phone: process.env.COMPANY_PHONE || '1(123)456-7891',
+            name: 'Nom compagnie',
+            email: 'compagnie@mail.com',
+            website: 'https://website.com',
+            phone: '1(123)456-7891',
             logoImageUid: ''
         },
         campsite:
@@ -40,18 +38,36 @@ const configs = {
             mapImageUid: '',
             licenceNumber: ''
         },
-        stripe:
+        payment:
         {
-            privateKey: process.env.STRIPE_PKEY || process.env.STRIPE_PRIVATE_KEY || 'sk_test_key',
-            publicKey: process.env.STRIPE_PUBLIC_KEY || 'pk_test_key',
-            webhookUrl: process.env.STRIPE_WEBHOOK_URL || ((process.env.HOST_URL || 'https://b516-107-159-74-19.ngrok-free.app') + '/api/stripe/webhook'),
+            platform: 'square' /*| 'square'*/,
+            stripe:
+            {
+                privateKey: 'sk_test_key',
+                publicKey: 'pk_test_key',
+                webhookUrl: 'https://b516-107-159-74-19.ngrok-free.app/api/stripe/webhook',
+            },
+            square:
+            {
+                accessToken: 'EAAAlx4r3Jcai76CYsb_An0W7WKEkcqXYIudDH2zrW9mz4doZGp7QN8frYBPUtG8',
+                environment: 'sandbox'
+            },
         },
-        mailjet:
+        emailSms:
         {
-            apiKey: process.env.MAILJET_APIKEY || 'key',
-            secret: process.env.MAILJET_SECRET || 'key',
-            emailSender: process.env.MAILJET_EMAIL_SENDER || "noreply@mail.com",
-            emailSenderName: process.env.MAILJET_EMAIL_SENDER_NAME || process.env.COMPANY_NAME || 'Email sender'
+            platform: 'mailjet' /*| 'smtp2go'*/,
+            emailSender: "noreply@mail.com",
+            emailSenderName: 'Email sender',
+            smsPhoneNumberSender: '+1234567891',
+            mailjet:
+            {
+                apiKey: 'key',
+                secret: 'secret',
+            },
+            smtp2go:
+            {
+                apiKey: 'key',
+            }
         }
     }
 };

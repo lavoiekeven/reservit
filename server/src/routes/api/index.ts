@@ -16,6 +16,7 @@ import Configuration from './Configuration';
 import Notification from './Notification';
 import express from 'express';
 import configs from '../../config';
+import Square from './Square';
 
 const router = Router();
 
@@ -35,5 +36,7 @@ router.use('/image', Image);
 router.use('/images', express.static(configs.imageDirectory));
 router.use('/configuration', Configuration);
 router.use('/notification', Notification);
+router.use('/square', Square);
+
 
 export default router;

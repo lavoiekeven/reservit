@@ -107,7 +107,7 @@
         "boolean": "Booléen",
         "combobox": "Liste déroulante",
         "combobox_multiple": "Liste à choix multiple",
-        "length": "Longeur",
+        "length": "Longueur",
         "number": "Nombre",
         "string": "Texte",
         "surface": "Surface",
@@ -151,7 +151,7 @@
         "active": "Statut",
         "alias": "Alias",
         "description": "Description",
-        "msgCantDelete": "Il n'est pas possible de supprimer un type d'article utilisé par une article.",
+        "msgCantDelete": "Il n'est pas possible de supprimer un type d'article utilisé par un article.",
         "msgConfirmDelete": "Voulez-vous vraiment supprimer ce type d'article?",
         "name": "Nom",
         "title": "Types d'article"
@@ -192,7 +192,7 @@
     "Months": {
         "1": "janvier",
         "10": "octobre",
-        "11": "november",
+        "11": "novembre",
         "12": "décembre",
         "2": "février",
         "3": "mars",
@@ -363,10 +363,10 @@
         "msgMustSelectPhone": "Vous devez sélectionner un numéro de téléphone.",
         "msgMustSelectSleepCount": "Vous devez sélectionner un nombre de nuitée.",
         "msgNoCampingFieldFound": "Il n'y a aucun terrain de disponible.",
-        "msgNoResourceFound": "Il n'y a aucune article de disponible.",
+        "msgNoResourceFound": "Il n'y a aucun article de disponible.",
         "msgReservationNotFound": "Réservation introuvable",
         "msgReservationNotYetProcessed": "Réservation en cours de traitement...",
-        "msgResourceLockFailed": "Impossible de verrouiller la article",
+        "msgResourceLockFailed": "Impossible de verrouiller l'article",
         "msgSuccessReservation": "Votre réservation a été confirmée avec succès. Vous receverez un confirmation par courriel sous peu. Nous sommes impatients de vous accueillir.",
         "msgThanksForReservation": "Merci pour votre réservation !",
         "note": "Information additionnelle",
@@ -458,16 +458,16 @@
         "product_description": "Description du produit (Format markdown)",
         "size": "Grandeurs",
         "specification": "Spécifications",
-        "titleCreateResource": "Ajout d'une article",
-        "titleEditResource": "Modification d'une article"
+        "titleCreateResource": "Ajout d'un article",
+        "titleEditResource": "Modification d'un article"
     },
     "ResourceFinderModal": {
         "availableResources": "Articles disponibles",
-        "msgAlreadyReserved": "Article déjà réservée ou non disponible, voulez-vous continuer ?",
-        "msgNoResourceFound": "Aucune article n'est disponible",
-        "msgNotActive": "Article non active, voulez-vous continuer ?",
+        "msgAlreadyReserved": "Article déjà réservé ou non disponible, voulez-vous continuer ?",
+        "msgNoResourceFound": "Aucun article n'est disponible",
+        "msgNotActive": "Article inactif, voulez-vous continuer ?",
         "options": "Options",
-        "title": "Recherche d'une article",
+        "title": "Recherche d'un article",
         "when": "Quand ?"
     },
     "ResourceTypeEditor": {
@@ -527,8 +527,8 @@
         "allowOnlineReservation": "Réservation en ligne",
         "defaultUnitPrice": "Prix unitaire par défaut",
         "description": "Description",
-        "msgCantDelete": "Il n'est pas possible de supprimer ce modèle car utilisé par une article.",
-        "msgConfirmDelete": "Voulez-vous vraiment supprimer ce modèle ce vente?",
+        "msgCantDelete": "Il n'est pas possible de supprimer ce modèle car utilisé par un article.",
+        "msgConfirmDelete": "Voulez-vous vraiment supprimer ce modèle prix?",
         "name": "Nom",
         "title": "Liste de prix",
         "to": "à"
@@ -540,7 +540,7 @@
         "houly": "À l'heure",
         "startDate": "Date de début",
         "startTime": "Heure de début",
-        "weekly": "Herbdomadaire"
+        "weekly": "Hebdomadaire"
     },
     "Success": {
         "saved": "Sauvegardé"
