@@ -1,4 +1,6 @@
-export interface Configs {
+import { Taxe } from "./PricingModel"
+
+export interface Configurations {
     workingDirectory: string,
     imageDirectory: string,
     jwt: {
@@ -48,6 +50,8 @@ export interface Configs {
             square:
             {
                 accessToken: string,
+                applicationId: string,
+                locationId: string,
                 environment: 'sandbox'
             },
         },
@@ -66,7 +70,8 @@ export interface Configs {
             {
                 apiKey: string,
             }
-        }
+        },
+        taxes: Taxe[]
     }
 };
 export default configs;

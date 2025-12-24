@@ -1,55 +1,53 @@
 import { Box, Button, useMediaQuery, useTheme } from '@mui/material';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import request from '../../../../helpers/myAxios';
 import { Reservation } from '../../../../types/Reservation';
 
-import dayjs, { Dayjs } from 'dayjs';
+import dayjs from 'dayjs';
 import { Trans } from 'react-i18next';
 import { PricingModel } from '../../../../types/PricingModel';
 import { Resource, ResourceType } from '../../../../types/Resource';
-import { useNotify } from '../../../Notify/NotifyProvider';
+import { useNotify } from '../../../hooks/NotifyProvider';
 import ReservationEditorModal from './ReservationEditorModal';
 
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import RefreshIcon from '@mui/icons-material/Refresh';
 
-import './SyncFusionSchedulerStyle.css'
-import { TimelineViews, TimelineMonth, Agenda, ScheduleComponent, ViewsDirective, ViewDirective, ResourcesDirective, ResourceDirective, Inject, Resize, DragAndDrop, EventClickArgs } from '@syncfusion/ej2-react-schedule';
+import { Agenda, DragAndDrop, EventClickArgs, Inject, Resize, ResourceDirective, ResourcesDirective, ScheduleComponent, TimelineMonth, TimelineViews, ViewDirective, ViewsDirective } from '@syncfusion/ej2-react-schedule';
+import './SyncFusionSchedulerStyle.css';
 
 import { loadCldr } from '@syncfusion/ej2-base';
+import frGregorian from '@syncfusion/ej2-cldr-data/main/fr-CH/ca-gregorian.json';
 import frNumberData from '@syncfusion/ej2-cldr-data/main/fr-CH/numbers.json';
 import frtimeZoneData from '@syncfusion/ej2-cldr-data/main/fr-CH/timeZoneNames.json';
-import frGregorian from '@syncfusion/ej2-cldr-data/main/fr-CH/ca-gregorian.json';
 import frNumberingSystem from '@syncfusion/ej2-cldr-data/supplemental/numberingSystems.json';
 loadCldr(frNumberData, frtimeZoneData, frGregorian, frNumberingSystem);
 
-//import { setCulture } from '@syncfusion/ej2-base';
-//setCulture('fr-CA');
+import { useLoading } from '../../../hooks/LoadingProvider';
+import './style.css';
 
 interface TimelineGroupingProps {
-    items: any[],
-    resourceTypeItems: any[],
-    resourceItems: any[],
+    scheduleObj: any,
+    calendarEvents: any[],
+    calendarResources: any[],
     eventClick?: (args: EventClickArgs) => void,
     eventDoubleClick?: (args: EventClickArgs) => void,
-    cellClick?: (args: EventClickArgs) => void
-    cellDoubleClick?: (args: EventClickArgs) => void
+    cellClick?: (args: EventClickArgs) => void,
+    cellDoubleClick?: (args: EventClickArgs) => void,
 }
 
 const TimelineGrouping = (props: TimelineGroupingProps) => {
     const workDays = [0, 1, 2, 3, 4, 5];
     return (<Box sx={{ flexGrow: 1, minWidth: 601 }}>
-        <ScheduleComponent enableAdaptiveUI={false} cssClass='timeline-resource-grouping' width='auto' height='100%' selectedDate={new Date()} locale='fr-CH'
-            currentView='TimelineWeek' dateFormat="yyyy-MM-dd" workDays={workDays} eventSettings={{ dataSource: props.items, enableMaxHeight: true }}
+        <ScheduleComponent ref={props.scheduleObj} enableAdaptiveUI={false} cssClass='timeline-resource-grouping' width='auto' height='100%' selectedDate={new Date()} locale='fr-CH'
+            currentView='TimelineWeek' dateFormat="yyyy-MM-dd" workDays={workDays} eventSettings={{ dataSource: props.calendarEvents, enableMaxHeight: true }}
             eventClick={props.eventClick ?? ((args) => { args.cancel = true; })}
             eventDoubleClick={props.eventDoubleClick}
             cellClick={props.cellClick ?? ((args) => { args.cancel = true; })}
             cellDoubleClick={props.cellDoubleClick}
             renderCell={(args) => {
                 if ((args.elementType === "monthCells" || args.elementType === "workCells") && args.date) {
-                    var cellDate = new Date(args.date.getTime());
-                    var date = new Date(cellDate.setHours(0, 0, 0));
+                    const cellDate = new Date(args.date.getTime());
+                    const date = new Date(cellDate.setHours(0, 0, 0));
                     if (date.getTime() === new Date().setHours(0, 0, 0, 0)) {
                         args.element.classList.add('current-date');
                     }
@@ -58,9 +56,7 @@ const TimelineGrouping = (props: TimelineGroupingProps) => {
             rowAutoHeight={true}
             group={{ enableCompactView: false, resources: ['Categories'], }}>
             <ResourcesDirective>
-                {/*<ResourceDirective field='ProjectId' title='Choose Project' name='Projects' allowMultiple={false}
-                            dataSource={props.resourceTypeItems} textField='text' idField='id' colorField='color' />*/}
-                <ResourceDirective field='TaskId' title='Category' name='Categories' allowMultiple={true} dataSource={props.resourceItems}
+                <ResourceDirective field='TaskId' title='Category' name='Categories' allowMultiple={true} dataSource={props.calendarResources}
                     textField='text' idField='id' groupIDField='groupId' colorField='color' />
             </ResourcesDirective>
             <ViewsDirective>
@@ -72,11 +68,8 @@ const TimelineGrouping = (props: TimelineGroupingProps) => {
     </Box>);
 };
 
-
-
 interface TimeLineViewData {
     resources: Resource[],
-
 }
 
 interface ReservationTimelineViewProps {
@@ -98,25 +91,29 @@ function ReservationTimelineView(props: ReservationTimelineViewProps) {
 
     const [reservationEditor, setReservationEditor] = useState<ReservationEditorState | null>(null);
 
-    const [visibleTime, setVisibleTime] = useState<{ start: Dayjs, end: Dayjs }>({ start: dayjs().startOf("month"), end: dayjs().endOf("month") });
-    const [timeLineData, setTimeLineData] = useState<{ items: any[], resourceItems: any[], resourceTypeItems: any[] }>({ items: [], resourceItems: [], resourceTypeItems: [] });
+    const [calendarEvents, setCalendarEvents] = useState<Reservation[]>([]);
+    const [calendarResources, setCalendarResources] = useState<{ id: string, text: string }[]>([]);
 
-    const [data, setData] = useState<TimeLineViewData>({ resources: [] });
+    //const [data, setData] = useState<TimeLineViewData>({ resources: [] });
+    const { showLoading, hideLoading } = useLoading();
 
-    useEffect(() => {
-
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    const scheduleObj = useRef<ScheduleComponent>(null);
 
     const handleSearch = () => {
-        if (data.resources.length) {
-            request().get('/api/reservation', {
-                params: {
 
-                }
-            }).then((res) => {
-                const resourceItems = data.resources.map(item => { return { id: item.id, text: item.name } });
-                resourceItems.sort((a, b) => a.text.localeCompare(b.text));
+        scheduleObj.current!.refreshEvents();
+
+        if (calendarResources.length) {
+            showLoading();
+
+            //TODO/
+            /*const dates = scheduleObj.current!.getCurrentViewDates();
+            const startDate = dayjs(dates[0]).startOf('day').toISOString();
+            const endDate = dayjs(dates[dates.length - 1]).endOf('day').toISOString();*/
+
+            request().get('/api/reservation', { params: {} }).then((res) => {
+                /*const resourceItems = calendarResources.map(item => { return { id: item.id, text: item.text } });
+                resourceItems.sort((a, b) => a.text.localeCompare(b.text));*/
                 const items = res.data.map((reservation: Reservation) => {
                     let name = 'À définir';
                     if (reservation.customer) {
@@ -126,13 +123,14 @@ function ReservationTimelineView(props: ReservationTimelineViewProps) {
                             name = reservation.customer.first_name + ' ' + reservation.customer.last_name;
                     }
 
-                    let color = '#95DDF8'
-                    switch (reservation.payment_status) {
+                    let color = '#95DDF8';
+                    switch (reservation?.invoice?.status) {
                         case 'paid':
                             color = '#98ffac'
                             break;
                     }
-                    let item = {
+
+                    const item = {
                         "Id": reservation.id,
                         "Subject": name,
                         "StartTime": dayjs(reservation.start_date).toISOString(),
@@ -151,9 +149,12 @@ function ReservationTimelineView(props: ReservationTimelineViewProps) {
                     return item;
                 })
 
-                setTimeLineData({ resourceTypeItems: [], resourceItems, items });
+                setCalendarEvents(items);
+                scheduleObj.current!.eventSettings.dataSource = items;
             }).catch((_err) => {
-                setTimeLineData({ resourceTypeItems: [], resourceItems: [], items: [] });
+                setCalendarEvents([]);
+            }).finally(() => {
+                hideLoading();
             });
         }
     }
@@ -162,47 +163,24 @@ function ReservationTimelineView(props: ReservationTimelineViewProps) {
         setReservationEditor({ open: true });
     }
 
-    const handleThisMonth = () => {
-        let start = dayjs().startOf("month");
-        let end = dayjs(start).endOf("month");
-        setVisibleTime({ start, end });
-    }
-    const handlePreviousMonth = () => {
-        let start = dayjs(visibleTime.start).subtract(1, 'month');
-        let end = dayjs(start).endOf("month");
-        setVisibleTime({ start, end });
-    }
-
-    const handleNextMonth = () => {
-        let start = dayjs(visibleTime.start).add(1, 'month');
-        let end = dayjs(start).endOf("month");
-        setVisibleTime({ start, end });
-    }
-
     useEffect(() => {
-        if (data.resources.length)
+        if (calendarResources.length)
             handleSearch();
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [data.resources]);
+    }, [calendarResources]);
 
     useEffect(() => {
-
         const filter: any = {};
         if (props.selectedResourceType)
             filter.resource_type_id = props.selectedResourceType.id;
 
         request().get('/api/resource', { params: filter }).then((res) => {
-            setData((oldData) => {
-                return {
-                    ...oldData,
-                    resources: res.data,
-                };
-            });
+            setCalendarResources(res.data.map((resource: Resource) => {
+                return { id: resource.id, text: resource.name };
+            }));
         }).catch((_err) => {
-            setTimeLineData({ resourceTypeItems: [], resourceItems: [], items: [] });
+            setCalendarResources([]);
         });
-
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [props.selectedResourceType]);
 
     const handleReservationDoubleClick = (args: EventClickArgs) => {
@@ -210,14 +188,14 @@ function ReservationTimelineView(props: ReservationTimelineViewProps) {
         request().get('/api/reservation/' + (args.event as any).Id, {}).then((res) => {
             setReservationEditor({ open: true, editReservation: res.data });
         }).catch((_err) => {
-            setTimeLineData({ resourceTypeItems: [], resourceItems: [], items: [] });
+            setCalendarEvents([]);
         });
     }
 
     const handleCellDateClick = (args: any) => {
         args.cancel = true;
-        let resourceId = timeLineData.resourceItems[args.groupIndex].id;
-        let date = dayjs(args.startTime).toDate();
+        const resourceId = calendarResources[args.groupIndex].id;
+        const date = dayjs(args.startTime).toDate();
         setReservationEditor({ open: true, defaultResourceId: resourceId as string, defaultStartDate: date });
     }
 
@@ -228,8 +206,10 @@ function ReservationTimelineView(props: ReservationTimelineViewProps) {
                 <Button variant='outlined' color='primary' onClick={handleAddReservation}><Trans i18nKey='Buttons.addReservation' /></Button>
                 <Button variant='contained' sx={{ ml: 1 }} onClick={handleSearch}><RefreshIcon /></Button>
             </Box>
-            <TimelineGrouping items={timeLineData.items} resourceItems={timeLineData.resourceItems}
-                resourceTypeItems={timeLineData.resourceTypeItems}
+            <TimelineGrouping
+                scheduleObj={scheduleObj}
+                calendarEvents={calendarEvents}
+                calendarResources={calendarResources}
                 eventClick={isMobile ? handleReservationDoubleClick : undefined}
                 eventDoubleClick={handleReservationDoubleClick}
                 cellClick={isMobile ? handleCellDateClick : undefined}

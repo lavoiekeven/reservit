@@ -1,28 +1,24 @@
-import React, { useEffect, useState } from "react";
 import {
-    Card,
-    CardHeader,
-    CardContent,
-    Checkbox,
-    FormControlLabel,
-    TextField,
-    Tabs,
-    Tab,
-    Stack,
     Box,
-    Divider,
-    Typography,
     Button,
-    Switch
+    Card,
+    CardContent,
+    CardHeader,
+    Divider,
+    FormControlLabel,
+    Stack,
+    Switch,
+    TextField,
+    Typography
 } from "@mui/material";
 import i18next from "i18next";
-import Header from "../../../Header";
-import { Notification, NotificationType } from "../../../../types/Notification";
-import { TextFields } from "@mui/icons-material";
-import NotificationEditorModal from "./NotificationEditorModal";
+import { useEffect, useState } from "react";
 import { Trans } from "react-i18next";
 import request from '../../../../helpers/myAxios';
-import { useNotify } from "../../../Notify/NotifyProvider";
+import { Notification, NotificationType } from "../../../../types/Notification";
+import Header from "../../../Header";
+import { useNotify } from "../../../hooks/NotifyProvider";
+import NotificationEditorModal from "./NotificationEditorModal";
 
 export const NOTIFICATION_TYPES: NotificationType[] = [
     "confirmation",
@@ -59,7 +55,7 @@ const NotificationCard = ({
     return (
         <Card variant="outlined">
             <CardHeader
-                sx={{ backgroundColor: 'action.hover' }}
+                sx={{ backgroundColor: 'primary.light' }}
                 title={i18next.t(`NotificationEditor.notification.${notification.type}.label`)}
                 action={
                     <FormControlLabel
@@ -76,7 +72,7 @@ const NotificationCard = ({
                 }
             />
 
-            <Typography variant="subtitle1" sx={{ ml: 2, backgroundColor: 'action.hover' }}>
+            <Typography variant="subtitle1" sx={{ pl: 2, pb: 2, backgroundColor: 'primary.light' }}>
                 {i18next.t(`NotificationEditor.notification.${notification.type}.description`)}
             </Typography>
 

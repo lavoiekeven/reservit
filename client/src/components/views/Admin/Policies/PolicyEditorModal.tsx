@@ -9,7 +9,7 @@ import Tab from '@mui/material/Tab';
 import { useEffect } from 'react';
 import { Trans } from 'react-i18next';
 import { Policy } from '../../../../types/PricingModel';
-import { useNotify } from '../../../Notify/NotifyProvider';
+import { useNotify } from '../../../hooks/NotifyProvider';
 
 import Markdown from 'react-markdown'
 

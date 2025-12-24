@@ -1,9 +1,13 @@
 import { Schedule } from "./ScheduleAvailability";
 
-export interface CustomFee {
+export interface Taxe {
     name: string,
-    fixed_price: number | null,
-    ratio_price: number | null
+    fixed_price?: number | null,
+    ratio_price?: number | null
+}
+
+export interface CustomFee extends Taxe {
+    taxable?: boolean
 }
 
 export interface CustomPrice {
@@ -29,7 +33,11 @@ export interface PricingModel {
     custom_fees: CustomFee[],
     creation_date?: Date,
     team_id?: string,
-    policy_id?: string
+    policy_id?: string,
+    included_adult_count?: number,
+    included_child_count?: number
+    additional_adult_price?: number,
+    additional_child_price?: number
 }
 
 export interface MarkdownContent {

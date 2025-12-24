@@ -2,8 +2,8 @@ import db from '.';
 import log from '../tools/Logger';
 import { PoolClient } from 'pg';
 import { cryptPassword } from '../tools/PasswordTool';
-import configs from '../config';
-import { sendHtmlMail } from '../tools/MailJet';
+import configs, { updateDbConfigs } from '../config';
+import { json } from 'express';
 
 export const reloadConfigs = async () => {
   let client: null | PoolClient = null;
@@ -11,11 +11,8 @@ export const reloadConfigs = async () => {
     client = await db.getConnection();
     var conf = await db.sytemConfigurations.findOne({}, client);
 
-    if (conf.emailTemplates)
-      delete conf.emailTemplates;
-
     if (conf && conf.value)
-      configs.fromDb = conf.value;
+      updateDbConfigs(conf.value);
 
   }
   catch (err: any) {
@@ -25,6 +22,31 @@ export const reloadConfigs = async () => {
     if (client)
       client.release();
   }
+}
+
+const addColumnIfNotExists = async (client: PoolClient, tableName: string, columnName: string, columnDefinition: string) => {
+  const schemaName = configs.db.schemaName;
+  await client.query(
+    `ALTER TABLE ${schemaName}.${tableName} ADD COLUMN IF NOT EXISTS ${columnName} ${columnDefinition}`
+  );
+}
+
+const renameColumnIfExists = async (client: PoolClient, tableName: string, oldColumnName: string, newColumnName: string) => {
+  const schemaName = configs.db.schemaName;
+  try {
+    let sql = `ALTER TABLE ${schemaName}.${tableName} RENAME COLUMN ${oldColumnName} TO ${newColumnName}`;
+    await client.query(sql);
+  }
+  catch (err) {
+    // Column does not exist
+  }
+}
+
+const dropColumn = async (client: PoolClient, tableName: string, columnName: string) => {
+  const schemaName = configs.db.schemaName;
+  await client.query(
+    `ALTER TABLE ${schemaName}.${tableName} DROP COLUMN IF EXISTS ${columnName}`
+  );
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -46,14 +68,22 @@ export const validateDatabase = async () => {
 
     // TABLE TEAM
     await client.query(
-      `CREATE TABLE IF NOT EXISTS ${schemaName}."team" (id TEXT DEFAULT uuid_generate_v4(), name text NOT NULL)`
+      `CREATE TABLE IF NOT EXISTS ${schemaName}."team" (
+      id TEXT DEFAULT uuid_generate_v4() PRIMARY KEY, 
+      name text NOT NULL)`
     );
 
     // TABLE USER
     await client.query(
-      `CREATE TABLE IF NOT EXISTS ${schemaName}."user" (id TEXT DEFAULT uuid_generate_v4(), username text NOT NULL, first_name text NOT NULL, 
-      last_name text NOT NULL, email text NOT NULL, password text NOT NULL, creation_date timestamp NOT NULL DEFAULT now(),
-      CONSTRAINT user_pkey PRIMARY KEY (id), team_id TEXT, CONSTRAINT user_username_key UNIQUE (username))`
+      `CREATE TABLE IF NOT EXISTS ${schemaName}."user" (
+      id TEXT DEFAULT uuid_generate_v4() PRIMARY KEY, 
+      username text NOT NULL UNIQUE, 
+      first_name text NOT NULL, 
+      last_name text NOT NULL, 
+      email text NOT NULL, 
+      password text NOT NULL, 
+      creation_date timestamp NOT NULL DEFAULT now(),
+      team_id TEXT)`
     );
 
     await client.query(
@@ -64,147 +94,196 @@ export const validateDatabase = async () => {
 
     // TABLE Resource type
     await client.query(
-      `CREATE TABLE IF NOT EXISTS ${schemaName}.resource_type(id TEXT DEFAULT uuid_generate_v4(), name text NOT NULL, alias text, description text, 
-      data_models json, team_id TEXT, creation_date timestamp NOT NULL DEFAULT NOW())`
+      `CREATE TABLE IF NOT EXISTS ${schemaName}.resource_type(
+      id TEXT DEFAULT uuid_generate_v4() PRIMARY KEY, 
+      name text NOT NULL, 
+      alias text, 
+      description text, 
+      data_models json, 
+      team_id TEXT, 
+      creation_date timestamp NOT NULL DEFAULT NOW())`
     );
 
     // TABLE Resource
     await client.query(
-      `CREATE TABLE IF NOT EXISTS ${schemaName}.resource(id TEXT DEFAULT uuid_generate_v4(), name text NOT NULL, description text, 
-      resource_type_id TEXT NOT NULL, active bool NOT NULL DEFAULT true, specs json, pricing_model_ids json, team_id TEXT,
+      `CREATE TABLE IF NOT EXISTS ${schemaName}.resource(
+      id TEXT DEFAULT uuid_generate_v4() PRIMARY KEY, 
+      name text NOT NULL, description text, 
+      resource_type_id TEXT NOT NULL, 
+      active bool NOT NULL DEFAULT true, 
+      specs json, 
+      pricing_model_ids json, 
+      team_id TEXT,
       creation_date timestamp NOT NULL DEFAULT NOW())`
     );
 
-    await client.query(
-      `ALTER TABLE ${schemaName}.resource ADD COLUMN IF NOT EXISTS allow_online_reservation bool NOT NULL DEFAULT true`
-    );
-
-    await client.query(
-      `ALTER TABLE ${schemaName}.resource ADD COLUMN IF NOT EXISTS note TEXT`
-    );
-
-    await client.query(
-      `ALTER TABLE ${schemaName}.resource ADD COLUMN IF NOT EXISTS image_uids JSON`
-    );
-
-    await client.query(
-      `ALTER TABLE ${schemaName}.resource ADD COLUMN IF NOT EXISTS product_description TEXT`
-    );
+    await addColumnIfNotExists(client, "resource", "allow_online_reservation", "bool NOT NULL DEFAULT true");
+    await addColumnIfNotExists(client, "resource", "note", "TEXT");
+    await addColumnIfNotExists(client, "resource", "image_uids", "JSON");
+    await addColumnIfNotExists(client, "resource", "product_description", "TEXT");
 
     // TABLE schedule_availability
     await client.query(
-      `CREATE TABLE IF NOT EXISTS ${schemaName}.schedule_availability(id TEXT DEFAULT uuid_generate_v4(), start_date timestamp NOT NULL, 
-      end_date timestamp NOT NULL DEFAULT now(), resource_id TEXT NOT NULL, allow_online_reservation bool NOT NULL DEFAULT true,
-      pricing_model_id TEXT, resource_type_id TEXT NOT NULL, team_id TEXT, creation_date timestamp NOT NULL DEFAULT NOW())`
+      `CREATE TABLE IF NOT EXISTS ${schemaName}.schedule_availability(
+      id TEXT DEFAULT uuid_generate_v4() PRIMARY KEY, 
+      start_date timestamp NOT NULL, 
+      end_date timestamp NOT NULL DEFAULT now(), 
+      resource_id TEXT NOT NULL, 
+      allow_online_reservation bool NOT NULL DEFAULT true,
+      pricing_model_id TEXT, 
+      resource_type_id TEXT NOT NULL, 
+      team_id TEXT, 
+      creation_date timestamp NOT NULL DEFAULT NOW())`
+    );
+
+    // TABLE invoice
+    await client.query(
+      `CREATE TABLE IF NOT EXISTS ${schemaName}.invoice (
+      id TEXT DEFAULT uuid_generate_v4() PRIMARY KEY,
+      reservation_session_id TEXT,
+      reservation_id TEXT,
+      discount NUMERIC,
+      amount_paid NUMERIC NOT NULL,
+      amount_remaining NUMERIC NOT NULL,
+      total_excluding_tax NUMERIC NOT NULL,
+      total NUMERIC NOT NULL,
+      tax NUMERIC NOT NULL,
+      taxes JSON,
+      status VARCHAR(50) NOT NULL,
+      number VARCHAR(50),
+      line_items JSON,
+      hosted_invoice_url TEXT,
+      customer JSON,
+      creation_date TIMESTAMP NOT NULL DEFAULT now())`
     );
 
     // TABLE reservation
     await client.query(
-      `CREATE TABLE IF NOT EXISTS ${schemaName}.reservation(id TEXT DEFAULT uuid_generate_v4() PRIMARY KEY, ref SERIAL, 
-      reservation_session_id TEXT, resource_id TEXT NOT NULL, resource_type_id TEXT NOT NULL, customer json, 
-      payment_status text not null, card_ids json, note text, line_items json, invoice json, status text not null, start_date timestamp, 
-      payment_total numeric, payment_deposit numeric, payment_taxes numeric, end_date timestamp, team_id TEXT, 
-      stripe_session_id TEXT, creation_date timestamp NOT NULL DEFAULT NOW())`
+      `CREATE TABLE IF NOT EXISTS ${schemaName}.reservation(
+      id TEXT DEFAULT uuid_generate_v4() PRIMARY KEY, 
+      ref SERIAL, 
+      reservation_session_id TEXT, 
+      resource_id TEXT NOT NULL, 
+      resource_type_id TEXT NOT NULL, 
+      customer json,
+      card_ids json, 
+      note text,
+      status text not null, 
+      start_date timestamp, 
+      end_date timestamp, 
+      team_id TEXT, 
+      stripe_session_id TEXT, 
+      creation_date timestamp NOT NULL DEFAULT NOW())`
     );
 
-    await client.query(
-      `ALTER TABLE ${schemaName}.reservation ADD COLUMN IF NOT EXISTS payment_mode TEXT NOT NULL DEFAULT 'auto'`
-    );
+    await addColumnIfNotExists(client, "reservation", "payment_mode", "TEXT NOT NULL DEFAULT 'auto'");
+    await addColumnIfNotExists(client, "reservation", "approved_policy", "TEXT");
+    await addColumnIfNotExists(client, "reservation", "language", "TEXT");
+    await addColumnIfNotExists(client, "reservation", "search_params", "JSON");
+    await addColumnIfNotExists(client, "reservation", "reminder_sent", "BOOLEAN NOT NULL DEFAULT false");
+    await addColumnIfNotExists(client, "reservation", "invoice_id", "TEXT");
+
+    await dropColumn(client, "reservation", "line_items");
+    await dropColumn(client, "reservation", "invoice");
+    await dropColumn(client, "reservation", "payment_total");
+    await dropColumn(client, "reservation", "payment_deposit");
+    await dropColumn(client, "reservation", "payment_taxes");
+    await dropColumn(client, "reservation", "payment_status");
+    await dropColumn(client, "reservation", "payment_mode");
+
+    // TABLE payment_history
+    await client.query(`DROP TABLE IF EXISTS ${schemaName}.reservation_payment_history CASCADE;`);
 
     await client.query(
-      `ALTER TABLE ${schemaName}.reservation ADD COLUMN IF NOT EXISTS approved_policy TEXT`
-    );
-
-    await client.query(
-      `ALTER TABLE ${schemaName}.reservation ADD COLUMN IF NOT EXISTS language TEXT`
-    );
-
-    await client.query(
-      `ALTER TABLE ${schemaName}.reservation ADD COLUMN IF NOT EXISTS search_params JSON`
-    );
-
-    await client.query(
-      `ALTER TABLE ${schemaName}.reservation ADD COLUMN IF NOT EXISTS reminder_sent BOOLEAN NOT NULL DEFAULT false`
-    );
-
-    // TABLE reservation_payment_history
-    await client.query(
-      `CREATE TABLE IF NOT EXISTS ${schemaName}.reservation_payment_history(reservation_id TEXT NOT NULL, payment_source TEXT, 
-      payment_amount numeric, creation_date timestamp NOT NULL DEFAULT NOW())`
-    );
-
-    await client.query(
-      `ALTER TABLE ${schemaName}.reservation_payment_history ADD COLUMN IF NOT EXISTS transaction_id TEXT`
-    );
-
-    await client.query(
-      `ALTER TABLE ${schemaName}.reservation_payment_history ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'paid'`
+      `CREATE TABLE IF NOT EXISTS ${schemaName}.payment_history (
+      id TEXT DEFAULT uuid_generate_v4() PRIMARY KEY,
+      invoice_id TEXT,
+      reservation_id TEXT,
+      payment_source TEXT NOT NULL,
+      payment_amount NUMERIC NOT NULL,
+      payment_type SMALLINT NOT NULL,
+      transaction_id TEXT,
+      creation_date TIMESTAMP WITH TIME ZONE DEFAULT now())`
     );
 
     // TABLE reservation_session
     await client.query(
-      `CREATE TABLE IF NOT EXISTS ${schemaName}.reservation_session(id TEXT DEFAULT uuid_generate_v4() PRIMARY KEY, ref SERIAL, 
-      resource_id TEXT NOT NULL, customer json, client_ip_address TEXT NOT NULL, start_date timestamp, end_date timestamp, 
-      expiration_date timestamp, pricing_model_id TEXT,stripe_session_id TEXT, creation_date timestamp NOT NULL DEFAULT NOW())`
-    );
-
-    await client.query(
-      `ALTER TABLE ${schemaName}.reservation_session ADD COLUMN IF NOT EXISTS approved_policy TEXT`
-    );
-
-    await client.query(
-      `ALTER TABLE ${schemaName}.reservation_session ADD COLUMN IF NOT EXISTS language TEXT`
-    );
-
-    await client.query(
-      `ALTER TABLE ${schemaName}.reservation_session ADD COLUMN IF NOT EXISTS search_params JSON`
-    );
-
-    // TABLE PricingModel
-    await client.query(
-      `CREATE TABLE IF NOT EXISTS ${schemaName}.pricing_model(id TEXT DEFAULT uuid_generate_v4(), name text NOT NULL, description text,
-      allow_online_reservation bool NOT NULL DEFAULT true, type TEXT NOT NULL, start_date timestamp, end_date timestamp,
-      unavailable_dates json, default_unit_price numeric, custom_unit_prices json, custom_fees json, team_id TEXT, policy_id TEXT,
+      `CREATE TABLE IF NOT EXISTS ${schemaName}.reservation_session(
+      id TEXT DEFAULT uuid_generate_v4() PRIMARY KEY, 
+      ref SERIAL, 
+      resource_id TEXT NOT NULL, 
+      customer json, 
+      client_ip_address TEXT NOT NULL, 
+      start_date timestamp, 
+      end_date timestamp, 
+      expiration_date timestamp, 
+      pricing_model_id TEXT,
+      stripe_session_id TEXT, 
       creation_date timestamp NOT NULL DEFAULT NOW())`
     );
 
+    await addColumnIfNotExists(client, "reservation_session", "approved_policy", "TEXT");
+    await addColumnIfNotExists(client, "reservation_session", "language", "TEXT");
+    await addColumnIfNotExists(client, "reservation_session", "search_params", "JSON");
+    await addColumnIfNotExists(client, "reservation_session", "invoice_id", "JSON");
+
+    // TABLE PricingModel
     await client.query(
-      `ALTER TABLE ${schemaName}.pricing_model ADD COLUMN IF NOT EXISTS policy_id TEXT`
+      `CREATE TABLE IF NOT EXISTS ${schemaName}.pricing_model(
+      id TEXT DEFAULT uuid_generate_v4() PRIMARY KEY, 
+      name text NOT NULL, 
+      description text,
+      allow_online_reservation bool NOT NULL DEFAULT true, 
+      type TEXT NOT NULL, 
+      start_date timestamp, 
+      end_date timestamp,
+      unavailable_dates json, 
+      default_unit_price numeric, 
+      custom_unit_prices json, 
+      custom_fees json, 
+      team_id TEXT, 
+      policy_id TEXT,
+      creation_date timestamp NOT NULL DEFAULT NOW())`
     );
 
+    await addColumnIfNotExists(client, "pricing_model", "policy_id", "TEXT");
+    await addColumnIfNotExists(client, "pricing_model", "require_weekend_pair_booking", "bool default false");
+    await addColumnIfNotExists(client, "pricing_model", "require_full_weekend_booking", "bool default false");
+    await addColumnIfNotExists(client, "pricing_model", "weekend_price", "numeric default 0");
+    await addColumnIfNotExists(client, "pricing_model", "included_adult_count", "numeric default 2");
+    await addColumnIfNotExists(client, "pricing_model", "included_child_count", "numeric default 2");
+    await addColumnIfNotExists(client, "pricing_model", "additional_adult_price", "numeric default 0");
+    await addColumnIfNotExists(client, "pricing_model", "additional_child_price", "numeric default 0");
+
+    /* TABLE Policy */
     await client.query(
-      `ALTER TABLE ${schemaName}.pricing_model ADD COLUMN IF NOT EXISTS require_weekend_pair_booking bool default false`
+      `CREATE TABLE IF NOT EXISTS ${schemaName}.policy(
+      id TEXT DEFAULT uuid_generate_v4() PRIMARY KEY, 
+      name text NOT NULL, 
+      description text,
+      markdown_content json, 
+      creation_date timestamp NOT NULL DEFAULT NOW())`
     );
 
+    /* TABLE Notification */
     await client.query(
-      `ALTER TABLE ${schemaName}.pricing_model ADD COLUMN IF NOT EXISTS require_full_weekend_booking bool default false`
+      `CREATE TABLE IF NOT EXISTS ${schemaName}.notification(
+      id TEXT DEFAULT uuid_generate_v4() PRIMARY KEY, 
+      type text NOT NULL, 
+      resource_type_id text,
+      content_html text, 
+      cc_emails json, 
+      to_emails json, 
+      subject text, 
+      enabled boolean, 
+      creation_date timestamp NOT NULL DEFAULT NOW())`
     );
 
-    await client.query(
-      `ALTER TABLE ${schemaName}.pricing_model ADD COLUMN IF NOT EXISTS weekend_price numeric default 0`
-    );
+    await addColumnIfNotExists(client, "notification", "reminder_delay_days", "numeric default 1");
 
-    await client.query(
-      `CREATE TABLE IF NOT EXISTS ${schemaName}.policy(id TEXT DEFAULT uuid_generate_v4(), name text NOT NULL, description text,
-      markdown_content json, creation_date timestamp NOT NULL DEFAULT NOW())`
-    );
+    await client.query(`DROP TABLE IF EXISTS ${schemaName}.configuration`);
 
-    await client.query(
-      `CREATE TABLE IF NOT EXISTS ${schemaName}.notification(id TEXT DEFAULT uuid_generate_v4(), type text NOT NULL, resource_type_id text,
-      content_html text, cc_emails json, to_emails json, subject text, enabled boolean, creation_date timestamp NOT NULL DEFAULT NOW())`
-    );
-
-    await client.query(
-      `ALTER TABLE ${schemaName}.notification ADD COLUMN IF NOT EXISTS reminder_delay_days numeric default 1`
-    );
-
-    await client.query(
-      `DROP TABLE IF EXISTS ${schemaName}.configuration`
-    );
-
-    await client.query(
-      `CREATE TABLE IF NOT EXISTS ${schemaName}.system_configuration(id TEXT DEFAULT uuid_generate_v4(), value JSON)`
-    );
+    await client.query(`CREATE TABLE IF NOT EXISTS ${schemaName}.system_configuration(id TEXT DEFAULT uuid_generate_v4(), value JSON)`);
 
     await reloadConfigs();
   }

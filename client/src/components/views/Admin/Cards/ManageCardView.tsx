@@ -5,7 +5,7 @@ import { Trans } from 'react-i18next';
 import request from '../../../../helpers/myAxios';
 import { User } from '../../../../types/User';
 import Header from '../../../Header';
-import { useNotify } from '../../../Notify/NotifyProvider';
+import { useNotify } from '../../../hooks/NotifyProvider';
 import UserEditorModal from './CardEditorModal';
 //import { useConfirm } from 'material-ui-confirm';
 

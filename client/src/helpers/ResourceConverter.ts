@@ -1,11 +1,18 @@
 import { PricingModel } from './../types/PricingModel.d';
 import { CampField } from '../types/CampField';
 import { Resource, ResourceType } from "../types/Resource";
+import Decimal from 'decimal.js';
 
 export const formatPrice = (price: number | null | undefined): string => {
     if (price)
-        return (price / 100).toFixed(0);
+        return new Decimal(price).div(100).toFixed(0);
     else return "";
+}
+
+export const numberToPriceString = (price?: number) => {
+    if (price)
+        return new Decimal(price).div(100).toFixed(2).replace('.', ',') + ' $';
+    return 0;
 }
 
 export const calculatePrice = (pricingModel: PricingModel, sleepCount: number): number => {
@@ -29,18 +36,18 @@ export const resourceToCampfield = (resource: Resource, campFieldResourceType: R
     if (campFieldResourceType?.alias !== 'campingField' || !resource)
         return null;
 
-    let waterSpecUid = campFieldResourceType.data_models.find(item => item.alias === 'rvWater')?.uuid;
-    let electricitySpecUid = campFieldResourceType.data_models.find(item => item.alias === 'rvElectricity')?.uuid;
-    let sewersSpecUid = campFieldResourceType.data_models.find(item => item.alias === 'rvSewers')?.uuid;
-    let lengthSpecUid = campFieldResourceType.data_models.find(item => item.alias === 'rvLength')?.uuid;
+    const waterSpecUid = campFieldResourceType.data_models.find(item => item.alias === 'rvWater')?.uuid;
+    const electricitySpecUid = campFieldResourceType.data_models.find(item => item.alias === 'rvElectricity')?.uuid;
+    const sewersSpecUid = campFieldResourceType.data_models.find(item => item.alias === 'rvSewers')?.uuid;
+    const lengthSpecUid = campFieldResourceType.data_models.find(item => item.alias === 'rvLength')?.uuid;
 
     if (!waterSpecUid || !electricitySpecUid || !sewersSpecUid || !lengthSpecUid)
         return null;
 
-    let waterSpec: boolean = resource.specs[waterSpecUid].value;
-    let electricitySpec = getElectricityAmp(resource.specs[electricitySpecUid].value);
-    let sewersSpec: boolean = resource.specs[sewersSpecUid].value;
-    let lengthSpec: number = parseInt(resource.specs[lengthSpecUid].value);
+    const waterSpec: boolean = resource.specs[waterSpecUid].value;
+    const electricitySpec = getElectricityAmp(resource.specs[electricitySpecUid].value);
+    const sewersSpec: boolean = resource.specs[sewersSpecUid].value;
+    const lengthSpec: number = parseInt(resource.specs[lengthSpecUid].value);
 
     return {
         ...resource,

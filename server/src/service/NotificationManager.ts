@@ -17,7 +17,11 @@ const notifyNewReservations = async () => {
         let notification = await db.notifications.findOne({ type: 'internal_daily_new_reservations', enabled: true }, client);
 
         if (notification) {
-            const reservations = await db.reservations.find({ creation_date: { $gte: moment().subtract(24, 'd').toDate() } }, {}, client);
+            const reservations = await db.reservations.find({
+                creation_date: { $gte: moment().subtract(24, 'd').toDate() },
+                status: { $ne: 'canceled' }
+            }, {}, client);
+
             let htmlText = notification.content_html;
 
             htmlText = replaceCompanyPlaceholders(htmlText);
@@ -43,7 +47,12 @@ const notifyReminders = async () => {
         client = await db.getConnection();
         let notification = await db.notifications.findOne({ type: 'reminder', enabled: true }, client);
         if (notification) {
-            const reservations = await db.reservations.find({ date_from: { $eq: moment().add(1, 'd').startOf('day').toDate() }, reminder_sent: false }, {}, client);
+            const reservations = await db.reservations.find({
+                date_from: { $eq: moment().add(notification.reminder_delay_days ?? 1, 'd').startOf('day').toDate() },
+                reminder_sent: false,
+                status: { $ne: 'canceled' }
+            }, {}, client);
+
             for (let reservation of reservations) {
                 let htmlText = notification.content_html;
                 htmlText = replaceCompanyPlaceholders(htmlText);

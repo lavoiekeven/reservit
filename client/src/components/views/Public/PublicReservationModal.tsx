@@ -8,7 +8,7 @@ import { useEffect } from 'react';
 import { Trans } from 'react-i18next';
 import { Customer, ReservationSession } from '../../../types/Reservation';
 import { Resource } from '../../../types/Resource';
-import { useNotify } from '../../Notify/NotifyProvider';
+import { useNotify } from '../../hooks/NotifyProvider';
 
 import {
     EmbeddedCheckout,
@@ -27,13 +27,41 @@ import { replacePlaceholders } from '../../../helpers/DocumentEditor';
 
 import InfoIcon from '@mui/icons-material/Info';
 
+import { CreditCard, PaymentForm } from 'react-square-web-payments-sdk';
+
 
 export interface CheckoutFormProps {
     reservationSession: ReservationSession | null,
     customer: Customer | null
 }
 
-const CheckoutForm = (props: CheckoutFormProps) => {
+const SquareCheckoutForm = (props: CheckoutFormProps) => {
+
+    const [squareInfo, setSquareInfo] = useState<any>(null);
+
+    useEffect(() => {
+        request().get('/api/square/public').then((res) => {
+            setSquareInfo(res.data);
+        }).catch((err) => {
+            throw err;
+        });
+
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
+
+    return <PaymentForm
+        applicationId={squareInfo?.applicationId}
+        cardTokenizeResponseReceived={async (token, verifiedBuyer) => {
+            console.log('token:', token);
+            console.log('verifiedBuyer:', verifiedBuyer);
+        }}
+        locationId={squareInfo?.locationId}
+    >
+        <CreditCard />
+    </PaymentForm>
+}
+
+const StripeCheckoutForm = (props: CheckoutFormProps) => {
 
     const [stripePromise, setStripePromise] = useState<any>(null);
 
@@ -105,7 +133,7 @@ const DetailsForm = (props: DetailsFormProps) => {
     const endDate = moment(props.reservationSession?.end_date).add(1, 'days').format("YYYY-MM-DD");
     const sleepCount = moment(props.reservationSession?.end_date).diff(moment(props.reservationSession?.start_date), 'days') + 1;
 
-    let warnings: any[] = [];
+    const warnings: any[] = [];
 
     if (props.reservationSession?.pricing_model) {
         if (props.reservationSession?.pricing_model.require_weekend_pair_booking) {
@@ -125,11 +153,11 @@ const DetailsForm = (props: DetailsFormProps) => {
                 </Tooltip>);
         }
     }
-    let priceDetails: any[] = [];
+    const priceDetails: any[] = [];
     let totalPrice = 0;
 
     priceDetails.push(<Box sx={{ pt: 1, width: '100%', borderBottom: 1 }} />);
-    for (let lineItem of props.reservationSession?.line_items ?? []) {
+    for (const lineItem of props.reservationSession?.line_items ?? []) {
         if (lineItem.description == "Journalier/Daily") {
             totalPrice += lineItem.amount_excluding_tax;
             priceDetails.push(
@@ -179,12 +207,12 @@ export interface PublicReservationModalProps {
 
 const PublicReservationModal = (props: PublicReservationModalProps) => {
 
-    let emailInput = useRef<HTMLInputElement>(null);
-    let firstNameInput = useRef<HTMLInputElement>(null);
-    let lastNameInput = useRef<HTMLInputElement>(null);
-    let phoneInput = useRef<HTMLInputElement>(null);
+    const emailInput = useRef<HTMLInputElement>(null);
+    const firstNameInput = useRef<HTMLInputElement>(null);
+    const lastNameInput = useRef<HTMLInputElement>(null);
+    const phoneInput = useRef<HTMLInputElement>(null);
 
-    let [expirationTime, sessionExpired] = useCountDownTimer(props.reservationSession?.expiration_date);
+    const [expirationTime, sessionExpired] = useCountDownTimer(props.reservationSession?.expiration_date);
 
     const notify = useNotify();
 
@@ -233,12 +261,13 @@ const PublicReservationModal = (props: PublicReservationModalProps) => {
             else if (!validatePhone(phoneInput.current?.value))
                 notify.error(i18next.t('PublicReservation.msgInvalidPhone'));
             else {
-                setCustomer({
+                const customer = {
                     email: emailInput.current!.value,
                     first_name: firstNameInput.current!.value,
                     last_name: lastNameInput.current!.value,
                     phone: phoneInput.current!.value
-                });
+                }
+                setCustomer(customer);
                 if (props.reservationSession?.policy?.markdown_content) {
                     setActiveScreen('consent');
                 }
@@ -252,6 +281,7 @@ const PublicReservationModal = (props: PublicReservationModalProps) => {
             else {
                 request().post('/api/public/approvepolicy', {
                     reservationSessionId: props.reservationSession?.id,
+                    customer,
                     policy: markdown_content
                 }).then((res) => {
                     setActiveScreen('pay');
@@ -309,7 +339,13 @@ const PublicReservationModal = (props: PublicReservationModalProps) => {
 
                     {activeScreen === 'pay' &&
                         <Grid2 size={12}>
-                            <CheckoutForm reservationSession={props.reservationSession} customer={customer} />
+                            {props.info.paymentPlatform === 'stripe' &&
+                                <StripeCheckoutForm reservationSession={props.reservationSession} customer={customer} />
+                            }
+
+                            {props.info.paymentPlatform === 'square' &&
+                                <SquareCheckoutForm reservationSession={props.reservationSession} customer={customer} />
+                            }
                         </Grid2>
                     }
                 </Grid2>

@@ -10,7 +10,7 @@ export interface NotifyProps {
 }
 
 export const NotifyProvider = (props: any) => {
-    let [notify, setNotify] = React.useState<NotifyProps>({});
+    const [notify, setNotify] = React.useState<NotifyProps>({});
 
     const error = (message: string) => {
         setNotify({ type: 'error', message })
@@ -28,7 +28,7 @@ export const NotifyProvider = (props: any) => {
         setNotify({ type: 'info', message })
     }
 
-    const handleClose = (event?: React.SyntheticEvent | Event, reason?: string) => {
+    const handleClose = (_event?: React.SyntheticEvent | Event, reason?: string) => {
         if (reason === 'clickaway') {
             return;
         }
@@ -46,6 +46,7 @@ export const NotifyProvider = (props: any) => {
     )
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useNotify = () => {
     return useContext(NotifyContext);
 }

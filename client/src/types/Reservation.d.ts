@@ -2,9 +2,9 @@ import { Policy, PricingModel } from "./PricingModel";
 import { Resource } from "./Resource";
 import { Schedule } from "./ScheduleAvailability";
 
-export type PaymentStatus = "paid" | "unpaid_with_deposit" | "unpaid" | "reimbursed";
-export type PaymentMode = "auto" | "manual";
-export type ReservationStatus = 'planning' | 'ordered' | 'in_use' | 'completed';
+export type InvoiceStatus = "unpaid" | "paid" | "partially_paid" | "partially_refunded" | "refunded";
+export type PaymentType = "payment" | "refund";
+export type ReservationStatus = 'planning' | 'ordered' | 'in_use' | 'completed' | 'canceled';
 export type PaymentSource = 'stripe' | 'cash' | 'credit_card' | 'debit_card' | 'paypal' | 'interac' | 'cheque' | 'transfer' | 'other';
 
 export interface Customer { // Remplacer par Contact
@@ -37,29 +37,37 @@ export interface LineItem {
     description: string,
     amount_excluding_tax: number,
     unit_amount_excluding_tax: number,
-    quantity: number
+    quantity: number,
+    taxable?: boolean
 }
 
 export interface Invoice {
+    id?: string,
+    reservation_session_id?: string,
+    reservation_id?: string,
+    discount: number,
     amount_paid: number,
     amount_remaining: number,
     total_excluding_tax: number,
     total: number,
     tax: number,
-    status: string,
+    taxes: { taxe: Taxe, amount: number }[],
+    status: InvoiceStatus,
     number?: string,
-    lines: {
-        data: LineItem[]
-    },
+    line_items: LineItem[],
     hosted_invoice_url?: string,
-    customer?: string
+    customer?: Customer,
+    creation_date?: Date,
+    PaymentHistories?: PaymentHistory[]
 }
 
 export interface PaymentHistory {
-    reservation_id: string,
+    id?: string,
+    invoice_id: string,
+    reservation_id?: string,
     payment_source: PaymentSource,
     payment_amount: number,
-    status: PaymentStatus,
+    payment_type: number,
     transaction_id?: string,
     creation_date?: Date
 }
@@ -72,23 +80,18 @@ export interface Reservation extends Schedule {
     resource?: Resource,
     resource_type_id: string,
     customer: Customer,
-    payment_status: PaymentStatus,
-    payment_deposit?: number,
-    payment_total?: number,
-    payment_taxes?: number,
-    payment_mode?: PaymentMode,
-    payment_history?: PaymentHistory[],
     card_ids: string[],
     note: string,
+    invoice_id?: string,
     invoice?: Invoice,
-    line_items?: LineItem[],
     stripe_session_id?: string,
     status: ReservationStatus,
     creation_date?: Date,
     team_id?: string,
     approved_policy?: string,
     language?: string,
-    search_params?: any
+    search_params?: any,
+    reminder_sent?: boolean
 }
 
 export interface ReservationSession extends Schedule {
@@ -113,5 +116,5 @@ export interface ReservationSession extends Schedule {
 export interface ReservationAvailableResource extends Resource {
     unitPrice: number,
     weekendPrice: number,
-    schedule_pricing_model_id: String
+    schedule_pricing_model_id: string
 }

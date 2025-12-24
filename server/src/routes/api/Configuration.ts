@@ -1,16 +1,11 @@
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
-import { authenticateJWT } from '../../tools/JwtTool'
-const router = Router();
-import db from '../../db';
-import { cryptPassword, comparePassword } from '../../tools/PasswordTool';
-import { User } from '../../types/User';
 import { PoolClient } from 'pg';
-import logger from '../../tools/Logger';
-import { v4 as uuidv4 } from 'uuid';
-import { config } from 'dotenv';
 import configs from '../../config';
-import fs from 'fs';
+import db from '../../db';
+import { authenticateJWT } from '../../tools/JwtTool';
+import logger from '../../tools/Logger';
+const router = Router();
 
 router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
     try {

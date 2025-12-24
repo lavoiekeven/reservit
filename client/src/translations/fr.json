@@ -33,7 +33,9 @@
         "save": "Enregistrer",
         "search": "Rechercher",
         "select": "Sélectionner",
-        "yes": "Oui"
+        "yes": "Oui",
+        "recalculate": "Recalculer",
+        "addItem": "Ajouter un élément"
     },
     "CampSiteMapModal": {
         "title": "Camping Domaine Lavoie - Plan du site"
@@ -49,6 +51,7 @@
     },
     "ConfigurationView": {
         "title": "Configurations",
+        "style": "Apparence",
         "reservation": "Réservation",
         "reservationType": "Type de réservation",
         "reservationTypes": {
@@ -57,6 +60,7 @@
         },
         "infoMessage": "Message d'information",
         "campsite": {
+            "title": "Camping",
             "licenceNumber": "Numéro de licence",
             "mapImage": "Image de la carte du camping"
         },
@@ -77,18 +81,31 @@
             "reservationConfirmationTemplateHtml": "Modèle de confirmation de réservation (HTML)",
             "reservationConfirmationSubjectText": "Objet de la confirmation de réservation"
         },
+        "payment": "Plateforme de paiement",
+        "provider": "Fournisseur",
         "stripe": "Stripe",
+        "square": "Square",
         "stripeFields": {
             "privateKey": "Clé privée",
             "publicKey": "Clé publique",
             "webhookUrl": "URL du webhook"
         },
+        "squareFields": {
+            "accessToken": "Jeton d'accès",
+            "applicationId": "ID de l'application",
+            "locationId": "ID de l'emplacement"
+        },
+        "emailSms": "Service Email, SMS",
+        "emailSender": "Expéditeur du courriel",
+        "emailSenderName": "Nom de l'expéditeur",
         "mailjet": "Mailjet",
+        "smtp2go": "SMTP2GO",
         "mailjetFields": {
             "apiKey": "Clé API",
-            "secret": "Secret",
-            "emailSender": "Expéditeur du courriel",
-            "emailSenderName": "Nom de l'expéditeur"
+            "secret": "Secret"
+        },
+        "smtp2goFields": {
+            "apiKey": "Clé API"
         }
     },
     "Customer": {
@@ -133,12 +150,13 @@
         "titleEditUser": "Modifier un périphérique d'accès",
         "url": "URL"
     },
-    "LinetemEditor": {
+    "LineItemEditor": {
         "description": "Description",
         "quantity": "Quantité",
         "title": "Éditer un élément",
         "total": "Total",
-        "unitAmountExcludingTax": "Prix unitaire"
+        "unitAmountExcludingTax": "Prix unitaire",
+        "taxable": "Taxable"
     },
     "Login": {
         "forgotPassword": "Mot de passe oublié?",
@@ -234,8 +252,8 @@
         "titleEdit": "Modifier le message la notification",
         "enabled": "Activé",
         "subject": "Objet de l'email",
-        "cc_email": "Emails en copie",
-        "to_email": "Emails destinataires",
+        "cc_email": "Email(s) en copie cachée",
+        "to_email": "Email(s) destinataires",
         "editContent": "Modifier le contenu de l'email",
         "notification": {
             "confirmation": {
@@ -291,7 +309,7 @@
         "amountPaid": "Montant payé",
         "paymentSource": "Source de paiement",
         "status": "Statut",
-        "title": "Effectuer un Paiement"
+        "title": "Effectuer un paiement"
     },
     "PoliciesView": {
         "description": "Description",
@@ -406,10 +424,11 @@
         "weekendPrice": "Prix / fin de semaine"
     },
     "ReservationEditorModal": {
-        "amountRemaining": "Montant restant",
+        "amountRemaining": "Solde à payer",
         "count": "Quantité",
         "duration": "Durée",
         "itemPrice": "Prix",
+        "invoice": "Facture",
         "listItem": "Description",
         "msgConfirmDelete": "Voulez-vous vraiment supprimer cette réservation?",
         "msgCreated": "Réservation créée",
@@ -431,7 +450,8 @@
         "unpaid_with_deposit": "Dépot reçu",
         "what": "Article",
         "when": "Cédule",
-        "who": "Détails"
+        "who": "Détails",
+        "noPricingModelFound": "Aucun modèle de prix trouvé pour cet article. Veuillez assigner un modèle de prix à l'article ou ajouter manuellement un prix."
     },
     "ReservationView": {
         "arrivalDate": "Date d'arrivée",
@@ -520,7 +540,13 @@
         "variablePrices": "Prix variable",
         "value": "valeur",
         "weekendAsNormalDay": "Fin de semaine comme jour normal",
-        "weekendPrice": "Prix de fin de semaine"
+        "weekendPrice": "Prix de fin de semaine",
+        "includedAdult": "Adultes",
+        "additionalAdultPrice": "Prix adultes supplémentaires",
+        "includedAdultCount": "Nombre adultes inclus",
+        "includedChild": "Enfants",
+        "additionalChildPrice": "Prix enfants supplémentaires",
+        "includedChildCount": "Nombre enfants inclus"
     },
     "SellingModelView": {
         "activeDates": "Date d'activation",

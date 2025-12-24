@@ -3,12 +3,10 @@ import React, { useCallback, useEffect, useState } from 'react';
 import request from '../../../../helpers/myAxios';
 import { Reservation } from '../../../../types/Reservation';
 
-
-import 'react-calendar-timeline/styles.css';
 import { Trans } from 'react-i18next';
 import { PricingModel } from '../../../../types/PricingModel';
 import { ResourceType } from '../../../../types/Resource';
-import { useNotify } from '../../../Notify/NotifyProvider';
+import { useNotify } from '../../../hooks/NotifyProvider';
 import ReservationEditorModal from './ReservationEditorModal';
 
 import RefreshIcon from '@mui/icons-material/Refresh';

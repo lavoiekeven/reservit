@@ -7,7 +7,7 @@ import { useEffect } from 'react';
 import { Trans } from 'react-i18next';
 import { User } from '../../../../types/User';
 import { makeStyles } from '../../../hooks/makeStyles';
-import { useNotify } from '../../../Notify/NotifyProvider';
+import { useNotify } from '../../../hooks/NotifyProvider';
 
 const useStyles = makeStyles()(() => ({
     root: {

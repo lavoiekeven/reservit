@@ -6,7 +6,7 @@ import Grid from '@mui/material/Grid2';
 import { DatePicker } from '@mui/x-date-pickers';
 import moment from 'moment';
 import request from '../../../../helpers/myAxios';
-import { useNotify } from '../../../Notify/NotifyProvider';
+import { useNotify } from '../../../hooks/NotifyProvider';
 
 import SearchIcon from '@mui/icons-material/Search';
 import { CampField } from '../../../../types/CampField';
@@ -144,7 +144,7 @@ export default function PublicReservation(props: { info: Info }) {
             notify.error(i18next.t('PublicReservation.msgMustSelectSleepCount'));
         }
         else {
-            let params = { type: 'campingField', arrivalDate, serviceType, sleepCount, rvType, rvLength };
+            const params = { type: 'campingField', arrivalDate, serviceType, sleepCount, rvType, rvLength };
 
             request().get('/api/public', { params }).then((res) => {
                 if (res.data.length === 0)
@@ -161,7 +161,7 @@ export default function PublicReservation(props: { info: Info }) {
         }
     }
     const handleLock = (campField: CampField) => {
-        let body = {
+        const body = {
             startDate: arrivalDate,
             dayCount: sleepCount,
             serviceType,

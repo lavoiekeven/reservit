@@ -3,7 +3,7 @@ import React, { useEffect } from 'react';
 
 import { Box, Button, Container, Grid2, Hidden, Paper, Typography } from '@mui/material';
 import request from '../../../helpers/myAxios';
-import { useNotify } from '../../Notify/NotifyProvider';
+import { useNotify } from '../../hooks/NotifyProvider';
 
 import { Reservation } from '../../../types/Reservation';
 

@@ -5,7 +5,7 @@ import request from '../helpers/myAxios';
 
 import { useEffect } from 'react';
 import { Trans } from 'react-i18next';
-import { useNotify } from './Notify/NotifyProvider';
+import { useNotify } from './hooks/NotifyProvider';
 import React from 'react';
 
 export interface ChangePasswordModalProps {

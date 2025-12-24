@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { Trans } from 'react-i18next';
 import request from '../../../../helpers/myAxios';
 import Header from '../../../Header';
-import { useNotify } from '../../../Notify/NotifyProvider';
+import { useNotify } from '../../../hooks/NotifyProvider';
 import ResourceTypeEditorModal from './ResourceTypeEditorModal';
 
 import React, { useCallback } from 'react';

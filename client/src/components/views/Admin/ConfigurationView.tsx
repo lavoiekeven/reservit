@@ -1,54 +1,16 @@
-import { Box, Typography, Grid, Card, CardContent, TextField, Button, CircularProgress, CardHeader, MenuItem, CardMedia, Stack, IconButton } from "@mui/material";
-import React, { ChangeEvent, useEffect } from "react";
+import { Box, Typography, Grid2 as Grid, Card, CardContent, TextField, Button, CardHeader, MenuItem, CardMedia, Stack, IconButton } from "@mui/material";
+import { ChangeEvent, useEffect } from "react";
 import { useState } from "react";
 import request from '../../../helpers/myAxios';
-import { useNotify } from "../../Notify/NotifyProvider";
+import { useNotify } from "../../hooks/NotifyProvider";
 import i18next from "i18next";
 import Header from "../../Header";
 import { Trans } from "react-i18next";
 import DeleteIcon from '@mui/icons-material/Delete';
+import Configurations from "../../../types/Configurations";
 
 const reservationTypes = ['baseReservation', 'campingField'] as const;
 type ReservationType = typeof reservationTypes[number];
-
-interface Configurations {
-    reservation:
-    {
-        reservationType: ReservationType,
-        backgroundImageUid: string,
-        infoMessage: string
-    },
-    company:
-    {
-        name: string,
-        email: string,
-        website: string,
-        phone: string,
-        logoImageUid: string
-    },
-    campsite:
-    {
-        mapImageUid: string,
-        licenceNumber: string
-    },
-    emailTemplates: {
-        reservationConfirmationTemplateHtml: string,
-        reservationConfirmationSubjectText: string,
-    },
-    stripe:
-    {
-        privateKey: string,
-        publicKey: string,
-        webhookUrl: string,
-    },
-    mailjet:
-    {
-        apiKey: string,
-        secret: string,
-        emailSender: string,
-        emailSenderName: string
-    }
-}
 
 const UploadImageComponent = (imagePreview: string | null, imageUid: string, label: string, buttonLabel: string, onChange: (e: ChangeEvent<HTMLInputElement>) => void, onDelete: () => void) => {
 
@@ -90,7 +52,7 @@ const UploadImageComponent = (imagePreview: string | null, imageUid: string, lab
                     onChange={(e) => onChange(e)}
                 />
             </Button>
-            <IconButton aria-label="delete" size="small" onClick={e => onDelete()}>
+            <IconButton aria-label="delete" size="small" onClick={_e => onDelete()}>
                 <DeleteIcon fontSize="inherit" color="error" />
             </IconButton>
         </Stack>
@@ -98,14 +60,11 @@ const UploadImageComponent = (imagePreview: string | null, imageUid: string, lab
 
 }
 
-interface ConfigurationViewProps {
-}
-
-const ConfigurationView = (props: ConfigurationViewProps) => {
+const ConfigurationView = () => {
 
     const notify = useNotify();
 
-    const emptyConfigs = {
+    const emptyConfigs: Configurations = {
         reservation:
         {
             reservationType: 'baseReservation' as ReservationType, // Default value
@@ -129,19 +88,32 @@ const ConfigurationView = (props: ConfigurationViewProps) => {
             reservationConfirmationTemplateHtml: '',
             reservationConfirmationSubjectText: '',
         },
-        stripe:
-        {
-            privateKey: '',
-            publicKey: '',
-            webhookUrl: '',
+        emailSms: {
+            platform: "mailjet",
+            emailSender: "",
+            emailSenderName: "",
+            smsPhoneNumberSender: "+1234567891",
+            mailjet: {
+                apiKey: "",
+                secret: "",
+            },
+            smtp2go: {
+                apiKey: "",
+            },
         },
-        mailjet:
-        {
-            apiKey: '',
-            secret: '',
-            emailSender: '',
-            emailSenderName: ''
-        }
+        payment: {
+            platform: "stripe",
+            stripe: {
+                privateKey: "",
+                publicKey: "",
+                webhookUrl: "",
+            },
+            square: {
+                accessToken: "",
+                environment: "",
+            },
+        },
+
     };
 
     const [config, setConfig] = useState<Configurations>(emptyConfigs);
@@ -169,7 +141,7 @@ const ConfigurationView = (props: ConfigurationViewProps) => {
 
     const handleChange = (section: string, key: string, value: string) => {
         setHasChanges(true);
-        setConfig((prev) => ({
+        setConfig((prev: any) => ({
             ...prev,
             [section]: {
                 ...prev[section as keyof typeof prev],
@@ -269,7 +241,7 @@ const ConfigurationView = (props: ConfigurationViewProps) => {
         }
 
         request().post('/api/configuration', configurations)
-            .then((res) => {
+            .then((_res) => {
             }).catch((err) => {
                 notify.error(err);
             }).finally(() => {
@@ -284,7 +256,7 @@ const ConfigurationView = (props: ConfigurationViewProps) => {
         if (key === 'logo') {
             setLogo(null);
             setLogoPreview(null);
-            setConfig((prev) => ({
+            setConfig((prev: any) => ({
                 ...prev,
                 company: {
                     ...prev.company,
@@ -295,7 +267,7 @@ const ConfigurationView = (props: ConfigurationViewProps) => {
         else if (key === 'backgroundImage') {
             setBackgroundImage(null);
             setBackgroundImagePreview(null);
-            setConfig((prev) => ({
+            setConfig((prev: any) => ({
                 ...prev,
                 reservation: {
                     ...prev.reservation,
@@ -306,7 +278,7 @@ const ConfigurationView = (props: ConfigurationViewProps) => {
         else if (key === 'campsiteMapImage') {
             setCampsiteMapImage(null);
             setCampsiteMapImagePreview(null);
-            setConfig((prev) => ({
+            setConfig((prev: any) => ({
                 ...prev,
                 campsite: {
                     ...prev.campsite,
@@ -319,105 +291,42 @@ const ConfigurationView = (props: ConfigurationViewProps) => {
     return (
         <>
             {/* Sticky Header */}
-            <Box
-                sx={{
-                    position: 'sticky',
-                    top: 0,
-                    zIndex: 10,
-                    backgroundColor: 'background.paper',
-                    borderBottom: '1px solid',
-                    borderColor: 'divider'
-                }}
-            >
+            <Box sx={{ position: 'sticky', top: 0, zIndex: 10, backgroundColor: 'background.paper', borderBottom: '1px solid', borderColor: 'divider' }}  >
                 <Header title={i18next.t("ConfigurationView.title")} >
                     <Button disabled={!hasChanges} sx={{ ml: 1, mr: 1 }} variant='contained' color='primary' onClick={handleSave}><Trans i18nKey='Buttons.save' /></Button>
                 </Header>
             </Box>
 
             {/* Scrollable content */}
-            <Box
-                sx={{
-                    flex: 1,
-                    overflowY: 'auto',
-                    p: 2
-                }}
-            >
+            <Box sx={{ flex: 1, overflowY: 'auto', p: 2 }} >
                 <Grid container spacing={2} padding={2}>
-                    <Grid item xs={12} md={12}>
+
+                    <Grid size={{ xs: 12, md: 12 }}>
                         <Card>
-                            <CardHeader title={i18next.t("ConfigurationView.reservation")} />
+                            <CardHeader title={i18next.t("ConfigurationView.company")} sx={{ backgroundColor: 'primary.light' }} />
                             <CardContent>
-                                <TextField
-                                    fullWidth
-                                    select
-                                    label={i18next.t("ConfigurationView.reservationType")}
-                                    value={config.reservation.reservationType}
-                                    onChange={(e) =>
-                                        handleChange('reservation', 'reservationType', e.target.value)
-                                    }
-                                >
-                                    {reservationTypes.map((type) => (
-                                        <MenuItem key={type} value={type}>
-                                            {i18next.t(`ConfigurationView.reservationTypes.${type}`)}
-                                        </MenuItem>
-                                    ))}
-                                </TextField>
-                                <TextField
-                                    key={'infoMessage'}
-                                    fullWidth
-                                    multiline
-                                    label={i18next.t("ConfigurationView.infoMessage")}
-                                    value={config.reservation.infoMessage}
-                                    onChange={(e) => handleChange('reservation', 'infoMessage', e.target.value)}
-                                    margin="dense"
-                                />
+                                <TextField key={'name'} fullWidth label={i18next.t(`ConfigurationView.companyFields.name`)} value={config.company.name}
+                                    onChange={(e) => handleChange('company', 'name', e.target.value)} margin="dense" />
 
-                                {config.reservation.reservationType === 'campingField' &&
-                                    <TextField
-                                        key={'licenceNumber'}
-                                        fullWidth
-                                        multiline
-                                        label={i18next.t(`ConfigurationView.campsite.licenceNumber`)}
-                                        value={config.campsite?.licenceNumber || ''}
-                                        onChange={(e) => handleChange('campsite', 'licenceNumber', e.target.value)}
-                                        margin="dense"
-                                    />
-                                }
+                                <TextField key={'email'} fullWidth label={i18next.t(`ConfigurationView.companyFields.email`)} value={config.company.email}
+                                    onChange={(e) => handleChange('company', 'email', e.target.value)} margin="dense" />
 
-                                {config.reservation.reservationType === 'campingField' &&
-                                    UploadImageComponent(campsiteMapImagePreview, config.campsite?.mapImageUid || '',
-                                        i18next.t("ConfigurationView.campsite.mapImage"), i18next.t("ConfigurationView.uploadCampsiteMapImage"),
-                                        (e) => handleImageChange(e, 'campsiteMapImage'), () => handleImageDelete('campsiteMapImage'))
+                                <TextField key={'website'} fullWidth label={i18next.t(`ConfigurationView.companyFields.website`)} value={config.company.website}
+                                    onChange={(e) => handleChange('company', 'website', e.target.value)} margin="dense" />
 
-
-                                }
+                                <TextField key={'phone'} fullWidth label={i18next.t(`ConfigurationView.companyFields.phone`)} value={config.company.phone}
+                                    onChange={(e) => handleChange('company', 'phone', e.target.value)} margin="dense" />
                             </CardContent>
                         </Card>
                     </Grid>
 
-                    <Grid item xs={12} md={12}>
+                    <Grid size={{ xs: 12, md: 12 }}>
                         <Card>
-                            <CardHeader title={i18next.t("ConfigurationView.company")} />
+                            <CardHeader title={i18next.t("ConfigurationView.style")} sx={{ backgroundColor: 'primary.light' }} />
                             <CardContent>
-
-                                {Object.entries(config.company)
-                                    .filter(([key]) => key !== 'logoImageUid')
-                                    .map(([key, value]) => (
-                                        <TextField
-                                            key={key}
-                                            fullWidth
-                                            label={i18next.t(`ConfigurationView.companyFields.${key}`)}
-                                            value={value}
-                                            onChange={(e) => handleChange('company', key, e.target.value)}
-                                            margin="dense"
-                                        />
-                                    ))}
-
-
                                 {UploadImageComponent(logoPreview, config.company.logoImageUid,
                                     i18next.t("ConfigurationView.logo"), i18next.t("ConfigurationView.uploadLogo"),
                                     (e) => handleImageChange(e, 'logo'), () => handleImageDelete('logo'))}
-
 
                                 {UploadImageComponent(backgroundImagePreview, config.reservation.backgroundImageUid,
                                     i18next.t("ConfigurationView.backgroundImage"), i18next.t("ConfigurationView.uploadBackgroundImage"),
@@ -426,62 +335,105 @@ const ConfigurationView = (props: ConfigurationViewProps) => {
                         </Card>
                     </Grid>
 
-                    <Grid item xs={12} md={12}>
+                    <Grid size={{ xs: 12, md: 12 }}>
                         <Card>
-                            <CardHeader title={i18next.t("ConfigurationView.emailTemplates")} />
+                            <CardHeader title={i18next.t("ConfigurationView.reservation")} sx={{ backgroundColor: 'primary.light' }} />
                             <CardContent>
-                                {Object.entries(config.emailTemplates).map(([key, value]) => (
-                                    <TextField
-                                        key={key}
-                                        fullWidth
-                                        multiline
-                                        label={i18next.t(`ConfigurationView.emailTemplatesFields.${key}`)}
-                                        value={value}
-                                        onChange={(e) => handleChange('emailTemplates', key, e.target.value)}
-                                        margin="dense"
-                                    />
-                                ))}
+                                <TextField fullWidth select label={i18next.t("ConfigurationView.reservationType")} value={config.reservation.reservationType}
+                                    onChange={(e) => handleChange('reservation', 'reservationType', e.target.value)}>
+                                    {reservationTypes.map((type) => (
+                                        <MenuItem key={type} value={type}>
+                                            {i18next.t(`ConfigurationView.reservationTypes.${type}`)}
+                                        </MenuItem>
+                                    ))}
+                                </TextField>
+                                <TextField key={'infoMessage'} fullWidth multiline label={i18next.t("ConfigurationView.infoMessage")}
+                                    value={config.reservation.infoMessage} onChange={(e) => handleChange('reservation', 'infoMessage', e.target.value)}
+                                    margin="dense" />
+
+                            </CardContent>
+                        </Card>
+                    </Grid>
+                    <Grid size={{ xs: 12, md: 12 }}>
+                        <Card>
+                            <CardHeader title={i18next.t("ConfigurationView.campsite.title")} sx={{ backgroundColor: 'primary.light' }} />
+                            <CardContent>
+                                {config.reservation.reservationType === 'campingField' &&
+                                    <TextField key={'licenceNumber'} fullWidth multiline label={i18next.t(`ConfigurationView.campsite.licenceNumber`)}
+                                        value={config.campsite?.licenceNumber || ''} onChange={(e) => handleChange('campsite', 'licenceNumber', e.target.value)}
+                                        margin="dense" />
+                                }
+
+                                {config.reservation.reservationType === 'campingField' &&
+                                    UploadImageComponent(campsiteMapImagePreview, config.campsite?.mapImageUid || '',
+                                        i18next.t("ConfigurationView.campsite.mapImage"), i18next.t("ConfigurationView.uploadCampsiteMapImage"),
+                                        (e) => handleImageChange(e, 'campsiteMapImage'), () => handleImageDelete('campsiteMapImage'))
+                                }
                             </CardContent>
                         </Card>
                     </Grid>
 
-                    <Grid item xs={12} md={12}>
+                    <Grid size={{ xs: 12, md: 12 }}>
                         <Card>
-                            <CardHeader title={i18next.t("ConfigurationView.stripe")} />
+                            <CardHeader title={i18next.t("ConfigurationView.payment")} sx={{ backgroundColor: 'primary.light' }} />
                             <CardContent>
-                                {Object.entries(config.stripe).map(([key, value]) => (
-                                    <TextField
-                                        key={key}
-                                        fullWidth
-                                        label={i18next.t(`ConfigurationView.stripeFields.${key}`)}
-                                        value={value}
-                                        onChange={(e) => handleChange('stripe', key, e.target.value)}
-                                        margin="dense"
-                                    />
-                                ))}
+                                <TextField fullWidth select label={i18next.t("ConfigurationView.provider")} value={config.payment.platform}
+                                    onChange={(e) => handleChange('payment', 'platform', e.target.value)}>
+                                    <MenuItem key={'stripe'} value={'stripe'}>{i18next.t(`ConfigurationView.stripe`)}</MenuItem>
+                                    <MenuItem key={'square'} value={'square'}>{i18next.t(`ConfigurationView.square`)}</MenuItem>
+                                </TextField>
+                                {config.payment.platform === 'stripe' &&
+                                    <>
+                                        <TextField key={'privateKey'} fullWidth label={i18next.t(`ConfigurationView.stripeFields.privateKey`)} value={config.payment.stripe.privateKey}
+                                            onChange={(e) => handleChange('payment', 'stripe', { ...config.payment.stripe, privateKey: e.target.value })} margin="dense" />
+                                        <TextField key={'publicKey'} fullWidth label={i18next.t(`ConfigurationView.stripeFields.publicKey`)} value={config.payment.stripe.publicKey}
+                                            onChange={(e) => handleChange('payment', 'stripe', { ...config.payment.stripe, publicKey: e.target.value })} margin="dense" />
+                                        <TextField key={'webhookUrl'} fullWidth label={i18next.t(`ConfigurationView.stripeFields.webhookUrl`)} value={config.payment.stripe.webhookUrl}
+                                            onChange={(e) => handleChange('payment', 'stripe', { ...config.payment.stripe, webhookUrl: e.target.value })} margin="dense" />
+                                    </>
+                                }
+                                {config.payment.platform === 'square' &&
+                                    <>
+                                        <TextField key={'accessToken'} fullWidth label={i18next.t(`ConfigurationView.squareFields.accessToken`)} value={config.payment.square.accessToken}
+                                            onChange={(e) => handleChange('payment', 'square', { ...config.payment.square, accessToken: e.target.value })} margin="dense" />
+                                        <TextField key={'applicationId'} fullWidth label={i18next.t(`ConfigurationView.squareFields.applicationId`)} value={config.payment.square.applicationId}
+                                            onChange={(e) => handleChange('payment', 'square', { ...config.payment.square, applicationId: e.target.value })} margin="dense" />
+                                        <TextField key={'locationId'} fullWidth label={i18next.t(`ConfigurationView.squareFields.locationId`)} value={config.payment.square.locationId}
+                                            onChange={(e) => handleChange('payment', 'square', { ...config.payment.square, locationId: e.target.value })} margin="dense" />
+                                    </>
+                                }
                             </CardContent>
                         </Card>
                     </Grid>
 
-                    <Grid item xs={12} md={12}>
+                    <Grid size={{ xs: 12, md: 12 }}>
                         <Card>
-                            <CardHeader title={i18next.t("ConfigurationView.mailjet")} />
+                            <CardHeader title={i18next.t("ConfigurationView.emailSms")} sx={{ backgroundColor: 'primary.light' }} />
                             <CardContent>
-                                {Object.entries(config.mailjet).map(([key, value]) => (
-                                    <TextField
-                                        key={key}
-                                        fullWidth
-                                        label={i18next.t(`ConfigurationView.mailjetFields.${key}`)}
-                                        value={value}
-                                        onChange={(e) => handleChange('mailjet', key, e.target.value)}
-                                        margin="dense"
-                                    />
-                                ))}
+                                <TextField fullWidth select label={i18next.t("ConfigurationView.provider")} value={config.emailSms.platform}
+                                    onChange={(e) => handleChange('emailSms', 'platform', e.target.value)}>
+                                    <MenuItem key={'mailjet'} value={'mailjet'}>{i18next.t(`ConfigurationView.mailjet`)}</MenuItem>
+                                    <MenuItem key={'smtp2go'} value={'smtp2go'}>{i18next.t(`ConfigurationView.smtp2go`)}</MenuItem>
+                                </TextField>
+                                {config.emailSms.platform === 'mailjet' &&
+                                    <>
+                                        <TextField key={'apiKey'} fullWidth label={i18next.t(`ConfigurationView.mailjetFields.apiKey`)} value={config.emailSms.mailjet.apiKey}
+                                            onChange={(e) => handleChange('emailSms', 'mailjet', { ...config.emailSms.mailjet, apiKey: e.target.value })} margin="dense" />
+                                        <TextField key={'secret'} fullWidth label={i18next.t(`ConfigurationView.mailjetFields.secret`)} value={config.emailSms.mailjet.secret}
+                                            onChange={(e) => handleChange('emailSms', 'mailjet', { ...config.emailSms.mailjet, secret: e.target.value })} margin="dense" />
+                                    </>
+                                }
+                                {config.emailSms.platform === 'smtp2go' &&
+                                    <>
+                                        <TextField key={'apiKey'} fullWidth label={i18next.t(`ConfigurationView.smtp2goFields.apiKey`)} value={config.emailSms.smtp2go.apiKey}
+                                            onChange={(e) => handleChange('emailSms', 'smtp2go', { ...config.emailSms.smtp2go, apiKey: e.target.value })} margin="dense" />
+                                    </>
+                                }
                             </CardContent>
                         </Card>
                     </Grid>
                 </Grid>
-            </Box>
+            </Box >
         </>
     );
 

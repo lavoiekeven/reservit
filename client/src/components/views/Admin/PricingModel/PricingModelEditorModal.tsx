@@ -1,4 +1,4 @@
-import { Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, Grid, MenuItem, Radio, TextField, Typography } from '@mui/material';
+import { Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, Grid, MenuItem, Radio, Stack, TextField, Typography } from '@mui/material';
 import i18next from 'i18next';
 import React, { useState } from 'react';
 import request from '../../../../helpers/myAxios';
@@ -8,10 +8,10 @@ import moment from 'moment';
 import { useEffect } from 'react';
 import { Trans } from 'react-i18next';
 import { Policy, PricingModel } from '../../../../types/PricingModel';
-import { useNotify } from '../../../Notify/NotifyProvider';
-import MultipleDateRangePicker from './MultipleDateRangePicker';
-import VariablePricePicker from './VariablePricePicker';
+import { useNotify } from '../../../hooks/NotifyProvider';
 import CustomFeesPicker from './CustomFeesPicker';
+import MultipleDateRangePicker from './MultipleDateRangePicker';
+import Decimal from 'decimal.js';
 
 export interface Props {
     open?: boolean,
@@ -33,7 +33,11 @@ const SellingModelEditorModal = (props: Props) => {
         default_unit_price: 0,
         custom_unit_prices: [],
         custom_fees: [],
-        allow_online_reservation: true
+        allow_online_reservation: true,
+        included_adult_count: 2,
+        included_child_count: 2,
+        additional_adult_price: 0,
+        additional_child_price: 0
     }
 
     const [policies, setPolicies] = useState<Policy[]>([]);
@@ -57,9 +61,11 @@ const SellingModelEditorModal = (props: Props) => {
     const loadResource = (resourceType: PricingModel) => {
         if (resourceType) {
             const formData: PricingModel = { ...emptyFormData, ...resourceType };
-            formData.default_unit_price /= 100;
+            formData.default_unit_price = new Decimal(formData.default_unit_price).dividedBy(100).toNumber();
+            formData.additional_adult_price = formData.additional_adult_price ? new Decimal(formData.additional_adult_price).dividedBy(100).toNumber() : 0;
+            formData.additional_child_price = formData.additional_child_price ? new Decimal(formData.additional_child_price).dividedBy(100).toNumber() : 0;
             if (formData.weekend_price)
-                formData.weekend_price /= 100;
+                formData.weekend_price = new Decimal(formData.weekend_price).dividedBy(100).toNumber();
             if (!formData.custom_fees)
                 formData.custom_fees = [];
             setFormData(formData);
@@ -96,14 +102,16 @@ const SellingModelEditorModal = (props: Props) => {
             ...formData
         };
 
-        pricingModel.default_unit_price *= 100;
+        pricingModel.default_unit_price = new Decimal(pricingModel.default_unit_price).times(100).toNumber();
+        pricingModel.additional_adult_price = pricingModel.additional_adult_price ? new Decimal(pricingModel.additional_adult_price).times(100).toNumber() : 0;
+        pricingModel.additional_child_price = pricingModel.additional_child_price ? new Decimal(pricingModel.additional_child_price).times(100).toNumber() : 0;
         if (pricingModel.weekend_price)
-            pricingModel.weekend_price *= 100;
+            pricingModel.weekend_price = new Decimal(pricingModel.weekend_price).times(100).toNumber();
 
         if (formData.id)
             pricingModel.id = formData.id;
 
-        let newErrors: string[] = [];
+        const newErrors: string[] = [];
         if (!formData.name)
             newErrors.push('name');
 
@@ -113,7 +121,7 @@ const SellingModelEditorModal = (props: Props) => {
         }
 
         request().post('/api/pricingmodel', pricingModel).then((res) => {
-            let createdSellingModel = pricingModel;
+            const createdSellingModel = pricingModel;
             if (!createdSellingModel.id) {
                 createdSellingModel.id = res.data.id;
             }
@@ -253,9 +261,29 @@ const SellingModelEditorModal = (props: Props) => {
                             <TextField id="default_unit_price" fullWidth label={i18next.t('SellingModelEditor.basePrice')} size='small'
                                 value={formData.default_unit_price} onChange={handleChange} variant="outlined" />
                         </Grid>
-                        <Grid item xs={12}>
 
+
+                        <Grid item xs={12}>
+                            <Box sx={{ borderRadius: 1, border: '1px solid #ccc', p: 1 }}>
+                                <Typography variant='subtitle2' sx={{ pb: 1 }}><Trans i18nKey='SellingModelEditor.includedAdult' /></Typography>
+                                <Stack direction="row" sx={{}} spacing={1}>
+                                    <TextField id="included_adult_count" type='number' fullWidth label={i18next.t('SellingModelEditor.includedAdultCount')} size='small'
+                                        value={formData.included_adult_count} onChange={handleChange} variant="outlined" />
+
+                                    <TextField id="additional_adult_price" fullWidth label={i18next.t('SellingModelEditor.additionalAdultPrice')} size='small'
+                                        value={formData.additional_adult_price} onChange={handleChange} variant="outlined" />
+                                </Stack>
+                                <Typography variant='subtitle2' sx={{ pb: 1 }}><Trans i18nKey='SellingModelEditor.includedChild' /></Typography>
+                                <Stack direction="row" spacing={1}>
+                                    <TextField id="included_child_count" type='number' fullWidth label={i18next.t('SellingModelEditor.includedChildCount')} size='small'
+                                        value={formData.included_child_count} onChange={handleChange} variant="outlined" />
+                                    <TextField id="additional_child_price" fullWidth label={i18next.t('SellingModelEditor.additionalChildPrice')} size='small'
+                                        value={formData.additional_child_price} onChange={handleChange} variant="outlined" />
+                                </Stack>
+                            </Box>
                         </Grid>
+
+
                         <Grid item xs={12}>
                             <Box sx={{ borderRadius: 1, border: '1px solid #ccc', p: 1 }}>
                                 <FormControlLabel control={<Radio checked={(!formData.require_weekend_pair_booking && !formData.require_full_weekend_booking)}

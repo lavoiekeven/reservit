@@ -33,7 +33,9 @@
         "save": "Save",
         "search": "Search",
         "select": "Select",
-        "yes": "Yes"
+        "yes": "Yes",
+        "recalculate": "Recalculate",
+        "addItem": "Add Item"
     },
     "CampSiteMapModal": {
         "title": "Camping Domaine Lavoie - Site Map"
@@ -49,6 +51,7 @@
     },
     "ConfigurationView": {
         "title": "Configurations",
+        "style": "Appearance",
         "reservation": "Reservation",
         "reservationType": "Reservation Type",
         "reservationTypes": {
@@ -57,6 +60,7 @@
         },
         "infoMessage": "Information Message",
         "campsite": {
+            "title": "Campsite",
             "licenceNumber": "Licence Number",
             "mapImage": "Campsite Map Image"
         },
@@ -77,18 +81,31 @@
             "reservationConfirmationTemplateHtml": "Reservation Confirmation Template (HTML)",
             "reservationConfirmationSubjectText": "Reservation Confirmation Subject"
         },
+        "payment": "Payment Platform",
+        "provider": "Provider",
         "stripe": "Stripe",
+        "square": "Square",
         "stripeFields": {
             "privateKey": "Private Key",
             "publicKey": "Public Key",
             "webhookUrl": "Webhook URL"
         },
+        "squareFields": {
+            "accessToken": "Access Token",
+            "applicationId": "Application ID",
+            "locationId": "Location ID"
+        },
+        "emailSms": "Email, SMS Service",
+        "emailSender": "Email Sender",
+        "emailSenderName": "Email Sender Name",
         "mailjet": "Mailjet",
+        "smtp2go": "SMTP2GO",
         "mailjetFields": {
             "apiKey": "API Key",
-            "secret": "Secret",
-            "emailSender": "Email Sender",
-            "emailSenderName": "Email Sender Name"
+            "secret": "Secret"
+        },
+        "smtp2goFields": {
+            "apiKey": "API Key"
         }
     },
     "Customer": {
@@ -133,12 +150,13 @@
         "titleEditUser": "Edit an access device",
         "url": "URL"
     },
-    "LinetemEditor": {
+    "LineItemEditor": {
         "description": "Description",
         "quantity": "Quantity",
         "title": "Edit Item",
         "total": "Total",
-        "unitAmountExcludingTax": "Unit Price"
+        "unitAmountExcludingTax": "Unit Price",
+        "taxable": "Taxable"
     },
     "Login": {
         "forgotPassword": "Forgot password?",
@@ -234,7 +252,7 @@
         "titleEdit": "Edit notification's message",
         "enabled": "Enabled",
         "subject": "Email subject",
-        "cc_email": "CC emails",
+        "cc_email": "CCI emails ",
         "to_email": "To emails",
         "editContent": "Edit email content",
         "notification": {
@@ -411,6 +429,7 @@
         "duration": "Duration",
         "itemPrice": "Price",
         "listItem": "Description",
+        "invoice": "Invoice",
         "msgConfirmDelete": "Are you sure you want to delete this reservation?",
         "msgCreated": "Reservation created",
         "msgDeleted": "Reservation deleted",
@@ -431,7 +450,8 @@
         "unpaid_with_deposit": "Deposit Received",
         "what": "Resource",
         "when": "Schedule",
-        "who": "Details"
+        "who": "Details",
+        "noPricingModelFound": "No pricing model found for this item. Please assign a pricing model to the item or manually add a price."
     },
     "ReservationView": {
         "arrivalDate": "Arrival Date",
@@ -520,7 +540,13 @@
         "variablePrices": "Variable Price",
         "value": "Value",
         "weekendAsNormalDay": "Weekend as normal day",
-        "weekendPrice": "Weekend Price"
+        "weekendPrice": "Weekend Price",
+        "includedAdult": "Adults",
+        "additionalAdultPrice": "Additional adult price",
+        "includedAdultCount": "Number of adults included",
+        "includedChild": "Children",
+        "additionalChildPrice": "Additional child price",
+        "includedChildCount": "Number of children included"
     },
     "SellingModelView": {
         "activeDates": "Activation Date",

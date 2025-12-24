@@ -1,10 +1,8 @@
-import { cleanLineItems } from './../tools/InvoiceCreator';
 import { PricingModel } from '../types/PricingModel';
 import Stripe from 'stripe';
 import { Customer, Invoice, ReservationSession } from '../types/Reservation';
 import moment from 'moment';
 import configs from '../config';
-import { createLineItems } from '../tools/InvoiceCreator';
 import logger from '../tools/Logger';
 
 
@@ -17,17 +15,17 @@ export let endpoint: Stripe.WebhookEndpoint | null = null;
 const checkConfigs = async () => {
     try {
 
-        if (configs.fromDb.stripe.privateKey != loadedPrivateKey) {
-            stripe = new Stripe(configs.fromDb.stripe.privateKey);
-            loadedPrivateKey = configs.fromDb.stripe.privateKey;
+        if (configs.fromDb.payment.stripe?.privateKey != loadedPrivateKey) {
+            stripe = new Stripe(configs.fromDb.payment.stripe?.privateKey);
+            loadedPrivateKey = configs.fromDb.payment.stripe?.privateKey;
         }
 
-        if (configs.fromDb.stripe.webhookUrl != loadedWebhookUrl) {
+        if (configs.fromDb.payment.stripe?.webhookUrl != loadedWebhookUrl) {
             let webhookFound = false;
             const webhookEndpoints = await stripe.webhookEndpoints.list({});
             for (let webhook of webhookEndpoints.data) {
                 webhookFound
-                if (webhook.url === configs.fromDb.stripe.webhookUrl)
+                if (webhook.url === configs.fromDb.payment.stripe?.webhookUrl)
                     endpoint = webhook;
                 else if (webhook.url.includes('ngrok'))
                     await stripe.webhookEndpoints.del(webhook.id);
@@ -35,7 +33,7 @@ const checkConfigs = async () => {
 
             if (!endpoint) {
                 endpoint = await stripe.webhookEndpoints.create({
-                    url: configs.fromDb.stripe.webhookUrl,
+                    url: configs.fromDb.payment.stripe?.webhookUrl,
                     enabled_events: [
                         'payment_intent.payment_failed',
                         'payment_intent.succeeded',
@@ -45,7 +43,7 @@ const checkConfigs = async () => {
                     ],
                 });
 
-                loadedWebhookUrl = configs.fromDb.stripe.webhookUrl;
+                loadedWebhookUrl = configs.fromDb.payment.stripe?.webhookUrl;
             }
         }
     } catch (error) {
@@ -59,8 +57,8 @@ export const createSession = async (formData: Customer, returnUrl: string, prici
 
     checkConfigs();
 
-    let line_items = createLineItems(pricingModel, startDate, quantity);
-    let stripeLineItems = cleanLineItems(line_items) as any;
+    let line_items: any = [];//createLineItems(pricingModel, startDate, quantity);
+    let stripeLineItems: any = [];//cleanLineItems(line_items) as any;
     const session = await stripe.checkout.sessions.create({
         invoice_creation:
         {

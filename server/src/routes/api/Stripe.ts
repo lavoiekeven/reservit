@@ -16,9 +16,7 @@ import configs from '../../config';
 import { replacePlaceholders } from '../../tools/DocumentEditor';
 import moment from 'moment';
 
-
-
-const paymentIntentSucceeded = async (paymentIntent: Stripe.PaymentIntent, client: PoolClient) => {
+/*const paymentIntentSucceeded = async (paymentIntent: Stripe.PaymentIntent, client: PoolClient) => {
     let reservationSessionId = paymentIntent.metadata.reservation_session_id;
     logger.info("Receive Stripe feedback for reservation_session_id : " + reservationSessionId);
 
@@ -35,10 +33,6 @@ const paymentIntentSucceeded = async (paymentIntent: Stripe.PaymentIntent, clien
         resource_id: reservationSession.resource_id,
         resource_type_id: resource.resource_type_id,
         customer: reservationSession.customer,
-        payment_status: 'paid',
-        payment_total,
-        payment_deposit,
-        payment_taxes,
         card_ids: [],
         note: '',
         status: 'ordered',
@@ -98,7 +92,7 @@ const invoiceCreated = async (invoice: Stripe.Invoice, client: PoolClient) => {
                 emails: [reservation.customer.email],
                 subject: subject,
                 htmlText: htmlContent,
-                ccEmail: notification.cc_emails ? notification.cc_emails : []
+                cciEmails: notification.cc_emails ? notification.cc_emails : []
             });
         } catch (err) { }
 
@@ -115,15 +109,15 @@ const invoiceCreated = async (invoice: Stripe.Invoice, client: PoolClient) => {
                     emails: Notification.to_emails,
                     subject: subject,
                     htmlText: htmlContent,
-                    ccEmail: Notification.cc_emails ? Notification.cc_emails : []
+                    cciEmails: Notification.cc_emails ? Notification.cc_emails : []
                 });
             } catch (err) { }
         }
     }
-}
+}*/
 
 router.get('/public_key', (req: Request, res: Response) => {
-    res.json({ publicKey: configs.fromDb.stripe.publicKey });
+    res.json({ publicKey: configs.fromDb.payment.stripe?.publicKey });
 });
 
 router.post('/webhook', async (req, res) => {
@@ -137,14 +131,14 @@ router.post('/webhook', async (req, res) => {
         await client.query('BEGIN');
 
         // Handle the event
-        if (event.type == 'payment_intent.succeeded') {
-            const paymentIntent: Stripe.PaymentIntent = event.data.object;
-            await paymentIntentSucceeded(paymentIntent, client);
-        }
-        else if (event.type == 'invoice.created') {
-            const invoice: Stripe.Invoice = event.data.object;
-            await invoiceCreated(invoice, client);
-        }
+        /* if (event.type == 'payment_intent.succeeded') {
+             const paymentIntent: Stripe.PaymentIntent = event.data.object;
+             await paymentIntentSucceeded(paymentIntent, client);
+         }
+         else if (event.type == 'invoice.created') {
+             const invoice: Stripe.Invoice = event.data.object;
+             await invoiceCreated(invoice, client);
+         }*/
 
         await client.query('COMMIT');
 

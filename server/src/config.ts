@@ -1,6 +1,35 @@
-import { Configs } from "./types/Configs";
+import { Configurations } from "./types/Configurations";
 
-const configs: Configs = {
+export const updateDbConfigs = (newDbConfig: any) => {
+
+    newDbConfig = { ...configs.fromDb, ...newDbConfig };
+
+    if (newDbConfig.emailTemplates)
+        delete newDbConfig.emailTemplates;
+
+    if (newDbConfig.mailjet) {
+        newDbConfig.emailSms.emailSender = newDbConfig.mailjet.emailSender;
+        newDbConfig.emailSms.emailSenderName = newDbConfig.mailjet.emailSenderName;
+        newDbConfig.emailSms.mailjet.apiKey = newDbConfig.mailjet.apiKey;
+        newDbConfig.emailSms.mailjet.secret = newDbConfig.mailjet.secret;
+    }
+
+    if (newDbConfig.mailjet)
+        delete newDbConfig.mailjet;
+
+    if (newDbConfig.stripe) {
+        newDbConfig.payment.stripe.privateKey = newDbConfig.stripe.privateKey;
+        newDbConfig.payment.stripe.publicKey = newDbConfig.stripe.publicKey;
+        newDbConfig.payment.stripe.webhookUrl = newDbConfig.stripe.webhookUrl;
+    }
+
+    if (newDbConfig.stripe)
+        delete newDbConfig.stripe;
+
+    configs.fromDb = newDbConfig;
+}
+
+const configs: Configurations = {
     workingDirectory: __dirname,
     imageDirectory: process.env.IMAGE_DIRECTORY || __dirname + '/public/images',
     jwt: {
@@ -50,6 +79,8 @@ const configs: Configs = {
             square:
             {
                 accessToken: 'EAAAlx4r3Jcai76CYsb_An0W7WKEkcqXYIudDH2zrW9mz4doZGp7QN8frYBPUtG8',
+                applicationId: 'sandbox-sq0idb-XXXXXXXXXXXXXX',
+                locationId: 'LXXXXXX',
                 environment: 'sandbox'
             },
         },
@@ -68,7 +99,8 @@ const configs: Configs = {
             {
                 apiKey: 'key',
             }
-        }
+        },
+        taxes: [{ name: 'TPS', ratio_price: 0.05 }, { name: 'TVQ', ratio_price: 0.09975 }]
     }
 };
 export default configs;

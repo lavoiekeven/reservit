@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { Trans } from 'react-i18next';
 import request from '../../../../helpers/myAxios';
 import Header from '../../../Header';
-import { useNotify } from '../../../Notify/NotifyProvider';
+import { useNotify } from '../../../hooks/NotifyProvider';
 
 import React, { useCallback } from 'react';
 import { useConfirm } from '../../../modals/ConfirmModal';
@@ -33,7 +33,7 @@ function PoliciesView() {
 
     const handleSearch = () => {
 
-        let params = { ...filter };
+        const params = { ...filter };
 
         for (const key of Object.keys(params)) {
             if (!params[key])

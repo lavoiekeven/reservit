@@ -12,4 +12,5 @@ export interface Info {
     companyWebsite: string,
     companyPhone: string
     companyLogoImageUid: string,
+    paymentPlatform: 'stripe' | 'square',
 }

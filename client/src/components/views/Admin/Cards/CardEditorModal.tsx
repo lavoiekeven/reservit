@@ -6,7 +6,7 @@ import request from '../../../../helpers/myAxios';
 import { useEffect } from 'react';
 import { Trans } from 'react-i18next';
 import { User } from '../../../../types/User';
-import { useNotify } from '../../../Notify/NotifyProvider';
+import { useNotify } from '../../../hooks/NotifyProvider';
 
 /*const useStyles = makeStyles()(() => ({
     root: {

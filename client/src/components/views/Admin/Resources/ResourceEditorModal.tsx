@@ -10,7 +10,7 @@ import { Trans } from 'react-i18next';
 import { makeResourceDatas } from '../../../../helpers/ResourceMaker';
 import { PricingModel } from '../../../../types/PricingModel';
 import { Data, DataModel, Resource, ResourceType } from '../../../../types/Resource';
-import { useNotify } from '../../../Notify/NotifyProvider';
+import { useNotify } from '../../../hooks/NotifyProvider';
 import { DataEditor } from './DataEditor';
 import PricingModelPicker from './PricingModelPicker';
 import PublicProductDescriptionDialog from '../../Public/PublicProductDescriptionDialog';

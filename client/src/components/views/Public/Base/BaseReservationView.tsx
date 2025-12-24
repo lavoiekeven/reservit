@@ -6,7 +6,7 @@ import Grid from '@mui/material/Grid2';
 import { DatePicker } from '@mui/x-date-pickers';
 import moment from 'moment';
 import request from '../../../../helpers/myAxios';
-import { useNotify } from '../../../Notify/NotifyProvider';
+import { useNotify } from '../../../hooks/NotifyProvider';
 
 import { Link as MuiLink } from '@mui/material';
 

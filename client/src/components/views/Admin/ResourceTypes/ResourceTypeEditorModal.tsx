@@ -9,7 +9,7 @@ import { useEffect } from 'react';
 import { Trans } from 'react-i18next';
 import { v4 as uuidv4 } from 'uuid';
 import { DataModel, ResourceType } from '../../../../types/Resource';
-import { useNotify } from '../../../Notify/NotifyProvider';
+import { useNotify } from '../../../hooks/NotifyProvider';
 
 export const UNIT_TYPE = ["mm", "cm", "m", "in", "ft"];
 export const DATA_TYPE = ["boolean", "string", "number", "length", "surface", "volume", "combobox", "combobox_multiple"];

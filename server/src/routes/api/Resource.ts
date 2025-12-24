@@ -27,8 +27,6 @@ router.get('/search', authenticateJWT, async (req: Request, res: Response) => {
 
     const { schedule_start_date, duration, resource_type_id } = req.query;
 
-
-
     try {
         const startDate = moment(schedule_start_date as string).startOf('day').toDate();
         const endDate = moment(schedule_start_date as string).subtract(1, 'days').endOf('day').add(parseInt(duration as string), 'days').toDate();
@@ -57,6 +55,7 @@ router.get('/search', authenticateJWT, async (req: Request, res: Response) => {
             resource_type_id,
             start_date: { $lte: endDate },
             end_date: { $gte: startDate },
+            status: { $ne: 'canceled' }
         }, null, client);
 
         res.json(result);

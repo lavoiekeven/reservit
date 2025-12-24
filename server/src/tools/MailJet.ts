@@ -4,19 +4,19 @@ import logger from "./Logger";
 import configs from "../config";
 
 const Mailjet = require('node-mailjet');
-let loadedApiKey = configs.fromDb.mailjet.apiKey;
-let loadedSecret = configs.fromDb.mailjet.secret;
+let loadedApiKey = configs.fromDb.emailSms.mailjet?.apiKey;
+let loadedSecret = configs.fromDb.emailSms.mailjet?.secret;
 
 let mailjet = null;
 
 const checkMailJetConfigs = () => {
-    if (!mailjet || loadedApiKey != configs.fromDb.mailjet.apiKey || loadedSecret != configs.fromDb.mailjet.secret) {
+    if (!mailjet || loadedApiKey != configs.fromDb.emailSms.mailjet?.apiKey || loadedSecret != configs.fromDb.emailSms.mailjet?.secret) {
         mailjet = new Mailjet({
-            apiKey: configs.fromDb.mailjet.apiKey,
-            apiSecret: configs.fromDb.mailjet.secret
+            apiKey: configs.fromDb.emailSms.mailjet?.apiKey,
+            apiSecret: configs.fromDb.emailSms.mailjet?.secret
         });
-        loadedApiKey = configs.fromDb.mailjet.apiKey;
-        loadedSecret = configs.fromDb.mailjet.secret;
+        loadedApiKey = configs.fromDb.emailSms.mailjet?.apiKey;
+        loadedSecret = configs.fromDb.emailSms.mailjet?.secret;
     }
 }
 
@@ -56,23 +56,23 @@ const checkMailJetConfigs = () => {
         })
 }*/
 
-export const sendHtmlMail = ({ emails, subject, htmlText, ccEmail }: { emails: string[], subject: string, htmlText: string, ccEmail?: string[] }) => {
+export const sendHtmlMail = ({ emails, subject, htmlText, cciEmails }: { emails: string[], subject: string, htmlText: string, cciEmails?: string[] }) => {
     checkMailJetConfigs();
 
     let message: any = {
         From: {
-            Email: configs.fromDb.mailjet.emailSender,
-            Name: configs.fromDb.mailjet.emailSenderName
+            Email: configs.fromDb.emailSms.emailSender,
+            Name: configs.fromDb.emailSms.emailSenderName
         },
         To: emails.map(email => ({ Email: email })),
         Subject: subject,
         HTMLPart: htmlText,
     };
 
-    if (ccEmail && ccEmail.length > 0) {
+    if (cciEmails && cciEmails.length > 0) {
         message.Cc = [];
-        for (const email of ccEmail) {
-            message.Cc.push({ Email: email });
+        for (const email of cciEmails) {
+            message.Cci.push({ Email: email });
         }
     }
 

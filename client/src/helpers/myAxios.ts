@@ -1,7 +1,7 @@
 import config from '../config'
 import axios, { AxiosInstance } from "axios";
 
-var instance: AxiosInstance = axios.create({
+let instance: AxiosInstance = axios.create({
     timeout: 10000
 });
 
@@ -28,7 +28,7 @@ export const setToken = (token: string) => {
 }
 
 const checkToken = () => {
-    let token = localStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (token) {
         setToken(token);
     }

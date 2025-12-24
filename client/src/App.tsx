@@ -1,13 +1,13 @@
 import React, { useEffect } from 'react';
 import './App.css';
-import { isUserLoggedIn, setThemeType, setUserSession } from './helpers/session';
+import { isUserLoggedIn, setUserSession } from './helpers/session';
 
-import { Box, createTheme, CssBaseline, ThemeProvider, useScrollTrigger } from '@mui/material';
+import { Box, createTheme, CssBaseline, ThemeProvider } from '@mui/material';
 import { User } from './types/User';
 
 import { LocalizationProvider } from '@mui/x-date-pickers';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { NotifyProvider } from './components/Notify/NotifyProvider';
+import { NotifyProvider } from './components/hooks/NotifyProvider';
 import { ConfirmProvider } from './components/modals/ConfirmModal';
 import Login from './components/views/Admin/Login';
 
@@ -15,22 +15,23 @@ import { AdapterMoment } from '@mui/x-date-pickers/AdapterMoment';
 import Navigator from './components/Navigator';
 import ManageCardView from './components/views/Admin/Cards/ManageCardView';
 import ManageGateView from './components/views/Admin/Gates/ManageGateView';
+import PoliciesView from './components/views/Admin/Policies/PoliciesView';
 import ManagePricingModelView from "./components/views/Admin/PricingModel/ManagePricingModelView";
 import ReservationView from './components/views/Admin/Reservations/ReservationsView';
 import ManageResourceTypeView from './components/views/Admin/ResourceTypes/ManageResourceTypeView';
 import ManageResourceView from './components/views/Admin/Resources/ManageResourceView';
 import ManageUserView from './components/views/Admin/Users/ManageUserView';
+import BaseReservationView from './components/views/Public/Base/BaseReservationView';
 import CampFieldReservationView from './components/views/Public/CampField/CampFieldReservationView';
 import PublicReservationCompletedView from './components/views/Public/PublicReservationCompletedView';
-import BaseReservationView from './components/views/Public/Base/BaseReservationView';
-import PoliciesView from './components/views/Admin/Policies/PoliciesView';
 
-import request from './helpers/myAxios';
-import { Info } from './types/Info';
+import { LoadingProvider } from './components/hooks/LoadingProvider';
 import ConfigurationView from './components/views/Admin/ConfigurationView';
 import NotificationSettings from './components/views/Admin/Notifications/NotificationSettings';
+import request from './helpers/myAxios';
+import { Info } from './types/Info';
 
-let theme = createTheme({
+const theme = createTheme({
   palette: {
     mode: 'light',
     /*primary: {
@@ -142,30 +143,31 @@ const App = () => {
           <ConfirmProvider>
             <BrowserRouter >
               <NotifyProvider>
-                {(isUserLoggedIn() && window.location.pathname.startsWith("/admin")) ?
-                  <Navigator info={info} onLogout={onLogout}
-                  />
-                  : null
-                }
-                <Box component="main" sx={{ flexGrow: 1 }}>
-                  <Routes>
-                    <Route path="/admin" element={<HomeRoute />} />
-                    <Route path="/admin/login" element={<Login onLogin={onLogin} info={info} />} />
-                    <Route path="/admin/users" element={<PrivateRoute><ManageUserView /></PrivateRoute>} />
-                    <Route path="/admin/cards" element={<PrivateRoute><ManageCardView /></PrivateRoute>} />
-                    <Route path="/admin/gates" element={<PrivateRoute><ManageGateView /></PrivateRoute>} />
-                    <Route path="/admin/resources" element={<PrivateRoute><ManageResourceView /></PrivateRoute>} />
-                    <Route path="/admin/reservations" element={<PrivateRoute><ReservationView /></PrivateRoute>} />
-                    <Route path="/admin/pricingmodels" element={<PrivateRoute><ManagePricingModelView /></PrivateRoute>} />
-                    <Route path="/admin/resourcetypes" element={<PrivateRoute><ManageResourceTypeView /></PrivateRoute>} />
-                    <Route path="/admin/policies" element={<PrivateRoute><PoliciesView /></PrivateRoute>} />
-                    <Route path="/admin/configurations" element={<PrivateRoute><ConfigurationView /></PrivateRoute>} />
-                    <Route path="/admin/notifications" element={<PrivateRoute><NotificationSettings /></PrivateRoute>} />
-                    <Route path="/completed" element={<PublicReservationCompletedView info={info} />} />
-                    <Route path="*" element={<PublicReservation info={info} />} />
-                  </Routes>
-                </Box>
-
+                <LoadingProvider>
+                  {(isUserLoggedIn() && window.location.pathname.startsWith("/admin")) ?
+                    <Navigator info={info} onLogout={onLogout}
+                    />
+                    : null
+                  }
+                  <Box component="main" sx={{ flexGrow: 1 }}>
+                    <Routes>
+                      <Route path="/admin" element={<HomeRoute />} />
+                      <Route path="/admin/login" element={<Login onLogin={onLogin} info={info} />} />
+                      <Route path="/admin/users" element={<PrivateRoute><ManageUserView /></PrivateRoute>} />
+                      <Route path="/admin/cards" element={<PrivateRoute><ManageCardView /></PrivateRoute>} />
+                      <Route path="/admin/gates" element={<PrivateRoute><ManageGateView /></PrivateRoute>} />
+                      <Route path="/admin/resources" element={<PrivateRoute><ManageResourceView /></PrivateRoute>} />
+                      <Route path="/admin/reservations" element={<PrivateRoute><ReservationView /></PrivateRoute>} />
+                      <Route path="/admin/pricingmodels" element={<PrivateRoute><ManagePricingModelView /></PrivateRoute>} />
+                      <Route path="/admin/resourcetypes" element={<PrivateRoute><ManageResourceTypeView /></PrivateRoute>} />
+                      <Route path="/admin/policies" element={<PrivateRoute><PoliciesView /></PrivateRoute>} />
+                      <Route path="/admin/configurations" element={<PrivateRoute><ConfigurationView /></PrivateRoute>} />
+                      <Route path="/admin/notifications" element={<PrivateRoute><NotificationSettings /></PrivateRoute>} />
+                      <Route path="/completed" element={<PublicReservationCompletedView info={info} />} />
+                      <Route path="*" element={<PublicReservation info={info} />} />
+                    </Routes>
+                  </Box>
+                </LoadingProvider>
               </NotifyProvider>
             </BrowserRouter >
           </ConfirmProvider>

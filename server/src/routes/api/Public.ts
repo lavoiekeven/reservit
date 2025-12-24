@@ -6,7 +6,7 @@ import configs from '../../config';
 import moment from 'moment';
 import { PoolClient } from 'pg';
 import db from '../../db';
-import { createLineItems } from '../../tools/InvoiceCreator';
+import { createInvoice } from '../../tools/InvoiceCreator';
 import logger from '../../tools/Logger';
 import { PricingModel } from '../../types/PricingModel';
 import { ReservationSession, Reservation, ReservationAvailableResource } from '../../types/Reservation';
@@ -47,6 +47,7 @@ router.get('/info', async (req: Request, res: Response) => {
         companyWebsite: configs.fromDb.company.website,
         companyPhone: configs.fromDb.company.phone,
         companyLogoImageUid: configs.fromDb.company.logoImageUid,
+        paymentPlatform: configs.fromDb.payment.platform
     });
 });
 
@@ -319,7 +320,6 @@ router.post('/lock:id(*)', async (req: Request, res: Response) => {
                 start_date: startDate,
                 end_date: endDate,
                 pricing_model_id: pricingModelId,
-
                 language: language || 'fr',
                 search_params: req.body
             };
@@ -332,8 +332,9 @@ router.post('/lock:id(*)', async (req: Request, res: Response) => {
             var quantity = moment(reservationSession.end_date).diff(moment(reservationSession.start_date), 'days');
             quantity++;
 
-            newReservationSession.line_items = createLineItems(pricingModel, reservationSession.start_date, quantity);
+            //newReservationSession.line_items = createLineItems(pricingModel, reservationSession.start_date, quantity);
             newReservationSession.pricing_model = pricingModel;
+
 
             res.status(StatusCodes.OK).json(newReservationSession);
         }
@@ -355,14 +356,21 @@ router.post('/lock:id(*)', async (req: Request, res: Response) => {
 
 router.post('/approvepolicy', async (req: Request, res: Response) => {
 
-    const { reservationSessionId, policy } = req.body;
+    const { reservationSessionId, customer, policy } = req.body;
 
     let client: null | PoolClient = null;
     try {
         client = await db.getConnection();
         await client.query('BEGIN');
 
-        await db.reservationSessions.update({ approved_policy: policy }, { id: reservationSessionId }, client);
+        let reservationSession: ReservationSession = await db.reservationSessions.update({ approved_policy: policy, customer }, { id: reservationSessionId }, client);
+        var quantity = moment(reservationSession.end_date).diff(moment(reservationSession.start_date), 'days');
+        quantity++;
+        let pricingModel = await db.pricingModels.findOne({ id: reservationSession.pricing_model_id }, client);
+
+        //let line_items = createLineItems(pricingModel, reservationSession.start_date, quantity);
+
+        //let invoice: Invoice = createInvoice(pricingModel, reservationSession.start_date, quantity);
 
         res.send(reservationSessionId);
 

@@ -6,7 +6,7 @@ import request from '../../../../helpers/myAxios';
 import { useEffect } from 'react';
 import { Trans } from 'react-i18next';
 import { Gate } from '../../../../types/Gate';
-import { useNotify } from '../../../Notify/NotifyProvider';
+import { useNotify } from '../../../hooks/NotifyProvider';
 
 export interface UserEditorModalProps {
     open?: boolean,

@@ -5,7 +5,7 @@ import i18next from 'i18next';
 import moment from 'moment';
 import React from 'react';
 import { Trans } from 'react-i18next';
-import { useNotify } from '../../../Notify/NotifyProvider';
+import { useNotify } from '../../../hooks/NotifyProvider';
 import { Schedule } from '../../../../types/ScheduleAvailability';
 
 type Props = {

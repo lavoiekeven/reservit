@@ -4,16 +4,15 @@ import { StatusCodes } from 'http-status-codes';
 import { authenticateJWT } from '../../tools/JwtTool'
 const router = Router();
 import db from '../../db';
-import { PaymentHistory, PaymentStatus, Reservation, Invoice } from '../../types/Reservation';
+import { PaymentHistory, Reservation, Invoice } from '../../types/Reservation';
 import * as ScheduleManager from '../../service/ScheduleManager'
 import { PoolClient } from 'pg';
 import { equalDateTime } from '../../tools/CompareHelper';
 import logger from '../../tools/Logger';
-import { makeInvoice, updateInvoice } from '../../tools/InvoiceCreator';
+//import { makeInvoice, updateInvoice } from '../../tools/InvoiceCreator';
 import moment from 'moment';
-import { forEach } from 'lodash';
 
-router.get('/invoice', authenticateJWT, async (req: Request, res: Response) => {
+/*router.get('/invoice/recalculate', authenticateJWT, async (req: Request, res: Response) => {
     let resource_id: string = req.query.resource_id as string;
     let duration: number = parseInt(req.query.duration as string);
     let startDate = moment(req.query.start_date as string);
@@ -54,9 +53,9 @@ router.get('/invoice', authenticateJWT, async (req: Request, res: Response) => {
         if (client)
             client.release();
     }
-});
+});*/
 
-router.post('/updateInvoice', authenticateJWT, async (req: Request, res: Response) => {
+/*router.post('/invoice', authenticateJWT, async (req: Request, res: Response) => {
     let invoice = req.body.invoice as Invoice;
     let paymentStatus = req.body.paymentStatus as PaymentStatus;
 
@@ -74,7 +73,7 @@ router.post('/updateInvoice', authenticateJWT, async (req: Request, res: Respons
         logger.error(err);
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
     }
-});
+});*/
 
 router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
     let client: null | PoolClient = null;
@@ -84,15 +83,21 @@ router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
 
         if (req.params.id) {
             let reservation = await db.reservations.findOne({ id: req.params.id }, client);
-            reservation.payment_history = await db.reservationPaymentHistory.find({ reservation_id: reservation.id }, { creation_date: 1 }, client);
+
+            if (reservation.invoice_id)
+                reservation.invoice = await db.invoices.findOne({ id: reservation.invoice_id }, client);
 
             return res.json(reservation);
         }
         else {
+            req.query.status = { $ne: 'canceled' };
             let reservations = await db.reservations.find(req.query, null, client);
 
-            for (let reservation of reservations)
+            for (let reservation of reservations) {
                 reservation.resource = await db.resources.findOne({ id: reservation.resource_id }, client);
+                if (reservation.invoice_id)
+                    reservation.invoice = await db.invoices.findOne({ id: reservation.invoice_id }, client);
+            }
 
             res.json(reservations);
         }
@@ -109,7 +114,7 @@ router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
     }
 });
 
-router.post('/payment/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
+/*router.post('/payment/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
     let payment: PaymentHistory = req.body.payment;
     let invoice: Invoice | undefined = req.body.invoice;
     let client: null | PoolClient = null;
@@ -145,7 +150,7 @@ router.post('/payment/:id(*)', authenticateJWT, async (req: Request, res: Respon
 
                 await db.reservations.update(reservation, { id: reservation.id }, client);
                 await db.reservationPaymentHistory.insert({ payment }, client);
-                reservation.payment_history = await db.reservationPaymentHistory.find({ reservation_id: reservation.id }, { creation_date: 1 }, client);
+                //reservation.payment_history = await db.reservationPaymentHistory.find({ reservation_id: reservation.id }, { creation_date: 1 }, client);
 
                 res.json(reservation);
 
@@ -167,7 +172,7 @@ router.post('/payment/:id(*)', authenticateJWT, async (req: Request, res: Respon
         if (client)
             client.release();
     }
-});
+});*/
 
 router.post('/', authenticateJWT, async (req: Request, res: Response) => {
     let reservation: Reservation = req.body;
@@ -179,38 +184,46 @@ router.post('/', authenticateJWT, async (req: Request, res: Response) => {
         //delete unwanted values
         delete reservation.resource;
 
+        const invoice = reservation.invoice;
+        delete reservation.invoice;
+
         if (reservation.id) {
             let oldReservation = await db.reservations.findOne({ id: reservation.id }, client);
             if (oldReservation) {
-
-                reservation.payment_deposit = reservation.payment_deposit || 0;
-                reservation.payment_taxes = reservation.payment_taxes || 0;
-                reservation.payment_total = reservation.payment_total || 0;
-
-                delete reservation.payment_history;
-
-                let sqlRes = await db.reservations.update(reservation, { id: reservation.id }, client);
+                await db.reservations.update(reservation, { id: reservation.id }, client);
                 if (!equalDateTime(oldReservation.start_date, reservation.start_date) || !equalDateTime(oldReservation.end_date, reservation.end_date)) {
                     ScheduleManager.updateResourceSchedules(reservation.resource_id, client);
 
                     if (oldReservation.resource_id != reservation.resource_id)
                         ScheduleManager.updateResourceSchedules(oldReservation.resource_id, client);
                 }
-
-                reservation.payment_history = await db.reservationPaymentHistory.find({ reservation_id: reservation.id }, { creation_date: 1 }, client);
-
-                res.json(reservation);
             }
             else
-                res.status(StatusCodes.NOT_FOUND).json({ error: 'Reservation not found' });
+                throw new Error('Reservation not found');
         }
         else {
             if (reservation.id !== undefined)
                 delete reservation.id;
-            let newReservation = await db.reservations.insert(reservation, client);
-            ScheduleManager.addReservationToSchedule(newReservation, client);
-            res.json(newReservation);
+            reservation = await db.reservations.insert(reservation, client);
+            ScheduleManager.addReservationToSchedule(reservation, client);
+
         }
+
+        if (invoice) {
+            invoice.reservation_id = reservation.id;
+            invoice.customer = reservation.customer;
+
+            if (invoice.id)
+                reservation.invoice = await db.invoices.update(invoice, { id: invoice.id }, client);
+            else
+                reservation.invoice = await db.invoices.insert(invoice, client);
+
+            await db.reservations.update({ invoice_id: reservation.invoice.id }, { id: reservation.id }, client);
+            reservation.invoice_id = reservation.invoice.id;
+        }
+
+        res.json(reservation);
+
         await client.query('COMMIT');
     }
     catch (err: any) {
@@ -232,8 +245,9 @@ router.delete('/:id(*)', authenticateJWT, async (req: Request, res: Response) =>
 
         if (req.params.id) {
             const reservation = await db.reservations.findOne({ id: req.params.id }, client);
+            reservation.status = 'canceled';
 
-            let sqlRes = await db.reservations.delete({ id: req.params.id }, client);
+            let sqlRes = await db.reservations.update(reservation, { id: req.params.id }, client);
             if (reservation)
                 await ScheduleManager.removeReservationFromSchedule(reservation, client);
             res.status(StatusCodes.OK).send('Done');

@@ -3,12 +3,10 @@ import React, { useCallback, useEffect, useState } from 'react';
 import request from '../../../../helpers/myAxios';
 import { Reservation } from '../../../../types/Reservation';
 
-
-import 'react-calendar-timeline/styles.css';
 import { Trans } from 'react-i18next';
 import { PricingModel } from '../../../../types/PricingModel';
 import { ResourceType } from '../../../../types/Resource';
-import { useNotify } from '../../../Notify/NotifyProvider';
+import { useNotify } from '../../../hooks/NotifyProvider';
 import ReservationEditorModal from './ReservationEditorModal';
 
 import RefreshIcon from '@mui/icons-material/Refresh';
@@ -54,7 +52,7 @@ function ReservationCheckInView(props: ReservationTimelineViewProps) {
 
     const handleSearch = () => {
         if (props.selectedResourceType) {
-            let params: any = { resource_type_id: props.selectedResourceType.id };
+            const params: any = { resource_type_id: props.selectedResourceType.id };
             if (props.type === 'checkin')
                 params.start_date = moment(arrivalDate).startOf('d').format('YYYY-MM-DD HH:mm:ss');
             if (props.type === 'checkout')
@@ -81,12 +79,10 @@ function ReservationCheckInView(props: ReservationTimelineViewProps) {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [props.selectedResourceType, arrivalDate, props.type]);
 
-
-
     useEffect(() => {
 
         setColDefs([
-            { headerName: i18next.t('ReservationView.resource_name'), valueGetter: p => p.data?.resource.name },
+            { headerName: i18next.t('ReservationView.resource_name'), valueGetter: p => p.data?.resource?.name },
             { headerName: i18next.t('ReservationView.first_name'), valueGetter: p => p.data?.customer.first_name },
             { headerName: i18next.t('ReservationView.last_name'), valueGetter: p => p.data?.customer.last_name, flex: 1 },
             { headerName: i18next.t('ReservationView.email'), valueGetter: p => p.data?.customer.email, width: 210 },
@@ -158,7 +154,6 @@ function ReservationCheckInView(props: ReservationTimelineViewProps) {
                     setOpenReservationEditor(false);
                     setEditReservation(null); handleSearch();
                 }} />
-
         </Box >
     )
 

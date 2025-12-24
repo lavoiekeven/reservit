@@ -7,7 +7,7 @@ import { useEffect } from 'react';
 import { Trans } from 'react-i18next';
 import { PricingModel } from '../../../../types/PricingModel';
 import { Resource, ResourceType } from '../../../../types/Resource';
-import { useNotify } from '../../../Notify/NotifyProvider';
+import { useNotify } from '../../../hooks/NotifyProvider';
 
 import CloseIcon from '@mui/icons-material/Close';
 import React from 'react';
