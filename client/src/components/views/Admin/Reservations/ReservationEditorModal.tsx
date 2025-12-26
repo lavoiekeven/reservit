@@ -1,109 +1,24 @@
-import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Grid2 as Grid, IconButton, Link, List, ListItem, ListItemText, Stack, TextField, Typography } from '@mui/material';
-import i18next from 'i18next';
-import React, { useState } from 'react';
-import request from '../../../../helpers/myAxios';
-
-import moment from 'moment';
-import { useEffect } from 'react';
-import { Trans } from 'react-i18next';
-import { PricingModel } from '../../../../types/PricingModel';
-import { Customer, Invoice, LineItem, PaymentSource, Reservation } from '../../../../types/Reservation';
-import { Resource, ResourceType } from '../../../../types/Resource';
-import { useNotify } from '../../../hooks/NotifyProvider';
-
-import { AutoAwesome, Delete } from '@mui/icons-material';
+import { AutoAwesome } from '@mui/icons-material';
 import AddIcon from '@mui/icons-material/Add';
 import ClearIcon from '@mui/icons-material/Clear';
-import EditIcon from '@mui/icons-material/Edit';
 import TravelExploreIcon from '@mui/icons-material/TravelExplore';
-import Divider from '@mui/material/Divider';
+import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Grid2 as Grid, IconButton, Stack, TextField, Typography } from '@mui/material';
 import { DatePicker } from '@mui/x-date-pickers';
+import i18next from 'i18next';
+import moment from 'moment';
+import React, { ChangeEvent, useEffect, useState } from 'react';
+import { Trans } from 'react-i18next';
+import request from '../../../../helpers/myAxios';
 import { numberToPriceString } from '../../../../helpers/ResourceConverter';
+import { PricingModel } from '../../../../types/PricingModel';
+import { Customer, LineItem, PaymentSource, Reservation } from '../../../../types/Reservation';
+import { Resource, ResourceType } from '../../../../types/Resource';
+import { useNotify } from '../../../hooks/NotifyProvider';
 import { useConfirm } from '../../../modals/ConfirmModal';
 import LineItemEditorModal from './LineItemEditorModal';
 import PayModal from './PayModal';
 import ResourceFinderModal from './ResourceFinderModal';
-
-export interface InvoiceDetailsProps {
-    invoice?: Invoice;
-    onRemoveLineItem: (idx: number) => void;
-    onEditLineItem: (data: { idx: any, lineItem: LineItem }) => void;
-}
-
-const InvoiceDetails = (props: InvoiceDetailsProps) => {
-    const invoice = props.invoice;
-    if (!invoice) return null;
-
-    return (
-        <List dense sx={{ width: '100%' }}>
-            <Divider />
-            {invoice.line_items.map((item, idx) => (
-                <ListItem key={idx} disableGutters sx={{ px: 1 }}>
-
-                    <Stack direction="row" spacing={0} sx={{ width: '100%', justifyContent: "flex-end", alignItems: "center" }}>
-                        <Typography variant="caption"> {item.description}</Typography>
-                        <Box sx={{ flexGrow: 1 }} />
-                        {item.quantity > 1 &&
-                            <Typography variant="subtitle2" sx={{ pt: '2px' }}>
-                                {" (" + item.quantity + " × " + numberToPriceString(item.unit_amount_excluding_tax) + ") "}
-                            </Typography>
-                        }
-                        <Typography variant="body2" sx={{ pl: '2px', fontWeight: 'bold' }}>{numberToPriceString(item.amount_excluding_tax)}</Typography>
-                        <IconButton edge="end" size="small" onClick={() => props.onRemoveLineItem(idx)}>
-                            <Delete fontSize="small" />
-                        </IconButton>
-                        <IconButton edge="end" size="small" onClick={() => props.onEditLineItem({ idx, lineItem: item })}>
-                            <EditIcon fontSize="small" />
-                        </IconButton>
-                    </Stack>
-                </ListItem>
-            ))}
-
-            <Divider variant='middle' />
-
-            <ListItem disableGutters sx={{ pl: 1, pr: '62px' }}>
-                <Stack direction="row" spacing={0} sx={{ width: '100%', justifyContent: "flex-end", alignItems: "center" }}>
-                    <Typography variant="caption">
-                        {i18next.t('ReservationEditorModal.subTotal')} :{" "}
-                    </Typography>
-                    <Box sx={{ flexGrow: 1 }} />
-                    <Typography variant="body2">
-                        {numberToPriceString(invoice.total_excluding_tax)}
-                    </Typography>
-                </Stack>
-            </ListItem>
-
-            <ListItem disableGutters sx={{ pl: 1, pr: '62px' }}>
-                <Stack direction="row" spacing={0} sx={{ width: '100%', justifyContent: "flex-end", alignItems: "center" }}>
-                    <Typography variant="caption">
-                        {i18next.t('ReservationEditorModal.taxes')} :{" "}
-                    </Typography>
-                    <Box sx={{ flexGrow: 1 }} />
-                    <Typography variant="body2">
-                        {numberToPriceString(invoice.tax)}
-                    </Typography>
-                </Stack>
-            </ListItem>
-            <Divider />
-            <ListItem disableGutters sx={{ pl: 1, pr: '62px' }}>
-                <Stack direction="row" spacing={0} sx={{ width: '100%', justifyContent: "flex-end", alignItems: "center" }}>
-                    <Typography variant="caption">{i18next.t('ReservationEditorModal.total')} :{" "}</Typography>
-                    <Box sx={{ flexGrow: 1 }} />
-                    <Typography variant="body2" sx={{ fontWeight: 'bold' }}>{numberToPriceString(invoice.total)}</Typography>
-                </Stack>
-            </ListItem>
-
-            {invoice.hosted_invoice_url && (
-                <>
-                    <Divider />
-                    <ListItem>
-                        <Link href={invoice.hosted_invoice_url} target="_blank"> Facture : {invoice.number}</Link>
-                    </ListItem>
-                </>
-            )}
-        </List>
-    );
-};
+import InvoiceDetails from '../../../InvoiceDetails';
 
 export interface ReservationEditorModalProps {
     open?: boolean;
@@ -132,6 +47,8 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
         end_date: moment().startOf('day').add(1, 'd').toDate(),
         resource_id: '',
         resource_type_id: '',
+        adult_count: 2,
+        child_count: 2,
         customer: {
             id: '',
             first_name: '',
@@ -447,12 +364,22 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
         })
     }
 
+    function handleTypeChange(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>): void {
+        const resourceType = props.resourceTypes.find(item => item.id === event.target.value);
+        setState(prev => {
+            return {
+                ...prev,
+                selectedResourceType: resourceType ? resourceType : null,
+            };
+        });
+    }
+
     return (
         <Dialog open={props.open ? true : false} maxWidth='md' fullWidth>
             <DialogTitle id="form-dialog-title">{state.reservation.id ? <Trans i18nKey='ReservationEditorModal.titleEdit' /> : <Trans i18nKey='ReservationEditorModal.titleCreate' />}</DialogTitle>
             <DialogContent>
                 <Grid container spacing={1}>
-                    <Grid size={{ xs: 6 }}>
+                    <Grid size={{ xs: 12, md: 6 }}>
                         <Grid container spacing={1} sx={{ mt: 1, border: 1, p: 1, borderRadius: 1 }}>
                             <Grid size={{ xs: 12 }} sx={{ pl: 1, backgroundColor: 'primary.light', borderRadius: 1 }}>
                                 <Typography variant='overline'><Trans i18nKey='ReservationEditorModal.when' /></Typography>
@@ -471,6 +398,14 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
                             <Grid size={{ xs: 12 }} sx={{ pl: 1, backgroundColor: 'primary.light', borderRadius: 1 }}>
                                 <Typography variant='overline'><Trans i18nKey='ReservationEditorModal.what' /></Typography>
                             </Grid>
+                            <Grid size={{ xs: 12 }}>
+                                {/*<Typography variant='button'>{i18next.t('ReservationEditorModal.resourceType') + ': ' + state.selectedResourceType?.name}</Typography>*/}
+                                <TextField disabled={state.reservation.resource_id !== ''} name="resource_type_id" value={state.selectedResourceType?.id} label={i18next.t('ReservationEditorModal.resourceType')}
+                                    onChange={handleTypeChange} select fullWidth size='small'>
+                                    {props.resourceTypes.map(item => { return <option key={item.id} value={item.id}>{item.name}</option> })}
+                                </TextField>
+                            </Grid>
+
                             <Grid size={{ xs: 12 }} sx={{ border: 1, borderRadius: 1, p: 0.5, m: 0, borderColor: 'disabledBackground' }}>
                                 <Stack direction="row" spacing={1} sx={{ justifyContent: "flex-end", alignItems: "center" }}>
                                     <Typography variant='body1' color='textDisabled'>{state.reservation.resource_id ? state.reservation?.resource?.name : ''}</Typography>
@@ -499,17 +434,17 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
                                 <TextField name="customer.email" fullWidth label={i18next.t('Customer.email')} size='small'
                                     value={(state.reservation.customer as Customer).email} onChange={handleReservationChange} variant="outlined" />
                             </Grid>
-                            <Grid size={{ xs: 12 }}>
+                            <Grid size={{ xs: 6 }}>
                                 <TextField name="customer.phone" fullWidth label={i18next.t('Customer.phone')} size='small'
                                     value={(state.reservation.customer as Customer).phone} onChange={handleReservationChange} variant="outlined" />
                             </Grid>
-                            <Grid size={{ xs: 4 }}>
+                            <Grid size={{ xs: 6 }}>
                                 <TextField name="customer.zipcode" fullWidth label={i18next.t('Customer.zipcode')} size='small'
                                     value={(state.reservation.customer as Customer).zipcode} onChange={handleReservationChange} variant="outlined" />
                             </Grid>
                         </Grid>
                     </Grid>
-                    <Grid size={{ xs: 6 }}>
+                    <Grid size={{ xs: 12, md: 6 }}>
                         <Grid container spacing={1} sx={{ mt: 1, border: 1, p: 1, borderRadius: 1 }}>
                             <Grid size={{ xs: 12 }} sx={{ m: 0, p: 0, pl: 1, backgroundColor: 'primary.light', borderRadius: 1 }}>
                                 <Typography variant='overline' ><Trans i18nKey='ReservationEditorModal.invoice' /></Typography>
@@ -526,24 +461,26 @@ const ReservationEditorModal = (props: ReservationEditorModalProps) => {
                                         <AddIcon fontSize='small' />
                                         <Trans i18nKey='Buttons.addItem' />
                                     </Button>
-
                                 </Stack>
                             </Grid>
 
                             <InvoiceDetails onRemoveLineItem={handleRemoveLineItem} onEditLineItem={(data) => setEditLineItem(data)}
-                                invoice={state.reservation.invoice} />
+                                invoice={state.reservation.invoice} canEdit={true} />
 
                             <Grid size={{ xs: 12 }} sx={{ m: 0, p: 0, pl: 1, backgroundColor: 'primary.light', borderRadius: 1 }}>
                                 <Typography variant='overline' ><Trans i18nKey='ReservationEditorModal.payment' /></Typography>
                             </Grid>
                             <Button variant='contained' color='info' size='small' onClick={handleMakePayment}><Trans i18nKey='Buttons.makePayment' /></Button>
 
-                            {state.reservation.invoice?.amount_remaining !== 0 &&
-                                <Grid size={{ xs: 12 }} sx={{ m: 0, p: 0 }}>
+                            <Grid size={{ xs: 12 }} sx={{ m: 0, p: 0 }}>
+                                {parseInt(state?.reservation?.invoice?.amount_remaining.toString() ?? '0') === 0 ?
+                                    <Alert severity="success" variant='filled' sx={{ py: 0 }}>{i18next.t('ReservationEditorModal.amountRemaining')} :{" "}
+                                        {numberToPriceString(state.reservation.invoice?.amount_remaining)}</Alert>
+                                    :
                                     <Alert severity="warning" variant='filled' sx={{ py: 0 }}>{i18next.t('ReservationEditorModal.amountRemaining')} :{" "}
                                         {numberToPriceString(state.reservation.invoice?.amount_remaining)}</Alert>
-                                </Grid>
-                            }
+                                }
+                            </Grid>
                         </Grid>
 
                     </Grid>

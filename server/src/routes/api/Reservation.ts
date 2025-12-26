@@ -4,7 +4,7 @@ import { StatusCodes } from 'http-status-codes';
 import { authenticateJWT } from '../../tools/JwtTool'
 const router = Router();
 import db from '../../db';
-import { PaymentHistory, Reservation, Invoice } from '../../types/Reservation';
+import { Reservation } from '../../types/Reservation';
 import * as ScheduleManager from '../../service/ScheduleManager'
 import { PoolClient } from 'pg';
 import { equalDateTime } from '../../tools/CompareHelper';

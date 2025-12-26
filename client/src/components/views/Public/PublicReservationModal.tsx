@@ -1,33 +1,27 @@
-import { Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, Grid2, IconButton, TextField, Tooltip, Typography } from '@mui/material';
-import i18next from 'i18next';
-import React, { useCallback, useRef, useState } from 'react';
-import request from '../../../helpers/myAxios';
-
-import moment from 'moment';
-import { useEffect } from 'react';
-import { Trans } from 'react-i18next';
-import { Customer, ReservationSession } from '../../../types/Reservation';
-import { Resource } from '../../../types/Resource';
-import { useNotify } from '../../hooks/NotifyProvider';
-
+import CloseIcon from '@mui/icons-material/Close';
+import InfoIcon from '@mui/icons-material/Info';
+import { Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, Divider, FormControlLabel, Grid2, IconButton, List, ListItem, Stack, TextField, Tooltip, Typography } from '@mui/material';
 import {
     EmbeddedCheckout,
     EmbeddedCheckoutProvider
 } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
-import { CampField } from '../../../types/CampField';
-import useCountDownTimer from '../../hooks/useCountDownTimer';
-import { getElectricityIcon, getSewersIcon, getWaterIcon } from './CampField/CampFieldServiceIcon';
-
-import CloseIcon from '@mui/icons-material/Close';
+import i18next from 'i18next';
+import moment from 'moment';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Trans } from 'react-i18next';
 import Markdown from 'react-markdown';
-import { formatPrice } from '../../../helpers/ResourceConverter';
-import { Info } from '../../../types/Info';
-import { replacePlaceholders } from '../../../helpers/DocumentEditor';
-
-import InfoIcon from '@mui/icons-material/Info';
-
 import { CreditCard, PaymentForm } from 'react-square-web-payments-sdk';
+import { replacePlaceholders } from '../../../helpers/DocumentEditor';
+import request from '../../../helpers/myAxios';
+import { CampField } from '../../../types/CampField';
+import { Info } from '../../../types/Info';
+import { Customer, ReservationSession } from '../../../types/Reservation';
+import { Resource } from '../../../types/Resource';
+import { useNotify } from '../../hooks/NotifyProvider';
+import useCountDownTimer from '../../hooks/useCountDownTimer';
+import InvoiceDetails from '../../InvoiceDetails';
+import { getElectricityIcon, getSewersIcon, getWaterIcon } from './CampField/CampFieldServiceIcon';
 
 
 export interface CheckoutFormProps {
@@ -47,18 +41,40 @@ const SquareCheckoutForm = (props: CheckoutFormProps) => {
         });
 
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
+    }, []);
 
-    return <PaymentForm
-        applicationId={squareInfo?.applicationId}
-        cardTokenizeResponseReceived={async (token, verifiedBuyer) => {
-            console.log('token:', token);
-            console.log('verifiedBuyer:', verifiedBuyer);
-        }}
-        locationId={squareInfo?.locationId}
-    >
-        <CreditCard />
-    </PaymentForm>
+    return <Grid2 size={{ xs: 12 }} sx={{ p: 1, m: 0, }}>
+        <Box sx={{ border: 1, p: 1, m: 0, borderRadius: 1, borderColor: 'grey.400', mb: 2 }}>
+            <InvoiceDetails canEdit={false} invoice={props.reservationSession?.invoice} previewMode={false} />
+        </Box>
+
+        <PaymentForm
+            applicationId={squareInfo?.applicationId}
+            cardTokenizeResponseReceived={async (squareToken, squareVerifiedBuyer) => {
+
+                return request().post('/api/public/pay', {
+                    reservationSessionId: props.reservationSession?.id, customer: props.customer, squareToken, squareVerifiedBuyer
+                }).then((res) => {
+
+                    const redirectUrl = window.location.origin + "/completed?reservation_session_id=" + props.reservationSession?.id;
+                    window.location.href = redirectUrl;
+
+                }).catch((err) => {
+                    throw err;
+                });
+            }}
+            locationId={squareInfo?.locationId}>
+            <CreditCard buttonProps={{
+                css: {
+                    backgroundColor: '#1976d2',
+                    color: '#fff',
+                    fontSize: '16px',
+                    borderRadius: '6px',
+                    padding: '12px',
+                },
+            }} />
+        </PaymentForm>
+    </Grid2>
 }
 
 const StripeCheckoutForm = (props: CheckoutFormProps) => {
@@ -109,20 +125,43 @@ interface CustomerFormProps {
 
 const CustomerForm = (props: CustomerFormProps) => {
 
-    return (
-        <Grid2 size={{ xs: 12 }} sx={{ border: 1, p: 1, borderRadius: 1 }}>
-            <Typography variant='h6' sx={{ borderBottom: 1 }}>{i18next.t('PublicReservation.customerInfo')}</Typography>
-            <TextField /*defaultValue='dafdsa'*/ id="first_name" inputRef={props.firstNameInput} label={i18next.t('PublicReservation.firstName')} variant="outlined" sx={{ mt: 1 }} size='small' fullWidth required />
-            <TextField /*defaultValue='dafdsa'*/ id="last_name" inputRef={props.lastNameInput} label={i18next.t('PublicReservation.lastName')} variant="outlined" sx={{ mt: 1 }} size='small' fullWidth required />
-            <TextField /*defaultValue='1234567891'*/ id="phone" inputRef={props.phoneInput} label={i18next.t('PublicReservation.phone')} variant="outlined" sx={{ mt: 1 }} size='small' fullWidth required />
-            <TextField /*defaultValue='dafdsa@dasd.ca'*/ id="email" inputRef={props.emailInput} label={i18next.t('PublicReservation.email')} variant="outlined" sx={{ mt: 1 }} size='small' fullWidth required />
-        </Grid2>
-    )
+    let firtName = '';
+    let lastName = '';
+    let phone = '';
+    let email = '';
+    if (import.meta.env.DEV) {
+        // Development / debug mode
+        firtName = 'John';
+        lastName = 'Doe';
+        phone = '123-456-7890';
+        email = 'john.doe@example.com';
+    }
+
+    return <Grid2 size={{ xs: 12 }} sx={{ border: 1, p: 1, m: 0, borderRadius: 1, borderColor: 'grey.400' }}>
+
+        <List dense sx={{ width: '100%' }}>
+            <ListItem disableGutters sx={{ pt: 0 }}>
+                <Typography variant='h6'>{i18next.t('PublicReservation.customerInfo')}</Typography>
+            </ListItem>
+            <ListItem disableGutters >
+                <TextField defaultValue={firtName} id="first_name" inputRef={props.firstNameInput} label={i18next.t('PublicReservation.firstName')} variant="outlined" size='small' fullWidth required />
+            </ListItem>
+            <ListItem disableGutters >
+                <TextField defaultValue={lastName} id="last_name" inputRef={props.lastNameInput} label={i18next.t('PublicReservation.lastName')} variant="outlined" size='small' fullWidth required />
+            </ListItem>
+            <ListItem disableGutters >
+                <TextField defaultValue={phone} id="phone" inputRef={props.phoneInput} label={i18next.t('PublicReservation.phone')} variant="outlined" size='small' fullWidth required />
+            </ListItem>
+            <ListItem disableGutters >
+                <TextField defaultValue={email} id="email" inputRef={props.emailInput} label={i18next.t('PublicReservation.email')} variant="outlined" size='small' fullWidth required />
+            </ListItem>
+        </List>
+    </Grid2>
 }
 
 interface DetailsFormProps {
-    reservationSession: ReservationSession | null
-    info: Info
+    reservationSession: ReservationSession | null,
+    info: Info,
 }
 
 const DetailsForm = (props: DetailsFormProps) => {
@@ -134,7 +173,6 @@ const DetailsForm = (props: DetailsFormProps) => {
     const sleepCount = moment(props.reservationSession?.end_date).diff(moment(props.reservationSession?.start_date), 'days') + 1;
 
     const warnings: any[] = [];
-
     if (props.reservationSession?.pricing_model) {
         if (props.reservationSession?.pricing_model.require_weekend_pair_booking) {
             warnings.push(
@@ -153,47 +191,86 @@ const DetailsForm = (props: DetailsFormProps) => {
                 </Tooltip>);
         }
     }
-    const priceDetails: any[] = [];
-    let totalPrice = 0;
-
-    priceDetails.push(<Box sx={{ pt: 1, width: '100%', borderBottom: 1 }} />);
-    for (const lineItem of props.reservationSession?.line_items ?? []) {
-        if (lineItem.description == "Journalier/Daily") {
-            totalPrice += lineItem.amount_excluding_tax;
-            priceDetails.push(
-                <Typography variant='body1' sx={{ pt: 1 }}>
-                    {i18next.t('PublicReservation.unitPrice') + " : " + lineItem.quantity + " x " + formatPrice(lineItem.unit_amount_excluding_tax) + "$"}
-                </Typography>);
-        }
-        else if (lineItem.description == "Fin de semaine/Weekend") {
-            totalPrice += lineItem.amount_excluding_tax;
-            priceDetails.push(
-                <Typography variant='body1' sx={{ pt: 1 }}>
-                    {i18next.t('PublicReservation.weekendPrice') + " : " + lineItem.quantity + " x " + formatPrice(lineItem.unit_amount_excluding_tax) + "$"}
-                </Typography>);
-        }
-
-    }
-    priceDetails.push(<Box sx={{ pt: 1, width: '100%', borderBottom: 1 }} />);
 
     return (
-        <Grid2 size={{ xs: 12 }} sx={{ border: 1, p: 1, borderRadius: 1 }}>
-            <Typography variant='h6' sx={{ borderBottom: 1 }}>{i18next.t('PublicReservation.reservationDetails')}</Typography>
-            <Typography variant='body1' sx={{ pt: 1 }}>{i18next.t('PublicReservation.resourceName') + " : " + campField?.name}</Typography>
-            <Typography variant='body1' sx={{ pt: 1 }}>{i18next.t(props.info.reservationType === 'campingField' ? 'PublicReservation.arrivalDate' : 'PublicReservation.startDate') + " : " + startDate}</Typography>
-            <Typography variant='body1' sx={{ pt: 1 }}>{i18next.t(props.info.reservationType === 'campingField' ? 'PublicReservation.leavingDate' : 'PublicReservation.endDate') + " : " + endDate}</Typography>
-            <Typography variant='body1' sx={{ pt: 1 }}>{i18next.t(props.info.reservationType === 'campingField' ? 'PublicReservation.sleepCount' : 'PublicReservation.dayCount') + " : " + sleepCount}
-                {warnings}
-            </Typography>
+        <Grid2 size={{ xs: 12 }} sx={{ border: 1, p: 1, m: 0, borderRadius: 1, borderColor: 'grey.400' }}>
+            <List dense sx={{ width: '100%' }}>
+                <ListItem disableGutters sx={{ pt: 0 }}>
+                    <Typography variant='h6'>{i18next.t('PublicReservation.reservationDetails')}</Typography>
+                </ListItem>
 
-            {props.info.reservationType === 'campingField' && [
-                <Typography display='inline' variant='body1' sx={{ pt: 1 }}>{i18next.t('PublicReservation.services') + " : "}</Typography>,
-                getElectricityIcon(campField),
-                getWaterIcon(campField),
-                getSewersIcon(campField)
-            ]}
-            {priceDetails}
-            <Typography variant='body1' sx={{ pt: 1 }}>{i18next.t('PublicReservation.totalPrice') + " : " + formatPrice(totalPrice) + "$ +Taxes"}</Typography>
+                <Divider sx={{ mb: 2 }} />
+                <ListItem disableGutters sx={{ px: 1 }}>
+                    <Stack direction="row" spacing={0} sx={{ width: '100%', justifyContent: "flex-end", alignItems: "center" }}>
+                        <Typography variant='button' sx={{ fontWeight: 'bold' }}>{i18next.t('PublicReservation.resourceName') + " : "}</Typography>
+                        <Box sx={{ flexGrow: 1 }} />
+                        <Typography variant='body1'>{campField?.name}</Typography>
+                    </Stack>
+                </ListItem>
+
+                <ListItem disableGutters sx={{ px: 1 }}>
+                    <Stack direction="row" spacing={0} sx={{ width: '100%', justifyContent: "flex-end", alignItems: "center" }}>
+                        <Typography variant='button' sx={{ fontWeight: 'bold' }}>{i18next.t(props.info.reservationType === 'campingField' ? 'PublicReservation.arrivalDate' : 'PublicReservation.startDate') + " : "}</Typography>
+                        <Box sx={{ flexGrow: 1 }} />
+                        <Typography variant='body1' sx={{}}>{startDate}</Typography>
+                    </Stack>
+                </ListItem>
+
+                <ListItem disableGutters sx={{ px: 1 }}>
+                    <Stack direction="row" spacing={0} sx={{ width: '100%', justifyContent: "flex-end", alignItems: "center" }}>
+                        <Typography variant='button' sx={{ fontWeight: 'bold' }}>{i18next.t(props.info.reservationType === 'campingField' ? 'PublicReservation.leavingDate' : 'PublicReservation.endDate') + " : "}</Typography>
+                        <Box sx={{ flexGrow: 1 }} />
+                        <Typography variant='body1' sx={{}}>{endDate}</Typography>
+                    </Stack>
+                </ListItem>
+
+
+                {props.info.reservationType === 'campingField' &&
+                    <ListItem disableGutters sx={{ px: 1 }}>
+                        <Stack direction="row" spacing={0} sx={{ width: '100%', justifyContent: "flex-end", alignItems: "center" }}>
+                            <Typography variant='button' sx={{ fontWeight: 'bold' }}>{i18next.t('PublicReservation.adultCount') + " :"}</Typography>
+                            <Box sx={{ flexGrow: 1 }} />
+                            <Typography variant='body1' sx={{}}>{props.reservationSession?.adult_count}</Typography>
+                        </Stack>
+                    </ListItem>
+                }
+                {props.info.reservationType === 'campingField' &&
+                    <ListItem disableGutters sx={{ px: 1 }}>
+                        <Stack direction="row" spacing={0} sx={{ width: '100%', justifyContent: "flex-end", alignItems: "center" }}>
+                            <Typography variant='button' sx={{ fontWeight: 'bold' }}>{i18next.t('PublicReservation.childCount') + " :"}</Typography>
+                            <Box sx={{ flexGrow: 1 }} />
+                            <Typography variant='body1' sx={{}}>{props.reservationSession?.child_count}</Typography>
+                        </Stack>
+                    </ListItem>
+                }
+
+
+                <ListItem disableGutters sx={{ px: 1 }}>
+                    <Stack direction="row" spacing={0} sx={{ width: '100%', justifyContent: "flex-end", alignItems: "center" }}>
+                        <Typography variant='button' sx={{ fontWeight: 'bold' }}>{i18next.t(props.info.reservationType === 'campingField' ? 'PublicReservation.sleepCount' : 'PublicReservation.dayCount') + " :"}</Typography>
+                        <Box sx={{ flexGrow: 1 }} />
+                        <Typography variant='body1' sx={{}}>{sleepCount}</Typography>
+                        {warnings}
+                    </Stack>
+                </ListItem>
+
+
+                {props.info.reservationType === 'campingField' && [
+                    <ListItem disableGutters sx={{ px: 1 }}>
+                        <Stack direction="row" spacing={0} sx={{ width: '100%', justifyContent: "flex-end", alignItems: "center" }}>
+                            <Typography display='inline' variant='button' sx={{ fontWeight: 'bold' }}>{i18next.t('PublicReservation.services') + " : "}</Typography>
+                            <Box sx={{ flexGrow: 1 }} />
+                            {getElectricityIcon(campField)}
+                            {getWaterIcon(campField)}
+                            {getSewersIcon(campField)}
+                        </Stack>
+                    </ListItem>
+                ]}
+
+                <Divider sx={{ mt: 2 }} />
+            </List>
+
+            <InvoiceDetails canEdit={false} invoice={props.reservationSession?.invoice} previewMode={true} />
         </Grid2>
     )
 };
@@ -239,7 +316,7 @@ const PublicReservationModal = (props: PublicReservationModalProps) => {
     };
 
     const validatePhone = (phone: string) => {
-        const regex = /^(1-)?\d{3}-\d{3}-\d{4}$|^1?\d{10,11}$/;
+        const regex = /^(1-)?\d{3}-\d{3}-\d{4}$|^1?\d{10, 11}$/;
         //const regex = /^(\+?1)?[-. ]?\(?([0-9]{3})\)?[-. ]?([0-9]{3})[-. ]?([0-9]{4})$/;
         return regex.test(phone);
     };

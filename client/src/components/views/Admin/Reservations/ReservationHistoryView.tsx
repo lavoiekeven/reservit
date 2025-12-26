@@ -51,7 +51,7 @@ function ReservationHistoryView(props: ReservationHistoryView) {
 
     const handleSearch = () => {
         if (props.selectedResourceType) {
-            let params: any = { resource_type_id: props.selectedResourceType.id };
+            const params: any = { resource_type_id: props.selectedResourceType.id };
             params.creation_date = {
                 $lte: moment(arrivalDate).startOf('d').format('YYYY-MM-DD HH:mm:ss'),
                 $gte: moment(arrivalDate).subtract(200, 'd').format('YYYY-MM-DD 23:00:00')

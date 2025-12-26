@@ -80,6 +80,8 @@ export default function PublicReservation(props: { info: Info }) {
     const [showMap, setShowMap] = React.useState<boolean>(false);
     const [arrivalDate, setArrivalDate] = React.useState<Date>(new Date());
     const [serviceType, setServiceType] = React.useState<'service2' | 'service3'>('service3');
+    const [adultCount, setAdultCount] = React.useState<number>(2);
+    const [childCount, setChildCount] = React.useState<number>(2);
 
     const [rvType, setRvType] = React.useState<'rvTypeTent' | 'rvTypeTentTrailer' | 'rvTypeTrailer' | 'rvTypeCampingCar' | 'rvTypeFifthwheel'>('rvTypeTrailer');
     const [rvLength, setRvLength] = React.useState(8);
@@ -144,7 +146,7 @@ export default function PublicReservation(props: { info: Info }) {
             notify.error(i18next.t('PublicReservation.msgMustSelectSleepCount'));
         }
         else {
-            const params = { type: 'campingField', arrivalDate, serviceType, sleepCount, rvType, rvLength };
+            const params = { type: 'campingField', arrivalDate, serviceType, sleepCount, rvType, rvLength, adultCount, childCount, language: i18next.language };
 
             request().get('/api/public', { params }).then((res) => {
                 if (res.data.length === 0)
@@ -169,6 +171,8 @@ export default function PublicReservation(props: { info: Info }) {
             rvLength,
             resourceId: campField.id,
             pricingModelId: campField.schedule_pricing_model_id,
+            adultCount,
+            childCount,
             language: i18next.language
         };
 
@@ -243,23 +247,24 @@ export default function PublicReservation(props: { info: Info }) {
                 overflowY: 'auto',
             }}>
                 <Grid container spacing={1} sx={{ border: 1, p: 2, borderRadius: 1, backgroundColor: '#FFFFFFDD', borderColor: '#CCCCCC' }}>
-                    <Grid size={{ xs: 12, sm: 7, md: 5 }}>
+                    <Grid size={{ xs: 6, sm: 6, md: 3 }}>
                         <DatePicker label={i18next.t('PublicReservation.arrivalDate')} slotProps={{ textField: { size: 'small', fullWidth: true } }}
                             format='YYYY-MM-DD' onChange={(newValue: any) => setArrivalDate(newValue.toDate())} value={moment(arrivalDate)} />
                     </Grid>
-                    <Grid size={{ xs: 12, sm: 5, md: 3 }}>
+                    <Grid size={{ xs: 6, sm: 6, md: 3 }}>
                         <TextField id="outlined-basic" label={i18next.t('PublicReservation.sleepCount')} variant="outlined" size='small' type='number'
                             fullWidth onChange={(event: any) => setSleepCount(event.target.value)} onBlur={handleSleepCountBlur} value={sleepCount} />
                     </Grid>
-                    <Grid size={{ xs: 12, md: 4 }}>
-                        <TextField id="services" select label={i18next.t('PublicReservation.services')} value={serviceType}
-                            slotProps={{ select: { native: true, }, }} size='small' fullWidth onChange={(e: any) => setServiceType(e.target.value)}>
-                            <option value='service3'>{i18next.t('PublicReservation.service3')}</option>
-                            <option value='service2'>{i18next.t('PublicReservation.service2')}</option>
-                            <option value='service1'>{i18next.t('PublicReservation.service1')}</option>
-                        </TextField>
+                    <Grid size={{ xs: 6, sm: 6, md: 3 }}>
+                        <TextField id="outlined-basic" label={i18next.t('PublicReservation.adultCount')} variant="outlined" size='small' type='number'
+                            fullWidth onChange={(event: any) => setAdultCount(event.target.value)} onBlur={handleSleepCountBlur} value={adultCount} />
                     </Grid>
-                    <Grid size={{ xs: 12, md: 3 }}>
+                    <Grid size={{ xs: 6, sm: 6, md: 3 }}>
+                        <TextField id="outlined-basic" label={i18next.t('PublicReservation.childCount')} variant="outlined" size='small' type='number'
+                            fullWidth onChange={(event: any) => setChildCount(event.target.value)} onBlur={handleSleepCountBlur} value={childCount} />
+                    </Grid>
+
+                    <Grid size={{ xs: 6, md: 3 }}>
                         <TextField id="rvType" select label={i18next.t('PublicReservation.rvType')} value={rvType}
                             slotProps={{ select: { native: true, }, }} size='small' fullWidth onChange={(e: any) => setRvType(e.target.value)}>
                             <option value='rvTypeTrailer'>{i18next.t('PublicReservation.rvTypeTrailer')}</option>
@@ -269,13 +274,21 @@ export default function PublicReservation(props: { info: Info }) {
                             <option value='rvTypeTent'>{i18next.t('PublicReservation.rvTypeTent')}</option>
                         </TextField>
                     </Grid>
-                    <Grid size={{ xs: 12, md: 5, xl: 3 }}>
+                    <Grid size={{ xs: 6, md: 3, xl: 3 }}>
                         <TextField disabled={rvType === 'rvTypeTent'} id="rvLength" select label={i18next.t('PublicReservation.rvLength')} value={rvLength}
                             slotProps={{ select: { native: true, }, }} size='small' fullWidth onChange={(e: any) => setRvLength(e.target.value)}>
                             {rvSizes.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
                         </TextField>
                     </Grid>
-                    <Grid size={{ xs: 12, md: 4, xl: 6 }}>
+                    <Grid size={{ xs: 12, md: 6 }}>
+                        <TextField id="services" select label={i18next.t('PublicReservation.services')} value={serviceType}
+                            slotProps={{ select: { native: true, }, }} size='small' fullWidth onChange={(e: any) => setServiceType(e.target.value)}>
+                            <option value='service3'>{i18next.t('PublicReservation.service3')}</option>
+                            <option value='service2'>{i18next.t('PublicReservation.service2')}</option>
+                            <option value='service1'>{i18next.t('PublicReservation.service1')}</option>
+                        </TextField>
+                    </Grid>
+                    <Grid size={{ xs: 12 }}>
                         <Box sx={{ textAlign: 'right', width: "100%" }}>
                             <Button variant="contained" onClick={handleSearch}>
                                 <SearchIcon />

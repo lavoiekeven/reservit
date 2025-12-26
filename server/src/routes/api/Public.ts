@@ -1,22 +1,23 @@
-import { Policy } from './../../types/PricingModel.d';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
-
-import configs from '../../config';
 import moment from 'moment';
 import { PoolClient } from 'pg';
+import configs from '../../config';
 import db from '../../db';
-import { createInvoice } from '../../tools/InvoiceCreator';
+import * as ScheduleManager from '../../service/ScheduleManager';
+import { applyPaymentToInvoice, createInvoice } from '../../tools/InvoiceCreator';
 import logger from '../../tools/Logger';
 import { PricingModel } from '../../types/PricingModel';
-import { ReservationSession, Reservation, ReservationAvailableResource } from '../../types/Reservation';
+import { Payment, Reservation, ReservationAvailableResource, ReservationSession } from '../../types/Reservation';
 
 const requestIp = require('request-ip');
 
+import * as mySquare from '../../service/SquareManager';
 import * as myStripe from '../../service/StripeManager';
 import { getElectricityAmp } from '../../tools/ResourceHelper';
 import { CampField } from '../../types/CampField';
 import { Resource, ResourceType } from '../../types/Resource';
+import { bigIntToNumber } from '../../tools/Serializer';
 
 const router = Router();
 
@@ -125,7 +126,6 @@ const handleBaseReservation = async (req: Request, res: Response) => {
 
             let campField = await resourceToReservationAvailableResource(resource, schedule.pricing_model_id, client);
 
-
             // Ensure reservation is available
             let reservationSessions = await db.reservationSessions.find({
                 resource_id: resource.id,
@@ -153,7 +153,7 @@ const handleBaseReservation = async (req: Request, res: Response) => {
 };
 
 const handleCampFieldReservation = async (req: Request, res: Response) => {
-    const { arrivalDate, rvLength, rvLengthType, rvType, serviceType, sleepCount, type } = req.query;
+    const { arrivalDate, rvLength, rvLengthType, rvType, serviceType, sleepCount, type, adultCount, childCount } = req.query;
 
     if (type != 'campingField')
         res.sendStatus(StatusCodes.BAD_REQUEST);
@@ -268,7 +268,7 @@ router.get('/', async (req: Request, res: Response) => {
 });
 
 router.post('/lock:id(*)', async (req: Request, res: Response) => {
-    let { resourceId, pricingModelId, dayCount, language } = req.body;
+    let { resourceId, pricingModelId, dayCount, language, adultCount, childCount } = req.body;
 
     const startDate = moment(req.body.startDate as string).startOf('day').toDate();
     const endDate = moment(req.body.startDate as string).subtract(1, 'days').endOf('day').add(parseInt(dayCount as string), 'days').toDate();
@@ -321,7 +321,9 @@ router.post('/lock:id(*)', async (req: Request, res: Response) => {
                 end_date: endDate,
                 pricing_model_id: pricingModelId,
                 language: language || 'fr',
-                search_params: req.body
+                search_params: req.body,
+                adult_count: adultCount || 0,
+                child_count: childCount || 0
             };
 
             let newReservationSession = await db.reservationSessions.insert(reservationSession, client);
@@ -332,9 +334,19 @@ router.post('/lock:id(*)', async (req: Request, res: Response) => {
             var quantity = moment(reservationSession.end_date).diff(moment(reservationSession.start_date), 'days');
             quantity++;
 
-            //newReservationSession.line_items = createLineItems(pricingModel, reservationSession.start_date, quantity);
             newReservationSession.pricing_model = pricingModel;
 
+            newReservationSession.invoice = createInvoice({
+                pricingModel,
+                startDate: reservationSession.start_date,
+                quantity,
+                adultCount: reservationSession.adult_count,
+                childCount: reservationSession.child_count,
+            });
+            newReservationSession.invoice.status = 'draft';
+            newReservationSession.invoice = await db.invoices.insert(newReservationSession.invoice, client);
+
+            await db.reservationSessions.update({ invoice_id: newReservationSession.invoice.id }, { id: newReservationSession.id }, client);
 
             res.status(StatusCodes.OK).json(newReservationSession);
         }
@@ -411,6 +423,76 @@ router.post('/checkout', async (req: Request, res: Response) => {
         await db.reservationSessions.update(reservationSession, { id: reservationSession.id }, client);
 
         res.send({ clientSecret: session.client_secret });
+
+        await client.query('COMMIT');
+    } catch (err: any) {
+        logger.error(err);
+
+        await client.query('ROLLBACK');
+        res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+    }
+    finally {
+        if (client)
+            client.release();
+    }
+});
+
+router.post('/pay', async (req: Request, res: Response) => {
+
+    const { squareToken, squareVerifiedBuyer, customer, reservationSessionId } = req.body;
+
+
+    let client: null | PoolClient = null;
+    try {
+        client = await db.getConnection();
+        await client.query('BEGIN');
+
+        let reservationSession: ReservationSession = await db.reservationSessions.findOne({ id: reservationSessionId }, client);
+        let invoice = await db.invoices.findOne({ id: reservationSession.invoice_id }, client);
+
+        let paymentRes: any = await mySquare.createPayment(reservationSession.id, invoice.id, squareToken.token, invoice.amount_remaining);
+        paymentRes = bigIntToNumber(paymentRes);
+        invoice = applyPaymentToInvoice(invoice, paymentRes.payment?.amountMoney?.amount ? paymentRes.payment.amountMoney.amount : 0);
+
+        let payment: Payment = {
+            invoice_id: invoice.id,
+            payment_source: 'square',
+            payment_amount: paymentRes.payment?.amountMoney?.amount ? Number(paymentRes.payment.amountMoney.amount) : 0,
+            payment_type: 'payment',
+            transaction_id: paymentRes.payment?.id,
+            provider_payment_info: paymentRes
+        };
+        await db.payments.insert(payment, client);
+        await db.invoices.update(invoice, { id: invoice.id }, client);
+
+        let resource = await db.resources.findOne({ id: reservationSession.resource_id }, client);
+
+        let reservation: Reservation = {
+            ref: reservationSession.ref,
+            reservation_session_id: reservationSession.id,
+            resource_id: reservationSession.resource_id,
+            resource_type_id: resource.resource_type_id,
+            customer: reservationSession.customer,
+            card_ids: [],
+            note: '',
+            status: 'ordered',
+            start_date: reservationSession.start_date,
+            end_date: reservationSession.end_date,
+            language: reservationSession.language || 'fr',
+            invoice_id: invoice.id,
+            adult_count: reservationSession.adult_count,
+            child_count: reservationSession.child_count,
+            search_params: reservationSession.search_params
+        }
+
+        if (reservationSession.approved_policy)
+            reservation.approved_policy = reservationSession.approved_policy;
+
+        await ScheduleManager.addReservationToSchedule(reservation, client);
+
+        reservation.invoice = invoice;
+
+        res.send({});
 
         await client.query('COMMIT');
     } catch (err: any) {

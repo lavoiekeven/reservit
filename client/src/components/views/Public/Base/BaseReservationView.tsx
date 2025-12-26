@@ -40,7 +40,6 @@ export default function PublicReservation(props: { info: Info }) {
     const [results, setResults] = React.useState<ReservationAvailableResource[]>([]);
     const [viewResource, setViewResource] = React.useState<ReservationAvailableResource | null>(null);
 
-
     const getMinimumDayCount = () => {
         return 1;
     };
@@ -77,7 +76,7 @@ export default function PublicReservation(props: { info: Info }) {
             notify.error(i18next.t('PublicReservation.msgMustSelectSleepCount'));
         }
         else {
-            let params = { resourceTypeId: resourceType?.id, startDate, dayCount };
+            const params = { resourceTypeId: resourceType?.id, startDate, dayCount };
 
             request().get('/api/public', { params }).then((res) => {
                 if (res.data.length === 0)
@@ -95,7 +94,7 @@ export default function PublicReservation(props: { info: Info }) {
     }
     const handleLock = (reservationAvailableResource: ReservationAvailableResource) => {
         setViewResource(null);
-        let body = {
+        const body = {
             startDate,
             dayCount,
             resourceId: reservationAvailableResource.id,

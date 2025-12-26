@@ -1,19 +1,15 @@
+import { Email, Phone } from "@mui/icons-material";
+import { Box, Button, Container, Grid2 as Grid, Paper, Typography } from '@mui/material';
 import i18next from 'i18next';
+import moment from 'moment';
 import React, { useEffect } from 'react';
-
-import { Box, Button, Container, Grid2, Hidden, Paper, Typography } from '@mui/material';
+import { Link, useSearchParams } from 'react-router-dom';
 import request from '../../../helpers/myAxios';
+import { Info } from '../../../types/Info';
+import { Reservation } from '../../../types/Reservation';
 import { useNotify } from '../../hooks/NotifyProvider';
 
-import { Reservation } from '../../../types/Reservation';
-
-import { Email, Phone } from "@mui/icons-material";
-import moment from 'moment';
-import { Link, useSearchParams } from 'react-router-dom';
-import { Info } from '../../../types/Info';
-
-
-export default function PublicReservation(props: { info: Info | null }) {
+export default function PublicReservationCompletedView(props: { info: Info }) {
 
     const [reservation, setReservation] = React.useState<Reservation | null>(null);
 
@@ -38,25 +34,34 @@ export default function PublicReservation(props: { info: Info | null }) {
 
     return (
         <Box sx={{
-            position: 'absolute',
+            /*position: 'absolute',*/
             width: '100%',
             height: '100%',
-            /*backgroundImage: `url(${background})`,
+            backgroundImage: `url('/api/images/${props?.info?.reservationBackgroundImageUid}')`,
             backgroundPosition: 'center',
             backgroundSize: 'cover',
-            backgroundRepeat: 'no-repeat'*/
+            backgroundRepeat: 'no-repeat',
+            backgroundAttachment: "fixed"
         }}>
-            <Grid2 container>
-                <Grid2 size={{ xs: 12, md: 2, lg: 2 }} sx={{ maxWidth: 300 }} justifyContent="center" alignItems="center">
-                    {props.info?.companyWebsite && <Link to={props.info?.companyWebsite}>
-                        <img style={{ margin: '20px', height: '100px' }} src={'/api/images/' + props.info?.companyLogoImageUid} alt="CampingDomaineLavoie" />
-                    </Link>}
-                </Grid2>
-                <Grid2 display="flex" justifyContent="center" alignItems="center" size={{ xs: 12, md: 10, lg: 8 }}>
-                    <Typography alignContent={'center'} variant='h4' sx={{ display: { xs: 'inline-flex', md: 'none' }, mt: 0 }}>{i18next.t('PublicReservation.title')}</Typography>
-                    <Typography alignContent={'center'} variant='h1' sx={{ display: { xs: 'none', md: 'inline-flex' }, mt: 0 }}>{i18next.t('PublicReservation.title')}</Typography>
-                </Grid2>
-            </Grid2>
+            <Grid container>
+                <Grid size={{ xs: 2, lg: 2 }} sx={{ maxWidth: { xs: 150, md: 300 } }} justifyContent="center" alignItems="center">
+                    <Link to={props?.info?.companyWebsite}>
+                        <img style={{ marginTop: '20px', marginLeft: '20px', height: '100px' }} src={'/api/images/' + props?.info?.companyLogoImageUid} alt="CampingDomaineLavoie" />
+                    </Link>
+                </Grid>
+                <Grid display="flex" justifyContent="center" alignItems="center" size={{ xs: 10, lg: 8 }}>
+                    <Typography alignContent={'center'} variant='h4' sx={{
+                        display: { xs: 'inline-flex', md: 'none' }, mt: 0, WebkitTextStroke: "1px #CCCCCC", fontWeight: "bold"
+                    }}>
+                        {i18next.t('PublicReservation.title')}
+                    </Typography>
+                    <Typography alignContent={'center'} variant='h1' sx={{
+                        display: { xs: 'none', md: 'inline-flex' }, mt: 0, WebkitTextStroke: "1px #CCCCCC", fontWeight: "bold"
+                    }}>
+                        {i18next.t('PublicReservation.title')}
+                    </Typography>
+                </Grid>
+            </Grid>
 
             <Box sx={{
                 position: 'absolute',

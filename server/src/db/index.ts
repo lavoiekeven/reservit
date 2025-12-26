@@ -1,8 +1,7 @@
-import { Invoice, PaymentHistory, Reservation, ReservationSession } from '../types/Reservation';
+import { Invoice, Payment, Reservation, ReservationSession } from '../types/Reservation';
 import Pool from 'pg-pool';
 import { PoolClient } from 'pg';
 import config from '../config'
-import log from '../tools/Logger';
 import * as database from './database'
 import { GenericDbModel } from './GenericDbModel';
 import { User } from '../types/User';
@@ -39,7 +38,7 @@ export default {
     reloadConfigs: () => database.reloadConfigs(),
     getConnection: getConnection,
     reservations: new GenericDbModel<Reservation>('reservation'),
-    reservationPaymentHistory: new GenericDbModel<PaymentHistory>('reservation_payment_history'),
+    payments: new GenericDbModel<Payment>('payment'),
     reservationSessions: new GenericDbModel<ReservationSession>('reservation_session'),
     users: new GenericDbModel<User>('user'),
     cards: new GenericDbModel<Card>('card'),

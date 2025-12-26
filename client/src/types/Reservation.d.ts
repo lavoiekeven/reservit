@@ -1,11 +1,12 @@
+import { PaymentHistory } from './Reservation.d';
 import { Policy, PricingModel } from "./PricingModel";
 import { Resource } from "./Resource";
 import { Schedule } from "./ScheduleAvailability";
 
-export type InvoiceStatus = "unpaid" | "paid" | "partially_paid" | "partially_refunded" | "refunded";
-export type PaymentType = "payment" | "refund";
+export type InvoiceStatus = "draft" | "unpaid" | "paid" | "partially_paid" | "partially_refunded" | "refunded";
+export type PaymentType = "payment" | "refund" | "preauthorized";
 export type ReservationStatus = 'planning' | 'ordered' | 'in_use' | 'completed' | 'canceled';
-export type PaymentSource = 'stripe' | 'cash' | 'credit_card' | 'debit_card' | 'paypal' | 'interac' | 'cheque' | 'transfer' | 'other';
+export type PaymentSource = 'square' | 'stripe' | 'cash' | 'credit_card' | 'debit_card' | 'paypal' | 'interac' | 'cheque' | 'transfer' | 'other';
 
 export interface Customer { // Remplacer par Contact
     id?: string,
@@ -58,18 +59,19 @@ export interface Invoice {
     hosted_invoice_url?: string,
     customer?: Customer,
     creation_date?: Date,
-    PaymentHistories?: PaymentHistory[]
+    payments?: Payment[]
 }
 
-export interface PaymentHistory {
+export interface Payment {
     id?: string,
     invoice_id: string,
     reservation_id?: string,
     payment_source: PaymentSource,
     payment_amount: number,
-    payment_type: number,
+    payment_type: PaymentType,
     transaction_id?: string,
-    creation_date?: Date
+    creation_date?: Date,
+    provider_payment_info?: Square.Payment
 }
 
 export interface Reservation extends Schedule {
@@ -91,7 +93,9 @@ export interface Reservation extends Schedule {
     approved_policy?: string,
     language?: string,
     search_params?: any,
-    reminder_sent?: boolean
+    reminder_sent?: boolean,
+    adult_count?: number,
+    child_count?: number
 }
 
 export interface ReservationSession extends Schedule {
@@ -106,11 +110,15 @@ export interface ReservationSession extends Schedule {
     stripe_session_id?: string,
     expiration_date: Date,
     creation_date?: Date,
+    invoice_id?: string,
+    invoice?: Invoice,
     policy?: Policy,
     approved_policy?: string,
     language?: string,
     search_params?: any,
-    line_items?: LineItem[]
+    line_items?: LineItem[],
+    adult_count?: number,
+    child_count?: number
 }
 
 export interface ReservationAvailableResource extends Resource {

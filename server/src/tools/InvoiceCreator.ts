@@ -47,8 +47,8 @@ export const createInvoice = (params: {
 
     if (workingDayCount) {
         lineItems.push({
-            description: "Journalier/Daily",
-            amount_excluding_tax: new Decimal(workingDayCount).mul(pricingModel!.default_unit_price).toNumber(),
+            description: "Day",
+            amount_excluding_tax: new Decimal(workingDayCount).mul(pricingModel!.default_unit_price).trunc().toNumber(),
             unit_amount_excluding_tax: pricingModel.default_unit_price,
             quantity: workingDayCount,
             taxable: true
@@ -58,8 +58,8 @@ export const createInvoice = (params: {
     if (weekendCount) {
         price_without_fee = price_without_fee.add(new Decimal(weekendCount).mul(pricingModel.weekend_price));
         lineItems.push({
-            description: "Fin de semaine/Weekend",
-            amount_excluding_tax: new Decimal(weekendCount).mul(pricingModel.weekend_price).toNumber(),
+            description: "Weekend",
+            amount_excluding_tax: new Decimal(weekendCount).mul(pricingModel.weekend_price).trunc().toNumber(),
             unit_amount_excluding_tax: pricingModel.weekend_price,
             quantity: weekendCount,
             taxable: true
@@ -67,10 +67,10 @@ export const createInvoice = (params: {
     }
 
     if (params.adultCount && pricingModel.included_adult_count !== undefined && pricingModel.additional_adult_price !== undefined && params.adultCount > pricingModel.included_adult_count) {
-        const price = new Decimal(params.adultCount - pricingModel.included_adult_count).mul(pricingModel!.additional_adult_price).mul(quantity).toNumber();
+        const price = new Decimal(params.adultCount - pricingModel.included_adult_count).mul(pricingModel!.additional_adult_price).mul(quantity).trunc().toNumber();
 
         lineItems.push({
-            description: "Adultes supplémentaires/Additional Adults",
+            description: "Additional adults",
             amount_excluding_tax: price,
             unit_amount_excluding_tax: price,
             quantity: 1,
@@ -79,9 +79,9 @@ export const createInvoice = (params: {
     }
 
     if (params.childCount && pricingModel.included_child_count !== undefined && pricingModel.additional_child_price !== undefined && params.childCount > pricingModel.included_child_count) {
-        const price = new Decimal(params.childCount - pricingModel.included_child_count).mul(pricingModel!.additional_child_price).mul(quantity).toNumber();
+        const price = new Decimal(params.childCount - pricingModel.included_child_count).mul(pricingModel!.additional_child_price).mul(quantity).trunc().toNumber();
         lineItems.push({
-            description: "Enfants supplémentaires/Additional Children",
+            description: "Additional children",
             amount_excluding_tax: price,
             unit_amount_excluding_tax: price,
             quantity: 1,
@@ -94,7 +94,7 @@ export const createInvoice = (params: {
 
     if (pricingModel.custom_fees) {
         for (let customFee of pricingModel.custom_fees) {
-            let unit_amount = customFee.fixed_price ? customFee.fixed_price : price_without_fee.mul(customFee.ratio_price).floor().toNumber();
+            let unit_amount = customFee.fixed_price ? customFee.fixed_price : price_without_fee.mul(customFee.ratio_price).trunc().toNumber();
 
             lineItems.push({
                 description: customFee.name,
@@ -119,7 +119,7 @@ export const createInvoice = (params: {
         else if (taxe.fixed_price)
             tax = new Decimal(taxe.fixed_price);
 
-        taxes.push({ taxe, amount: tax.toNumber() });
+        taxes.push({ taxe, amount: tax.trunc().toNumber() });
         tax_amount = tax_amount.add(tax);
     }
 
@@ -132,10 +132,10 @@ export const createInvoice = (params: {
         reservation_id: params.reservationId,
         discount: 0,
         amount_paid: 0,
-        amount_remaining: amount_remaining.toNumber(),
-        total_excluding_tax: total_excluding_tax.toNumber(),
-        total: total.toNumber(),
-        tax: tax_amount.toNumber(),
+        amount_remaining: amount_remaining.trunc().toNumber(),
+        total_excluding_tax: total_excluding_tax.trunc().toNumber(),
+        total: total.trunc().toNumber(),
+        tax: tax_amount.trunc().toNumber(),
         taxes,
         status,
         line_items: lineItems
@@ -162,7 +162,7 @@ export const updateInvoice = (invoice: Invoice): Invoice => {
         else if (taxe.fixed_price)
             tax = new Decimal(taxe.fixed_price);
 
-        taxes.push({ taxe, amount: tax.toNumber() });
+        taxes.push({ taxe, amount: tax.trunc().toNumber() });
         tax_amount = tax_amount.add(tax);
     }
 
@@ -171,11 +171,22 @@ export const updateInvoice = (invoice: Invoice): Invoice => {
 
     const newInvoice = { ...invoice };
 
-    newInvoice.total_excluding_tax = total_excluding_tax.toNumber();
-    newInvoice.tax = tax_amount.toNumber();
+    newInvoice.total_excluding_tax = total_excluding_tax.trunc().toNumber();
+    newInvoice.tax = tax_amount.trunc().toNumber();
     newInvoice.taxes = taxes;
-    newInvoice.total = total.toNumber();
-    newInvoice.amount_remaining = amount_remaining.toNumber();
+    newInvoice.total = total.trunc().toNumber();
+    newInvoice.amount_remaining = amount_remaining.trunc().toNumber();
 
+    return newInvoice;
+}
+
+export const applyPaymentToInvoice = (invoice: Invoice, paidAmount: number): Invoice => {
+    const newInvoice = { ...invoice };
+    newInvoice.amount_paid = new Decimal(invoice.amount_paid).add(new Decimal(paidAmount)).trunc().toNumber();
+    newInvoice.amount_remaining = new Decimal(newInvoice.total).sub(new Decimal(newInvoice.amount_paid)).trunc().toNumber();
+    if (newInvoice.amount_remaining <= 0)
+        newInvoice.status = "paid";
+    else
+        newInvoice.status = "partially_paid";
     return newInvoice;
 }

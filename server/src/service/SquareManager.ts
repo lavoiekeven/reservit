@@ -1,6 +1,41 @@
+import { SquareClient, SquareEnvironment } from "square";
+//import { Client } from "square/legacy";
+import configs from "../config";
+import logger from "../tools/Logger";
+/*EAAAlx4r3Jcai76CYsb_An0W7WKEkcqXYIudDH2zrW9mz4doZGp7QN8frYBPUtG8
+sandbox-sq0idb-S45msD8zeBRhLDgVh4Kdug*/
 
+let client: SquareClient | null = null;
+let loadedAccessToken = '';
 
-const { paymentsApi } = new Client({
-    accessToken: process.env.SQUARE_ACCESS_TOKEN,
-    environment: 'sandbox'
-});
+const checkConfigs = async () => {
+    try {
+        if (configs.fromDb.payment.square.accessToken != loadedAccessToken) {
+            client = new SquareClient({
+                environment: SquareEnvironment.Sandbox,
+                token: configs.fromDb.payment.square.accessToken,
+                logging: { logger }
+            });
+            loadedAccessToken = configs.fromDb.payment.square.accessToken;
+        }
+    } catch (error) {
+        logger.error("Square initialization failed: ", error);
+    }
+}
+checkConfigs();
+
+export const createPayment = async (paymentRequestId: string, invoiceId: string, cardToken: string, amount: number) => {
+    checkConfigs();
+
+    return await client.payments.create({
+        sourceId: cardToken,
+        idempotencyKey: paymentRequestId,
+        amountMoney: {
+            amount: BigInt(Math.round(amount)),
+            currency: "CAD",
+        },
+        autocomplete: true,
+        referenceId: invoiceId,
+        note: "Payment to " + configs.fromDb.company.name,
+    });
+}

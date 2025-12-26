@@ -182,6 +182,8 @@ export const validateDatabase = async () => {
     await addColumnIfNotExists(client, "reservation", "search_params", "JSON");
     await addColumnIfNotExists(client, "reservation", "reminder_sent", "BOOLEAN NOT NULL DEFAULT false");
     await addColumnIfNotExists(client, "reservation", "invoice_id", "TEXT");
+    await addColumnIfNotExists(client, "reservation", "adult_count", "NUMERIC DEFAULT 0");
+    await addColumnIfNotExists(client, "reservation", "child_count", "NUMERIC DEFAULT 0");
 
     await dropColumn(client, "reservation", "line_items");
     await dropColumn(client, "reservation", "invoice");
@@ -191,19 +193,21 @@ export const validateDatabase = async () => {
     await dropColumn(client, "reservation", "payment_status");
     await dropColumn(client, "reservation", "payment_mode");
 
-    // TABLE payment_history
+    // TABLE payment
     await client.query(`DROP TABLE IF EXISTS ${schemaName}.reservation_payment_history CASCADE;`);
+    await client.query(`DROP TABLE IF EXISTS ${schemaName}.payment_history CASCADE;`);
 
     await client.query(
-      `CREATE TABLE IF NOT EXISTS ${schemaName}.payment_history (
+      `CREATE TABLE IF NOT EXISTS ${schemaName}.payment (
       id TEXT DEFAULT uuid_generate_v4() PRIMARY KEY,
       invoice_id TEXT,
       reservation_id TEXT,
       payment_source TEXT NOT NULL,
       payment_amount NUMERIC NOT NULL,
-      payment_type SMALLINT NOT NULL,
+      payment_type TEXT NOT NULL,
       transaction_id TEXT,
-      creation_date TIMESTAMP WITH TIME ZONE DEFAULT now())`
+      creation_date TIMESTAMP WITH TIME ZONE DEFAULT now(),
+      provider_payment_info JSONB)`
     );
 
     // TABLE reservation_session
@@ -225,7 +229,9 @@ export const validateDatabase = async () => {
     await addColumnIfNotExists(client, "reservation_session", "approved_policy", "TEXT");
     await addColumnIfNotExists(client, "reservation_session", "language", "TEXT");
     await addColumnIfNotExists(client, "reservation_session", "search_params", "JSON");
-    await addColumnIfNotExists(client, "reservation_session", "invoice_id", "JSON");
+    await addColumnIfNotExists(client, "reservation_session", "invoice_id", "TEXT");
+    await addColumnIfNotExists(client, "reservation_session", "adult_count", "NUMERIC DEFAULT 0");
+    await addColumnIfNotExists(client, "reservation_session", "child_count", "NUMERIC DEFAULT 0");
 
     // TABLE PricingModel
     await client.query(

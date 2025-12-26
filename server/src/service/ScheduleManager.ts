@@ -162,7 +162,7 @@ const addEventToScheduleAvailabilities = async (schedules: ScheduleAvailability[
         await db.scheduleAvailabilities.insert(newSchedule, client);
 }
 
-export const addReservationToSchedule = async (reservation: Reservation, client: PoolClient): Promise<boolean> => {
+export const addReservationToSchedule = async (reservation: Reservation, client: PoolClient): Promise<Reservation | null> => {
 
     try {
         let oldSchedules = await db.scheduleAvailabilities.find({
@@ -204,13 +204,13 @@ export const addReservationToSchedule = async (reservation: Reservation, client:
                 await addEventToScheduleAvailabilities(afterSchedules, reservation, client);
         }
 
-        await db.reservations.insert(reservation, client);
+        const newReservation = await db.reservations.insert(reservation, client);
 
-        return true;
+        return newReservation;
     } catch (err) {
         logger.error(err);
     }
-    return false;
+    return null;
 }
 
 export const removeReservationFromSchedule = async (reservation: Reservation, client: PoolClient): Promise<boolean> => {

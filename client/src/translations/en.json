@@ -345,6 +345,8 @@
         "reservations": "Reservations"
     },
     "PublicReservation": {
+        "additionalAdultPrice": "Additional Adult(s)",
+        "additionalChildPrice": "Additional Child(ren)",
         "adultCount": "Number of adults",
         "allTypes": "All",
         "arrivalDate": "Arrival Date",
