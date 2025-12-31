@@ -17,15 +17,10 @@ export const replaceNewReservationPlaceholders = (sourceText: string, reservatio
     let newText = sourceText;
 
     let msg = "";
-    if (reservations.length === 0)
-        msg = "Il n'y a pas de nouvelles réservations dans les 24 dernières heures";
-    else {
-        msg = "Nouvelles réservations dans les 24 dernières heures:\n";
-        for (const reservation of reservations) {
-            var dayCount = moment(reservation.end_date).diff(moment(reservation.start_date), 'days');
-            dayCount++;
-            msg += `    * Nom: ${reservation.customer.first_name} ${reservation.customer.last_name}, Email: ${reservation.customer.email}, Date: ${moment(reservation.start_date).format("YYYY-MM-DD")}, Nombre de jours: ${dayCount}\n`;
-        }
+    for (const reservation of reservations) {
+        var dayCount = moment(reservation.end_date).diff(moment(reservation.start_date), 'days');
+        dayCount++;
+        msg += `    * Name/Nom: ${reservation.customer.first_name} ${reservation.customer.last_name}, Email: ${reservation.customer.email}, Date: ${moment(reservation.start_date).format("YYYY-MM-DD")}, Nbr/Qty: ${dayCount}\n`;
     }
 
     newText = newText.replaceAll('[new_reservations]', msg);
@@ -63,8 +58,10 @@ export const replacePlaceholders = (sourceText: string, data: {
     newText = newText.replaceAll('[reservation_start_date]', startDate);
     newText = newText.replaceAll('[reservation_end_date]', endDate);
 
-    newText = newText.replaceAll('[invoice_number]', data.reservation?.invoice?.number ?? '');
-    newText = newText.replaceAll('[invoice_url]', data.reservation?.invoice?.hosted_invoice_url ?? '');
+    newText = newText.replaceAll('[invoice_number]', data.reservation?.invoice?.short_id?.toString() ?? '');
+
+    let invoiceUrl = configs.fromDb.reservation.baseUrl.replace(/\/+$/, '') + '/invoices?invoiceId=' + (data.reservation?.invoice?.id ?? '');
+    newText = newText.replaceAll('[invoice_url]', invoiceUrl);
 
     newText = newText.replaceAll('[resource_name]', data.resource?.name ?? '');
     newText = newText.replaceAll('[resource_note]', data.resource?.description ?? '');

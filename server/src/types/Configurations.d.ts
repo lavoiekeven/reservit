@@ -21,6 +21,7 @@ export interface Configurations {
     fromDb: {
         reservation:
         {
+            baseUrl: string,
             reservationType: 'campingField' /*| 'baseReservation'*/,
             backgroundImageUid: string,
             infoMessage: string
@@ -32,6 +33,12 @@ export interface Configurations {
             website: string,
             phone: string,
             logoImageUid: string
+            address1: string,
+            address2: string,
+            city: string,
+            state: string,
+            zipcode: string,
+            country: string,
         },
         campsite:
         {

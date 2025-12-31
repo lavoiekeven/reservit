@@ -24,12 +24,12 @@ const checkConfigs = async () => {
 }
 checkConfigs();
 
-export const createPayment = async (paymentRequestId: string, invoiceId: string, cardToken: string, amount: number) => {
+export const createPayment = async (paymentId: string, invoiceId: string, cardToken: string, amount: number) => {
     checkConfigs();
 
     return await client.payments.create({
         sourceId: cardToken,
-        idempotencyKey: paymentRequestId,
+        idempotencyKey: paymentId,
         amountMoney: {
             amount: BigInt(Math.round(amount)),
             currency: "CAD",
@@ -37,5 +37,19 @@ export const createPayment = async (paymentRequestId: string, invoiceId: string,
         autocomplete: true,
         referenceId: invoiceId,
         note: "Payment to " + configs.fromDb.company.name,
+    });
+}
+
+
+export const refundPayment = async (paymentId: string, amount: number) => {
+    checkConfigs();
+
+    return await client.refunds.refundPayment({
+        paymentId: paymentId,
+        idempotencyKey: paymentId,
+        amountMoney: {
+            amount: BigInt(Math.round(amount)),
+            currency: "CAD",
+        },
     });
 }

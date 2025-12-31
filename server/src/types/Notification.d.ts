@@ -13,5 +13,9 @@ export interface Notification {
     content_html: string
     cc_emails: string[],
     to_emails: string[],
-    reminder_delay_days?: number
+    reminder_delay_days?: number,
+    send_sms?: boolean,
+    sms_content?: string,
+    sms_to_numbers?: string[],
+    sms_cc_numbers?: string[],
 }

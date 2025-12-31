@@ -1,16 +1,13 @@
+import DeleteIcon from '@mui/icons-material/Delete';
 import { Autocomplete, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, MenuItem, TextField, Typography } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import i18next from 'i18next';
-import React, { useState } from 'react';
-import request from '../../../../helpers/myAxios';
-
-import DeleteIcon from '@mui/icons-material/Delete';
-import { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Trans } from 'react-i18next';
 import { v4 as uuidv4 } from 'uuid';
+import request from '../../../../helpers/myAxios';
 import { DataModel, ResourceType } from '../../../../types/Resource';
 import { useNotify } from '../../../hooks/NotifyProvider';
-
 export const UNIT_TYPE = ["mm", "cm", "m", "in", "ft"];
 export const DATA_TYPE = ["boolean", "string", "number", "length", "surface", "volume", "combobox", "combobox_multiple"];
 
@@ -84,7 +81,7 @@ const ResourceTypeEditorModal = (props: ResourceTypeEditorModalProps) => {
     }
 
     const handleRemoveDataAttribute = (uuid: string) => {
-        let newFormData = { ...formData }
+        const newFormData = { ...formData }
         newFormData.data_models = newFormData.data_models.filter(item => item.uuid != uuid);
         setFormData(newFormData);
     }
@@ -97,7 +94,7 @@ const ResourceTypeEditorModal = (props: ResourceTypeEditorModalProps) => {
         if (formData.id)
             resourceToPost.id = formData.id;
 
-        let newErrors: string[] = [];
+        const newErrors: string[] = [];
         if (!formData.name)
             newErrors.push('name');
 
@@ -112,7 +109,7 @@ const ResourceTypeEditorModal = (props: ResourceTypeEditorModalProps) => {
         }
 
         request().post('/api/resourcetype', resourceToPost).then((res) => {
-            let createdResource = resourceToPost;
+            const createdResource = resourceToPost;
             if (!createdResource.id) {
                 createdResource.id = res.data.id;
             }
@@ -139,7 +136,7 @@ const ResourceTypeEditorModal = (props: ResourceTypeEditorModalProps) => {
         setFormData(newFormData);
     }
 
-    const handleDataChange = (uuid: String, attribute: string, value: string) => {
+    const handleDataChange = (uuid: string, attribute: string, value: string) => {
         const newFormData: IFormData = { ...formData };
         newFormData.data_models.forEach((item: DataModel) => {
             if (item.uuid === uuid) {

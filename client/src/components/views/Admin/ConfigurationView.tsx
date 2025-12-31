@@ -67,6 +67,7 @@ const ConfigurationView = () => {
     const emptyConfigs: Configurations = {
         reservation:
         {
+            baseUrl: '',
             reservationType: 'baseReservation' as ReservationType, // Default value
             backgroundImageUid: '',
             infoMessage: ''
@@ -77,7 +78,13 @@ const ConfigurationView = () => {
             email: '',
             website: '',
             phone: '',
-            logoImageUid: ''
+            logoImageUid: '',
+            address1: '',
+            address2: '',
+            city: '',
+            state: '',
+            zipcode: '',
+            country: '',
         },
         campsite:
         {
@@ -129,10 +136,15 @@ const ConfigurationView = () => {
 
     useEffect(() => {
         request().get('/api/configuration', {}).then((res) => {
+            if (res.data.reservation.baseUrl === undefined)
+                res.data.reservation.baseUrl = window.location.origin;
             setConfig(res.data);
         }).catch((err) => {
-            if (err.response && err.response.status === 404)
-                setConfig(emptyConfigs);
+            if (err.response && err.response.status === 404) {
+
+                const emptyConfigsWithBaseUrl = { ...emptyConfigs, reservation: { ...emptyConfigs.reservation, baseUrl: window.location.origin } };
+                setConfig(emptyConfigsWithBaseUrl);
+            }
             else
                 notify.error(i18next.t('ObjectDialogs.msgNoObjectFound'));
         });
@@ -305,17 +317,34 @@ const ConfigurationView = () => {
                         <Card>
                             <CardHeader title={i18next.t("ConfigurationView.company")} sx={{ backgroundColor: 'primary.light' }} />
                             <CardContent>
-                                <TextField key={'name'} fullWidth label={i18next.t(`ConfigurationView.companyFields.name`)} value={config.company.name}
-                                    onChange={(e) => handleChange('company', 'name', e.target.value)} margin="dense" />
+                                <Grid container spacing={2}>
+                                    <Grid size={{ xs: 12, md: 6 }}>
+                                        <TextField key={'name'} fullWidth label={i18next.t(`ConfigurationView.companyFields.name`)} value={config.company.name}
+                                            onChange={(e) => handleChange('company', 'name', e.target.value)} margin="dense" />
 
-                                <TextField key={'email'} fullWidth label={i18next.t(`ConfigurationView.companyFields.email`)} value={config.company.email}
-                                    onChange={(e) => handleChange('company', 'email', e.target.value)} margin="dense" />
+                                        <TextField key={'email'} fullWidth label={i18next.t(`ConfigurationView.companyFields.email`)} value={config.company.email}
+                                            onChange={(e) => handleChange('company', 'email', e.target.value)} margin="dense" />
 
-                                <TextField key={'website'} fullWidth label={i18next.t(`ConfigurationView.companyFields.website`)} value={config.company.website}
-                                    onChange={(e) => handleChange('company', 'website', e.target.value)} margin="dense" />
-
-                                <TextField key={'phone'} fullWidth label={i18next.t(`ConfigurationView.companyFields.phone`)} value={config.company.phone}
-                                    onChange={(e) => handleChange('company', 'phone', e.target.value)} margin="dense" />
+                                        <TextField key={'website'} fullWidth label={i18next.t(`ConfigurationView.companyFields.website`)} value={config.company.website}
+                                            onChange={(e) => handleChange('company', 'website', e.target.value)} margin="dense" />
+                                        <TextField key={'phone'} fullWidth label={i18next.t(`ConfigurationView.companyFields.phone`)} value={config.company.phone}
+                                            onChange={(e) => handleChange('company', 'phone', e.target.value)} margin="dense" />
+                                    </Grid>
+                                    <Grid size={{ xs: 12, md: 6 }}>
+                                        <TextField key={'address1'} fullWidth label={i18next.t(`ConfigurationView.companyFields.address1`)} value={config.company.address1}
+                                            onChange={(e) => handleChange('company', 'address1', e.target.value)} margin="dense" />
+                                        <TextField key={'address2'} fullWidth label={i18next.t(`ConfigurationView.companyFields.address2`)} value={config.company.address2}
+                                            onChange={(e) => handleChange('company', 'address2', e.target.value)} margin="dense" />
+                                        <TextField key={'city'} fullWidth label={i18next.t(`ConfigurationView.companyFields.city`)} value={config.company.city}
+                                            onChange={(e) => handleChange('company', 'city', e.target.value)} margin="dense" />
+                                        <TextField key={'state'} fullWidth label={i18next.t(`ConfigurationView.companyFields.state`)} value={config.company.state}
+                                            onChange={(e) => handleChange('company', 'state', e.target.value)} margin="dense" />
+                                        <TextField key={'zipcode'} fullWidth label={i18next.t(`ConfigurationView.companyFields.zipcode`)} value={config.company.zipcode}
+                                            onChange={(e) => handleChange('company', 'zipcode', e.target.value)} margin="dense" />
+                                        <TextField key={'country'} fullWidth label={i18next.t(`ConfigurationView.companyFields.country`)} value={config.company.country}
+                                            onChange={(e) => handleChange('company', 'country', e.target.value)} margin="dense" />
+                                    </Grid>
+                                </Grid>
                             </CardContent>
                         </Card>
                     </Grid>
@@ -324,13 +353,17 @@ const ConfigurationView = () => {
                         <Card>
                             <CardHeader title={i18next.t("ConfigurationView.style")} sx={{ backgroundColor: 'primary.light' }} />
                             <CardContent>
-                                {UploadImageComponent(logoPreview, config.company.logoImageUid,
-                                    i18next.t("ConfigurationView.logo"), i18next.t("ConfigurationView.uploadLogo"),
-                                    (e) => handleImageChange(e, 'logo'), () => handleImageDelete('logo'))}
-
-                                {UploadImageComponent(backgroundImagePreview, config.reservation.backgroundImageUid,
-                                    i18next.t("ConfigurationView.backgroundImage"), i18next.t("ConfigurationView.uploadBackgroundImage"),
-                                    (e) => handleImageChange(e, 'backgroundImage'), () => handleImageDelete('backgroundImage'))}
+                                <Grid container spacing={2}>
+                                    <Grid size={{ xs: 12, md: 6 }}>
+                                        {UploadImageComponent(logoPreview, config.company.logoImageUid,
+                                            i18next.t("ConfigurationView.logo"), i18next.t("ConfigurationView.uploadLogo"),
+                                            (e) => handleImageChange(e, 'logo'), () => handleImageDelete('logo'))}
+                                    </Grid><Grid size={{ xs: 12, md: 6 }}>
+                                        {UploadImageComponent(backgroundImagePreview, config.reservation.backgroundImageUid,
+                                            i18next.t("ConfigurationView.backgroundImage"), i18next.t("ConfigurationView.uploadBackgroundImage"),
+                                            (e) => handleImageChange(e, 'backgroundImage'), () => handleImageDelete('backgroundImage'))}
+                                    </Grid>
+                                </Grid>
                             </CardContent>
                         </Card>
                     </Grid>
@@ -339,6 +372,8 @@ const ConfigurationView = () => {
                         <Card>
                             <CardHeader title={i18next.t("ConfigurationView.reservation")} sx={{ backgroundColor: 'primary.light' }} />
                             <CardContent>
+                                <TextField fullWidth label={i18next.t("ConfigurationView.baseUrl")} value={config.reservation.baseUrl}
+                                    onChange={(e) => handleChange('reservation', 'baseUrl', e.target.value)} margin="dense" />
                                 <TextField fullWidth select label={i18next.t("ConfigurationView.reservationType")} value={config.reservation.reservationType}
                                     onChange={(e) => handleChange('reservation', 'reservationType', e.target.value)}>
                                     {reservationTypes.map((type) => (
@@ -373,7 +408,7 @@ const ConfigurationView = () => {
                         </Card>
                     </Grid>
 
-                    <Grid size={{ xs: 12, md: 12 }}>
+                    <Grid size={{ xs: 12, xl: 6 }}>
                         <Card>
                             <CardHeader title={i18next.t("ConfigurationView.payment")} sx={{ backgroundColor: 'primary.light' }} />
                             <CardContent>
@@ -384,7 +419,7 @@ const ConfigurationView = () => {
                                 </TextField>
                                 {config.payment.platform === 'stripe' &&
                                     <>
-                                        <TextField key={'privateKey'} fullWidth label={i18next.t(`ConfigurationView.stripeFields.privateKey`)} value={config.payment.stripe.privateKey}
+                                        <TextField key={'privateKey'} type="password" fullWidth label={i18next.t(`ConfigurationView.stripeFields.privateKey`)} value={config.payment.stripe.privateKey}
                                             onChange={(e) => handleChange('payment', 'stripe', { ...config.payment.stripe, privateKey: e.target.value })} margin="dense" />
                                         <TextField key={'publicKey'} fullWidth label={i18next.t(`ConfigurationView.stripeFields.publicKey`)} value={config.payment.stripe.publicKey}
                                             onChange={(e) => handleChange('payment', 'stripe', { ...config.payment.stripe, publicKey: e.target.value })} margin="dense" />
@@ -394,7 +429,7 @@ const ConfigurationView = () => {
                                 }
                                 {config.payment.platform === 'square' &&
                                     <>
-                                        <TextField key={'accessToken'} fullWidth label={i18next.t(`ConfigurationView.squareFields.accessToken`)} value={config.payment.square.accessToken}
+                                        <TextField key={'accessToken'} type="password" fullWidth label={i18next.t(`ConfigurationView.squareFields.accessToken`)} value={config.payment.square.accessToken}
                                             onChange={(e) => handleChange('payment', 'square', { ...config.payment.square, accessToken: e.target.value })} margin="dense" />
                                         <TextField key={'applicationId'} fullWidth label={i18next.t(`ConfigurationView.squareFields.applicationId`)} value={config.payment.square.applicationId}
                                             onChange={(e) => handleChange('payment', 'square', { ...config.payment.square, applicationId: e.target.value })} margin="dense" />
@@ -406,11 +441,17 @@ const ConfigurationView = () => {
                         </Card>
                     </Grid>
 
-                    <Grid size={{ xs: 12, md: 12 }}>
+                    <Grid size={{ xs: 12, xl: 6 }}>
                         <Card>
                             <CardHeader title={i18next.t("ConfigurationView.emailSms")} sx={{ backgroundColor: 'primary.light' }} />
                             <CardContent>
-                                <TextField fullWidth select label={i18next.t("ConfigurationView.provider")} value={config.emailSms.platform}
+                                <TextField key={'emailSender'} fullWidth label={i18next.t(`ConfigurationView.emailSender`)} value={config.emailSms.emailSender}
+                                    onChange={(e) => handleChange('emailSms', 'emailSender', e.target.value)} margin="dense" />
+                                <TextField key={'emailSenderName'} fullWidth label={i18next.t(`ConfigurationView.emailSenderName`)} value={config.emailSms.emailSenderName}
+                                    onChange={(e) => handleChange('emailSms', 'emailSenderName', e.target.value)} margin="dense" />
+                                <TextField key={'smsPhoneNumberSender'} fullWidth label={i18next.t(`ConfigurationView.smsPhoneNumberSender`)} value={config.emailSms.smsPhoneNumberSender}
+                                    onChange={(e) => handleChange('emailSms', 'smsPhoneNumberSender', e.target.value)} margin="dense" />
+                                <TextField fullWidth select label={i18next.t("ConfigurationView.provider")} value={config.emailSms.platform} sx={{ my: 1 }}
                                     onChange={(e) => handleChange('emailSms', 'platform', e.target.value)}>
                                     <MenuItem key={'mailjet'} value={'mailjet'}>{i18next.t(`ConfigurationView.mailjet`)}</MenuItem>
                                     <MenuItem key={'smtp2go'} value={'smtp2go'}>{i18next.t(`ConfigurationView.smtp2go`)}</MenuItem>
@@ -419,15 +460,13 @@ const ConfigurationView = () => {
                                     <>
                                         <TextField key={'apiKey'} fullWidth label={i18next.t(`ConfigurationView.mailjetFields.apiKey`)} value={config.emailSms.mailjet.apiKey}
                                             onChange={(e) => handleChange('emailSms', 'mailjet', { ...config.emailSms.mailjet, apiKey: e.target.value })} margin="dense" />
-                                        <TextField key={'secret'} fullWidth label={i18next.t(`ConfigurationView.mailjetFields.secret`)} value={config.emailSms.mailjet.secret}
+                                        <TextField key={'secret'} type="password" fullWidth label={i18next.t(`ConfigurationView.mailjetFields.secret`)} value={config.emailSms.mailjet.secret}
                                             onChange={(e) => handleChange('emailSms', 'mailjet', { ...config.emailSms.mailjet, secret: e.target.value })} margin="dense" />
                                     </>
                                 }
                                 {config.emailSms.platform === 'smtp2go' &&
-                                    <>
-                                        <TextField key={'apiKey'} fullWidth label={i18next.t(`ConfigurationView.smtp2goFields.apiKey`)} value={config.emailSms.smtp2go.apiKey}
-                                            onChange={(e) => handleChange('emailSms', 'smtp2go', { ...config.emailSms.smtp2go, apiKey: e.target.value })} margin="dense" />
-                                    </>
+                                    <TextField key={'apiKey'} type="password" fullWidth label={i18next.t(`ConfigurationView.smtp2goFields.apiKey`)} value={config.emailSms.smtp2go.apiKey}
+                                        onChange={(e) => handleChange('emailSms', 'smtp2go', { ...config.emailSms.smtp2go, apiKey: e.target.value })} margin="dense" />
                                 }
                             </CardContent>
                         </Card>

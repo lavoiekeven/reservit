@@ -8,7 +8,7 @@ import { Trans } from 'react-i18next';
 import { useNotify } from '../../../hooks/NotifyProvider';
 import { Schedule } from '../../../../types/ScheduleAvailability';
 import { CustomFee } from '../../../../types/PricingModel';
-import { formatPrice } from '../../../../helpers/ResourceConverter';
+import { formatPrice } from '../../../../helpers/Tools';
 
 type Props = {
     customFees: CustomFee[],

@@ -7,18 +7,17 @@ FROM node:23.5.0 as builder
 WORKDIR /reservit
 
 COPY ./client ./
-RUN rm -rf ./build
+RUN rm -rf ./dist
 
 RUN npm install --force
 
 RUN npm run build
 
 ####################################################
-# Server
-FROM node:23.5.0
+# Server build
+FROM node:23.5.0 AS server-builder
 
-# Create app directory
-WORKDIR /reservit-build
+WORKDIR /server
 
 COPY ./server ./
 RUN rm -rf ./build
@@ -26,16 +25,20 @@ RUN rm -rf ./build
 RUN npm install --force
 RUN npm run build
 
+####################################################
+# Server
+FROM node:23.5.0
+
 WORKDIR /reservit
 
-RUN cp -R /reservit-build/build/* ./
-RUN cp -R /reservit-build/node_modules ./
-RUN cp -R /reservit-build/src/template ./
-RUN rm -rf /reservit-build
-
-EXPOSE 3000
+# copy server
+COPY --from=server-builder /server/build ./
+COPY --from=server-builder /server/src/html_templates ./html_templates
+COPY --from=server-builder /server/node_modules ./node_modules
 
 # copy client
-COPY --from=builder /reservit/build ./public/
+COPY --from=builder /reservit/dist ./public/
+
+EXPOSE 3000
 
 CMD [ "node", "index.js" ]

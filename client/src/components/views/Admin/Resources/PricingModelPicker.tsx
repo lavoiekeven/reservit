@@ -4,7 +4,6 @@ import { Grid, IconButton, List, ListItem, ListItemText, MenuItem, Paper, TextFi
 import i18next from 'i18next';
 import { useState } from 'react';
 import { PricingModel } from '../../../../types/PricingModel';
-import React from 'react';
 
 type Props = {
     pricingModelIds: string[],
@@ -18,8 +17,8 @@ const PricingModelPicker = (props: Props) => {
 
     const handleAddPricingModel = () => {
         if (selectedPricingModelId !== '') {
-            let newPricingModeldIds = [...props.pricingModelIds];
-            let found = newPricingModeldIds.includes(selectedPricingModelId);
+            const newPricingModeldIds = [...props.pricingModelIds];
+            const found = newPricingModeldIds.includes(selectedPricingModelId);
             if (!found)
                 newPricingModeldIds.push(selectedPricingModelId);
 
@@ -28,7 +27,7 @@ const PricingModelPicker = (props: Props) => {
     }
 
     const handleRemovePrice = (pricingModelId: string) => {
-        let newPrices = props.pricingModelIds.filter((item) => item !== pricingModelId);
+        const newPrices = props.pricingModelIds.filter((item) => item !== pricingModelId);
         props.onChange(newPrices);
     }
 
@@ -41,7 +40,7 @@ const PricingModelPicker = (props: Props) => {
                 {
                     props.pricingModelIds.length ?
                         props.pricingModelIds.map((pricingModelId) => {
-                            let pricingModel = props.pricingModels.find(item => item.id === pricingModelId);
+                            const pricingModel = props.pricingModels.find(item => item.id === pricingModelId);
                             return <ListItem key={pricingModel?.name} secondaryAction={<IconButton edge="end" aria-label="delete" onClick={e => handleRemovePrice(pricingModelId)}><DeleteIcon /></IconButton>}
                                 dense sx={{ border: 1, borderColor: 'grey.500', borderRadius: 1, mb: 1 }}>
                                 <ListItemText primary={pricingModel ? pricingModel.name : i18next.t('PricingModelPicker.NameNotFound')} />

@@ -39,12 +39,14 @@ router.post('/recalculate', authenticateJWT, async (req: Request, res: Response)
 
         if (pricingModel) {
             const invoice = createInvoice({
+
                 pricingModel,
                 startDate: startDate.toDate(),
                 quantity: duration,
                 adultCount,
                 childCount
             });
+
             res.json(invoice);
         }
         else
@@ -59,24 +61,45 @@ router.post('/recalculate', authenticateJWT, async (req: Request, res: Response)
     }
 });
 
-/*router.post('/invoice', authenticateJWT, async (req: Request, res: Response) => {
-    let invoice = req.body.invoice as Invoice;
-    let paymentStatus = req.body.paymentStatus as PaymentStatus;
+router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
+    const { fromDate, toDate } = req.query;
 
     let client: null | PoolClient = null;
     try {
+        client = await db.getConnection();
 
-        if (invoice) {
-            invoice = updateInvoice(invoice, paymentStatus);
-            res.json(invoice);
+        if (req.params.id) {
+            let invoice = await db.invoices.findOne({ id: req.params.id }, client);
+
+            if (invoice)
+                invoice.payments = await db.payments.find({ invoice_id: req.params.id }, { creation_date: 1 }, client);
+
+            return res.json(invoice);
         }
-        else
-            res.status(StatusCodes.NOT_FOUND).json({ error: 'Invoice not found' });
+        else {
+            let params: any = {};
+
+            if (fromDate)
+                params.creation_date = { $gte: moment(fromDate as string).startOf('day').toDate() };
+            if (toDate)
+                params.creation_date = { ...(params.creation_date || {}), $lte: moment(toDate as string).endOf('day').toDate() };
+
+            let invoices = await db.invoices.find(params, { creation_date: 1 }, client);
+
+            for (let invoice of invoices) {
+                invoice.payments = await db.payments.find({ invoice_id: invoice.id }, { creation_date: 1 }, client);
+            }
+
+            res.json(invoices);
+        }
     }
     catch (err: any) {
         logger.error(err);
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+    } finally {
+        if (client)
+            client.release();
     }
-});*/
+});
 
 export default router;

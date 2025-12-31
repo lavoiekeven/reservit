@@ -190,3 +190,15 @@ export const applyPaymentToInvoice = (invoice: Invoice, paidAmount: number): Inv
         newInvoice.status = "partially_paid";
     return newInvoice;
 }
+
+export const applyRefundToInvoice = (invoice: Invoice, refundAmount: number): Invoice => {
+    const newInvoice = { ...invoice };
+    newInvoice.amount_paid = new Decimal(invoice.amount_paid).sub(new Decimal(refundAmount)).trunc().toNumber();
+    newInvoice.amount_remaining = new Decimal(newInvoice.total).sub(new Decimal(newInvoice.amount_paid)).trunc().toNumber();
+
+    if (newInvoice.amount_remaining <= 0)
+        newInvoice.status = "paid";
+    else
+        newInvoice.status = "partially_paid";
+    return newInvoice;
+}

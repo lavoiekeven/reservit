@@ -7,7 +7,7 @@ import moment from 'moment';
 import { useState } from 'react';
 import { Schedule } from '../../../../types/ScheduleAvailability';
 import React from 'react';
-import { formatPrice } from '../../../../helpers/ResourceConverter';
+import { formatPrice } from '../../../../helpers/Tools';
 
 type UnitPriceSchedule = { start_date: Date, end_date: Date, unit_price: number };
 type Props = {

@@ -1,7 +1,9 @@
-import { PricingModel } from './../types/PricingModel.d';
+import { PricingModel } from '../types/PricingModel';
 import { CampField } from '../types/CampField';
 import { Resource, ResourceType } from "../types/Resource";
 import Decimal from 'decimal.js';
+import { PaymentSource } from '../types/Reservation';
+import i18next from 'i18next';
 
 export const formatPrice = (price: number | null | undefined): string => {
     if (price)
@@ -12,7 +14,7 @@ export const formatPrice = (price: number | null | undefined): string => {
 export const numberToPriceString = (price?: number) => {
     if (price)
         return new Decimal(price).div(100).toFixed(2).replace('.', ',') + ' $';
-    return 0;
+    return '0,00 $';
 }
 
 export const calculatePrice = (pricingModel: PricingModel, sleepCount: number): number => {
@@ -61,3 +63,30 @@ export const resourceToCampfield = (resource: Resource, campFieldResourceType: R
     }
 
 }
+
+export const paymentSourceToString = (source: PaymentSource): string => {
+
+    switch (source) {
+        case 'square':
+            return i18next.t('PaymentSource.square');
+        case 'stripe':
+            return i18next.t('PaymentSource.stripe');
+        case 'cash':
+            return i18next.t('PaymentSource.cash');
+        case 'credit_card':
+            return i18next.t('PaymentSource.creditcard');
+        case 'debit_card':
+            return i18next.t('PaymentSource.debitcard');
+        case 'paypal':
+            return i18next.t('PaymentSource.paypal');
+        case 'interac':
+            return i18next.t('PaymentSource.interac');
+        case 'cheque':
+            return i18next.t('PaymentSource.cheque');
+        case 'transfer':
+            return i18next.t('PaymentSource.transfer');
+        default:
+            return i18next.t('PaymentSource.other');
+    }
+}
+

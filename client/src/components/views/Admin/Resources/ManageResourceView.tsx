@@ -21,14 +21,13 @@ import { AgGridReact } from 'ag-grid-react'; // React Data Grid Component
 import { AllCommunityModule, ModuleRegistry } from 'ag-grid-community';
 ModuleRegistry.registerModules([AllCommunityModule]);
 
-
-
-var doit: any;
+let doit: any;
+/*
 
 interface ManageResourceViewProps {
-}
+}*/
 
-function ManageResourceView(props: ManageResourceViewProps) {
+function ManageResourceView(/*props: ManageResourceViewProps*/) {
     const theme = useTheme();
     const notify = useNotify();
     const confirm = useConfirm();
@@ -80,7 +79,7 @@ function ManageResourceView(props: ManageResourceViewProps) {
 
     const handleSearch = () => {
 
-        let params = { ...filter };
+        const params = { ...filter };
 
         for (const key of Object.keys(params)) {
             if (!params[key])
@@ -180,7 +179,7 @@ function ManageResourceView(props: ManageResourceViewProps) {
 
     const getTypeName = (id: string | undefined): string => {
         if (id) {
-            let name = resourceTypes.find(item => item.id === id)?.name;
+            const name = resourceTypes.find(item => item.id === id)?.name;
             return name ?? '';
         }
         return '';
@@ -189,11 +188,11 @@ function ManageResourceView(props: ManageResourceViewProps) {
     const getSpecificationsLabel = (resource: Resource | undefined): string => {
         let label = '';
         if (resource) {
-            let resourceType = resourceTypes.find(item => item.id === resource.resource_type_id);
+            const resourceType = resourceTypes.find(item => item.id === resource.resource_type_id);
 
             if (resourceType) {
                 for (const [key, value] of Object.entries(resource.specs)) {
-                    let translatedKey = resourceType.data_models.find(item => item.uuid === key)?.name;
+                    const translatedKey = resourceType.data_models.find(item => item.uuid === key)?.name;
                     let translatedValue: string = value.value.toString();
                     translatedValue = translatedValue.replace("true", "1");
                     translatedValue = translatedValue.replace("false", "0");
@@ -210,8 +209,8 @@ function ManageResourceView(props: ManageResourceViewProps) {
     const getPricingModelLabel = (ids: string[] | undefined): string => {
         let label = "";
         if (ids) {
-            for (let pricing_model of ids) {
-                let pm = pricingModels.find(item => item.id === pricing_model);
+            for (const pricing_model of ids) {
+                const pm = pricingModels.find(item => item.id === pricing_model);
                 if (pm) {
                     if (label.length)
                         label += ", ";

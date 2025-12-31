@@ -12,6 +12,7 @@ import StatusCodes from 'http-status-codes';
 import BaseRouter from './routes';
 import logger from './tools/Logger';
 import { User } from './types/User';
+import configs from './config';
 
 const fileUpload = require('express-fileupload');
 
@@ -58,7 +59,9 @@ app.use('/', BaseRouter);
 // Client route
 const location = path.join(__dirname + '/public')
 app.use(express.static(location));
-app.get('*', (req, res) => { res.sendFile(path.join(location, '/index.html')); })
+app.get('*', (req, res) => {
+    res.sendFile(path.join(location, '/index.html'));
+})
 
 // Print API errors
 app.use((err: Error, req: Request, res: Response, next: NextFunction) => {

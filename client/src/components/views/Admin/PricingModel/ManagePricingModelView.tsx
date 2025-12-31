@@ -14,7 +14,7 @@ import moment from 'moment';
 import { PricingModel } from '../../../../types/PricingModel';
 import { useConfirm } from '../../../modals/ConfirmModal';
 
-import { formatPrice } from '../../../../helpers/ResourceConverter';
+import { formatPrice } from '../../../../helpers/Tools';
 
 import { AllCommunityModule, ColDef, ModuleRegistry, RowDoubleClickedEvent, SelectionChangedEvent } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react'; // React Data Grid Component

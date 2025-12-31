@@ -1,30 +1,24 @@
-import i18next from 'i18next';
-import React, { FocusEvent, useEffect, useState } from 'react';
-
+import InfoIcon from '@mui/icons-material/Info';
+import MapIcon from '@mui/icons-material/Map';
+import SearchIcon from '@mui/icons-material/Search';
+import WarningIcon from '@mui/icons-material/Warning';
 import { Box, Button, Fab, TextField, Typography } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import { DatePicker } from '@mui/x-date-pickers';
+import i18next from 'i18next';
 import moment from 'moment';
-import request from '../../../../helpers/myAxios';
-import { useNotify } from '../../../hooks/NotifyProvider';
-
-import SearchIcon from '@mui/icons-material/Search';
-import { CampField } from '../../../../types/CampField';
-
+import React, { FocusEvent, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import request from '../../../../helpers/myAxios';
+import { formatPrice } from '../../../../helpers/Tools';
+import { CampField } from '../../../../types/CampField';
 import { ReservationSession } from '../../../../types/Reservation';
+import useAppSettings from '../../../hooks/AppSettingsProvider';
+import { useNotify } from '../../../hooks/NotifyProvider';
 import PublicReservationModal from '../PublicReservationModal';
 import { getElectricityIcon, getSewersIcon, getWaterIcon } from './CampFieldServiceIcon';
-
-import MapIcon from '@mui/icons-material/Map';
 import CampSiteMapModal from './CampSiteMapModal';
-
-import { useTranslation } from 'react-i18next';
-import { formatPrice } from '../../../../helpers/ResourceConverter';
-
-import InfoIcon from '@mui/icons-material/Info';
-import WarningIcon from '@mui/icons-material/Warning';
-import { Info } from '../../../../types/Info';
 
 
 const rvSizes = [{ value: 8, label: "8 pi. (2,4 m)" },
@@ -71,8 +65,9 @@ const rvSizes = [{ value: 8, label: "8 pi. (2,4 m)" },
 { value: 49, label: "49 pi. (14,9 m)" },
 { value: 50, label: "50pi. (15,2 m)" }];
 
-export default function PublicReservation(props: { info: Info }) {
+export default function PublicReservation() {
 
+    const { appSettings } = useAppSettings();
     /*const screenSize = useScreenSize();
     const confirm = useConfirm();*/
     const notify = useNotify();
@@ -121,7 +116,7 @@ export default function PublicReservation(props: { info: Info }) {
 
     const [sleepCount, setSleepCount] = React.useState<number>(getMinimumSleepCount(new Date()));
 
-    useEffect(() => {
+    /*useEffect(() => {
         if ((sleepCount as any) !== '') {
             if (sleepCount < getMinimumSleepCount(arrivalDate)) {
                 setSleepCount(getMinimumSleepCount(arrivalDate));
@@ -130,7 +125,7 @@ export default function PublicReservation(props: { info: Info }) {
 
         setResults([]);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [arrivalDate, sleepCount])
+    }, [arrivalDate, sleepCount])*/
 
     useEffect(() => {
         setResults([]);
@@ -163,6 +158,7 @@ export default function PublicReservation(props: { info: Info }) {
         }
     }
     const handleLock = (campField: CampField) => {
+
         const body = {
             startDate: arrivalDate,
             dayCount: sleepCount,
@@ -210,7 +206,7 @@ export default function PublicReservation(props: { info: Info }) {
             /*position: 'absolute',*/
             width: '100%',
             height: '100%',
-            backgroundImage: `url('/api/images/${props.info.reservationBackgroundImageUid}')`,
+            backgroundImage: `url('/api/images/${appSettings.reservationBackgroundImageUid}')`,
             backgroundPosition: 'center',
             backgroundSize: 'cover',
             backgroundRepeat: 'no-repeat',
@@ -218,8 +214,8 @@ export default function PublicReservation(props: { info: Info }) {
         }}>
             <Grid container>
                 <Grid size={{ xs: 2, lg: 2 }} sx={{ maxWidth: { xs: 150, md: 300 } }} justifyContent="center" alignItems="center">
-                    <Link to={props.info.companyWebsite}>
-                        <img style={{ marginTop: '20px', marginLeft: '20px', height: '100px' }} src={'/api/images/' + props.info.companyLogoImageUid} alt="CampingDomaineLavoie" />
+                    <Link to={appSettings.companyWebsite || '#'}>
+                        <img style={{ marginTop: '20px', marginLeft: '20px', height: '100px' }} src={'/api/images/' + appSettings.companyLogoImageUid} alt="CampingDomaineLavoie" />
                     </Link>
                 </Grid>
                 <Grid display="flex" justifyContent="center" alignItems="center" size={{ xs: 10, lg: 8 }}>
@@ -294,7 +290,7 @@ export default function PublicReservation(props: { info: Info }) {
                                 <SearchIcon />
                             </Button>
 
-                            {props.info.campsiteMapImageUid &&
+                            {appSettings.campsiteMapImageUid &&
                                 <Button variant="contained" color='info' sx={{ ml: 1 }} onClick={e => setShowMap(true)}>
                                     <MapIcon />
                                     {i18next.t('PublicReservation.sitePlan')}
@@ -310,20 +306,20 @@ export default function PublicReservation(props: { info: Info }) {
                         <Typography display={'inline-flex'} variant='subtitle1' sx={{ mt: '2px', minWidth: "200px" }}>{i18next.t('PublicReservation.msgMinimum2Days')}</Typography>
                     </Box>
                 }
-                {props.info.reservationInfoMessage &&
+                {appSettings.reservationInfoMessage &&
                     <Box sx={{ width: "100%", border: 1, px: 1, py: "0.5px", borderRadius: 1, mt: 1, display: 'flex', backgroundColor: '#aed6f1DD', borderColor: '#3498db' }}>
                         <InfoIcon color="info" sx={{ mr: 1, mt: '2px' }} />
-                        <Typography display={'inline-flex'} variant='subtitle1' sx={{ mt: '2px', minWidth: "200px" }}>{props.info.reservationInfoMessage}</Typography>
+                        <Typography display={'inline-flex'} variant='subtitle1' sx={{ mt: '2px', minWidth: "200px" }}>{appSettings.reservationInfoMessage}</Typography>
                     </Box>
                 }
                 {availableCampFields}
             </Box >
-            <CampSiteMapModal open={showMap} imageUid={props.info.campsiteMapImageUid} onAbort={() => { setShowMap(false); }} />
+            <CampSiteMapModal open={showMap} imageUid={appSettings.campsiteMapImageUid} onAbort={() => { setShowMap(false); }} />
             <PublicReservationModal open={reservationSession != null ? true : false} reservationSession={reservationSession}
-                onAbort={() => { setReservationSession(null); }} info={props.info} />
-            {props.info.campsiteLicenceNumber &&
+                onAbort={() => { setReservationSession(null); }} />
+            {appSettings.campsiteLicenceNumber &&
                 <Fab disableRipple={true} disableFocusRipple={true} variant="extended" size="small" sx={{ position: 'absolute', left: '10px', bottom: '10px' }}>
-                    {props.info.campsiteLicenceNumber}
+                    {appSettings.campsiteLicenceNumber}
                 </Fab>
             }
             <Fab variant="extended" size="small" color='info' sx={{

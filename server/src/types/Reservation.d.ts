@@ -4,9 +4,9 @@ import { Resource } from "./Resource";
 import { Schedule } from "./ScheduleAvailability";
 
 export type InvoiceStatus = "draft" | "unpaid" | "paid" | "partially_paid" | "partially_refunded" | "refunded";
-export type PaymentType = "payment" | "refund" | "preauthorized";
-export type ReservationStatus = 'planning' | 'ordered' | 'in_use' | 'completed' | 'canceled';
+export type ReservationStatus = 'confirmed' | 'checked_in' | 'checked_out' | 'completed' | 'canceled';
 export type PaymentSource = 'square' | 'stripe' | 'cash' | 'credit_card' | 'debit_card' | 'paypal' | 'interac' | 'cheque' | 'transfer' | 'other';
+export type WarningType = 'none' | 'weekend_pair_booking' | 'full_weekend_booking';
 
 export interface Customer { // Remplacer par Contact
     id?: string,
@@ -54,7 +54,7 @@ export interface Invoice {
     tax: number,
     taxes: { taxe: Taxe, amount: number }[],
     status: InvoiceStatus,
-    number?: string,
+    short_id?: number,
     line_items: LineItem[],
     hosted_invoice_url?: string,
     customer?: Customer,
@@ -66,11 +66,13 @@ export interface Payment {
     id?: string,
     invoice_id: string,
     reservation_id?: string,
+    description?: string,
     payment_source: PaymentSource,
     payment_amount: number,
-    payment_type: PaymentType,
+    payment_refund_amount?: number,
     transaction_id?: string,
     creation_date?: Date,
+    refund_date?: Date,
     provider_payment_info?: Square.Payment
 }
 
@@ -118,7 +120,8 @@ export interface ReservationSession extends Schedule {
     search_params?: any,
     line_items?: LineItem[],
     adult_count?: number,
-    child_count?: number
+    child_count?: number,
+    warning?: WarningType
 }
 
 export interface ReservationAvailableResource extends Resource {

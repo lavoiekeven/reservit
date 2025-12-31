@@ -35,7 +35,12 @@
         "select": "Sélectionner",
         "yes": "Oui",
         "recalculate": "Recalculer",
-        "addItem": "Ajouter un élément"
+        "addItem": "Ajouter un élément",
+        "info": "Info",
+        "refund": "Rembourser",
+        "sendNotification": "Notification",
+        "sendConfirmNotification": "Envoyer une confirmation",
+        "sendCancelNotification": "Envoyer l'avis d'annulation"
     },
     "CampSiteMapModal": {
         "title": "Camping Domaine Lavoie - Plan du site"
@@ -70,7 +75,13 @@
             "name": "Nom de l'entreprise",
             "email": "Courriel",
             "website": "Site Web",
-            "phone": "Téléphone"
+            "phone": "Téléphone",
+            "address1": "Adresse ligne 1",
+            "address2": "Adresse ligne 2",
+            "city": "Ville",
+            "state": "Province/Territoire",
+            "zipcode": "Code postal",
+            "country": "Pays"
         },
         "logo": "Logo",
         "uploadLogo": "Téléverser",
@@ -98,6 +109,7 @@
         "emailSms": "Service Email, SMS",
         "emailSender": "Expéditeur du courriel",
         "emailSenderName": "Nom de l'expéditeur",
+        "smsPhoneNumberSender": "Numéro de téléphone SMS de l'expéditeur",
         "mailjet": "Mailjet",
         "smtp2go": "SMTP2GO",
         "mailjetFields": {
@@ -236,6 +248,7 @@
         "gate": "Portes et barrières",
         "help": "Aide",
         "history": "Historique",
+        "invoices": "Factures",
         "myaccount": "Mon compte",
         "mysite": "Mon site",
         "notifications": "Notifications",
@@ -245,6 +258,7 @@
         "resources": "Articles",
         "resourcetypes": "Types d'article",
         "SellingModel": "Liste de prix",
+        "settings": "Paramètres",
         "users": "Utilisateurs"
     },
     "NotificationEditor": {
@@ -255,6 +269,9 @@
         "cc_email": "Email(s) en copie cachée",
         "to_email": "Email(s) destinataires",
         "editContent": "Modifier le contenu de l'email",
+        "smsContent": "Contenu du SMS",
+        "smsCcNumbers": "Numéros en copie cachée (CC) du SMS",
+        "smsToNumbers": "Numéros destinataires du SMS",
         "notification": {
             "confirmation": {
                 "label": "Confirmation de réservation",
@@ -288,6 +305,9 @@
         "no": "non",
         "yes": "oui"
     },
+    "PaymentDetails": {
+        "refund": "Remboursé"
+    },
     "PaymentSource": {
         "cash": "Espèces",
         "cheque": "Chèque",
@@ -297,6 +317,7 @@
         "other": "Autre",
         "paypal": "PayPal",
         "stripe": "Stripe",
+        "square": "Square",
         "transfer": "Virement bancaire"
     },
     "PaymentStatus": {
@@ -359,6 +380,9 @@
         "childCount": "Nombre d'enfants",
         "consent": "J'ai pris connaissance de ces politiques.",
         "customerInfo": "Information du client",
+        "date": "Date",
+        "fromDate": "Du",
+        "toDate": "Au",
         "dayCount": "Nombre de jours",
         "duration": "Durée",
         "electricity": "Électricité",
@@ -423,9 +447,13 @@
         "totalPrice": "Prix total",
         "unitPrice": "Prix / jour",
         "water": "Eau",
-        "weekendPrice": "Prix / fin de semaine"
+        "weekendPrice": "Prix / fin de semaine",
+        "showCancelled": "Afficher les annulations"
     },
     "ReservationEditorModal": {
+        "attendees": "Participants",
+        "adultCount": "Nombre d'adultes",
+        "childCount": "Nombre d'enfants",
         "amountRemaining": "Solde à payer",
         "count": "Quantité",
         "duration": "Durée",
@@ -433,6 +461,9 @@
         "invoice": "Facture",
         "listItem": "Description",
         "msgConfirmDelete": "Voulez-vous vraiment supprimer cette réservation?",
+        "msgConfirmSendConfirmationEmail": "Voulez-vous vraiment envoyer le courriel de confirmation?",
+        "msgConfirmSendCancelEmail": "Voulez-vous vraiment envoyer le courriel d'annulation?",
+        "msgConfirmationSent": "Courriel de confirmation envoyé avec succès",
         "msgCreated": "Réservation créée",
         "msgDeleted": "Réservation supprimée",
         "msgModified": "Réservation modifiée",
@@ -453,13 +484,19 @@
         "what": "Article",
         "when": "Cédule",
         "who": "Détails",
-        "noPricingModelFound": "Aucun modèle de prix trouvé pour cet article. Veuillez assigner un modèle de prix à l'article ou ajouter manuellement un prix."
+        "noPricingModelFound": "Aucun modèle de prix trouvé pour cet article. Veuillez assigner un modèle de prix à l'article ou ajouter manuellement un prix.",
+        "status": "Statut",
+        "statusConfirmed": "Confirmée",
+        "statusCheckedIn": "Checked-in (Pris en charge)",
+        "statusCheckedOut": "Checked-out (Libéré)",
+        "statusCompleted": "Complétée",
+        "statusCanceled": "Annulée"
     },
     "ReservationView": {
         "arrivalDate": "Date d'arrivée",
-        "calendarView": "Vue calendrier",
-        "checkInView": "Liste des arrivées",
-        "checkOutView": "Liste des départs",
+        "calendarView": "Calendrier",
+        "checkInView": "Check-ins",
+        "checkOutView": "Check-outs",
         "creationDate": "Date de création",
         "duration": "Durée",
         "email": "Courriel",
@@ -469,7 +506,8 @@
         "leavingDate": "Date du départ",
         "phone": "Téléphone",
         "resource_name": "Article",
-        "title": "Réservations"
+        "title": "Réservations",
+        "status": "Statut"
     },
     "ResourceEditor": {
         "description": "Description",
@@ -604,5 +642,56 @@
     },
     "Warnings": {
         "fieldRequired": "Champ requis"
+    },
+    "RefundModal": {
+        "amountRefunded": "Montant remboursé",
+        "title": "Effectuer un remboursement"
+    },
+    "Invoice": {
+        "loading": "Chargement...",
+        "invoice": "FACTURE",
+        "billTo": "Facturé à",
+        "description": "Description",
+        "qty": "Qté",
+        "unit": "Unité",
+        "total": "Total",
+        "subtotal": "Sous-total",
+        "tax": "Taxe",
+        "payments": "Paiements",
+        "refund": "Remboursement"
+    },
+    "InvoiceView": {
+        "title": "Factures",
+        "creationDate": "Date de création",
+        "shortId": "ID",
+        "totalExcludingTax": "Sous-total",
+        "tax": "Taxes",
+        "total": "Total",
+        "amountPaid": "Montant payé",
+        "Customer": "Client",
+        "email": "Courriel",
+        "phone": "Téléphone",
+        "status": "Statut",
+        "fromDate": "Date de début",
+        "toDate": "Date de fin"
+    },
+    "PlaceholdersDialog": {
+        "title": "Placeholders disponibles",
+        "description": "Vous pouvez utiliser les placeholders suivants dans vos modèles. Ils seront automatiquement remplacés par les valeurs correspondantes."
+    },
+    "Placeholders": {
+        "company_name": "Nom de la compagnie",
+        "company_email": "Adresse courriel de la compagnie",
+        "company_website": "Site web de la compagnie",
+        "company_phone": "Téléphone de la compagnie",
+        "new_reservations": "Nombre de nouvelles réservations",
+        "customer_name": "Nom du client",
+        "reservation_ref": "Référence de réservation",
+        "reservation_start_date": "Date de début de la réservation",
+        "reservation_end_date": "Date de fin de la réservation",
+        "invoice_number": "Numéro de facture",
+        "invoice_url": "Lien vers la facture",
+        "resource_name": "Nom de la ressource",
+        "resource_note": "Note associée à la ressource"
     }
 }

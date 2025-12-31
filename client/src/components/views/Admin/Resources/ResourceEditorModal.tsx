@@ -1,19 +1,16 @@
+import DeleteIcon from '@mui/icons-material/Delete';
 import { Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, Grid, IconButton, MenuItem, TextField, Typography } from '@mui/material';
 import i18next from 'i18next';
-import React, { ChangeEvent, useState } from 'react';
-import request from '../../../../helpers/myAxios';
-
-import DeleteIcon from '@mui/icons-material/Delete';
-import moment from 'moment';
-import { useEffect } from 'react';
+import React, { ChangeEvent, useEffect, useState } from 'react';
 import { Trans } from 'react-i18next';
+import request from '../../../../helpers/myAxios';
 import { makeResourceDatas } from '../../../../helpers/ResourceMaker';
 import { PricingModel } from '../../../../types/PricingModel';
 import { Data, DataModel, Resource, ResourceType } from '../../../../types/Resource';
 import { useNotify } from '../../../hooks/NotifyProvider';
+import PublicProductDescriptionDialog from '../../Public/PublicProductDescriptionDialog';
 import { DataEditor } from './DataEditor';
 import PricingModelPicker from './PricingModelPicker';
-import PublicProductDescriptionDialog from '../../Public/PublicProductDescriptionDialog';
 
 export interface MultipleImagePickerProps {
     onChange: (images: string[]) => void,
@@ -39,7 +36,7 @@ const MultipleImagePicker = (props: MultipleImagePickerProps) => {
             if (res.data)
                 props.onChange([...props.imagesUids, res.data]);
 
-        }).catch((err) => {
+        }).catch((_err) => {
         });
     }
 
@@ -190,7 +187,7 @@ const ResourcesEditorModal = (props: ResourcesEditorModalProps) => {
         if (formData.id)
             resourceToPost.id = formData.id;
 
-        let newErrors: string[] = [];
+        const newErrors: string[] = [];
         if (!formData.name)
             newErrors.push('name');
 
@@ -200,7 +197,7 @@ const ResourcesEditorModal = (props: ResourcesEditorModalProps) => {
         }
 
         request().post('/api/resource', resourceToPost).then((res) => {
-            let createdResource = resourceToPost;
+            const createdResource = resourceToPost;
             if (!createdResource.id)
                 createdResource.id = res.data.id;
 
@@ -237,16 +234,10 @@ const ResourcesEditorModal = (props: ResourcesEditorModalProps) => {
             field = event.target.name;
         newFormData[field] = event.target.value;
 
-        let resourceType = props.resourceTypes.find(item => item.id === event.target.value);
+        const resourceType = props.resourceTypes.find(item => item.id === event.target.value);
         setSelectedResourceType(resourceType ? resourceType : null);
         newFormData.specs = makeResourceDatas(resourceType);
 
-        setFormData(newFormData);
-    }
-
-    const handleStatusCheckChange = (event: any) => {
-        const newFormData: any = { ...formData };
-        newFormData.status = event.target.checked ? 'enabled' : 'disabled';
         setFormData(newFormData);
     }
 
@@ -276,12 +267,6 @@ const ResourcesEditorModal = (props: ResourcesEditorModalProps) => {
         if (isRequired)
             return errors.includes(componentId);
         return false;
-    }
-
-    const formatSecondaryText = (pricingModel: PricingModel) => {
-        return moment(pricingModel.start_date).format('YYYY-MM-DD') + ' ' + i18next.t('SellingModelView.to') + ' ' +
-            moment(pricingModel.end_date).format('YYYY-MM-DD')
-        return '';
     }
 
     return (

@@ -35,7 +35,12 @@
         "select": "Select",
         "yes": "Yes",
         "recalculate": "Recalculate",
-        "addItem": "Add Item"
+        "addItem": "Add Item",
+        "info": "Info",
+        "refund": "Refund",
+        "sendNotification": "Notification",
+        "sendConfirmNotification": "Send Confirmation",
+        "sendCancelNotification": "Send Cancellation Notice"
     },
     "CampSiteMapModal": {
         "title": "Camping Domaine Lavoie - Site Map"
@@ -70,7 +75,13 @@
             "name": "Company Name",
             "email": "Email",
             "website": "Website",
-            "phone": "Phone"
+            "phone": "Phone",
+            "address1": "Address Line 1",
+            "address2": "Address Line 2",
+            "city": "City",
+            "state": "State/Province",
+            "zipcode": "Postal Code",
+            "country": "Country"
         },
         "logo": "Logo",
         "uploadLogo": "Upload Logo",
@@ -98,6 +109,7 @@
         "emailSms": "Email, SMS Service",
         "emailSender": "Email Sender",
         "emailSenderName": "Email Sender Name",
+        "smsPhoneNumberSender": "SMS Phone Number Sender",
         "mailjet": "Mailjet",
         "smtp2go": "SMTP2GO",
         "mailjetFields": {
@@ -236,6 +248,7 @@
         "gate": "Gates and Barriers",
         "help": "Help",
         "history": "History",
+        "invoices": "Invoices",
         "myaccount": "My Account",
         "mysite": "My Site",
         "notifications": "Notifications",
@@ -245,6 +258,7 @@
         "resources": "Resources",
         "resourcetypes": "Resource Types",
         "SellingModel": "Selling Model",
+        "settings": "Settings",
         "users": "Users"
     },
     "NotificationEditor": {
@@ -255,6 +269,9 @@
         "cc_email": "CCI emails ",
         "to_email": "To emails",
         "editContent": "Edit email content",
+        "smsContent": "SMS content",
+        "smsCcNumbers": "SMS CC numbers",
+        "smsToNumbers": "SMS recipient numbers",
         "notification": {
             "confirmation": {
                 "label": "Reservation confirmation",
@@ -288,6 +305,9 @@
         "no": "no",
         "yes": "yes"
     },
+    "PaymentDetails": {
+        "refund": "Refund"
+    },
     "PaymentSource": {
         "cash": "Cash",
         "cheque": "Cheque",
@@ -297,6 +317,7 @@
         "other": "Other",
         "paypal": "PayPal",
         "stripe": "Stripe",
+        "square": "Square",
         "transfer": "Bank Transfer"
     },
     "PaymentStatus": {
@@ -359,6 +380,9 @@
         "childCount": "Number of children",
         "consent": "I have read these policies.",
         "customerInfo": "Customer Info",
+        "date": "Date",
+        "fromDate": "From",
+        "toDate": "To",
         "dayCount": "Number of days",
         "duration": "Duration",
         "electricity": "Electricity",
@@ -423,9 +447,13 @@
         "totalPrice": "Total Price",
         "unitPrice": "Price/night",
         "water": "Water",
-        "weekendPrice": "Weekend Price"
+        "weekendPrice": "Weekend Price",
+        "showCancelled": "Show Cancelled Reservations"
     },
     "ReservationEditorModal": {
+        "attendees": "Attendees",
+        "adultCount": "Number of adults",
+        "childCount": "Number of children",
         "amountRemaining": "Amount Remaining",
         "count": "Quantity",
         "duration": "Duration",
@@ -433,6 +461,9 @@
         "listItem": "Description",
         "invoice": "Invoice",
         "msgConfirmDelete": "Are you sure you want to delete this reservation?",
+        "msgConfirmSendConfirmationEmail": "Are you sure you want to send the confirmation email?",
+        "msgConfirmSendCancelEmail": "Are you sure you want to send the cancellation email?",
+        "msgConfirmationSent": "Confirmation email sent successfully",
         "msgCreated": "Reservation created",
         "msgDeleted": "Reservation deleted",
         "msgModified": "Reservation modified",
@@ -453,7 +484,13 @@
         "what": "Resource",
         "when": "Schedule",
         "who": "Details",
-        "noPricingModelFound": "No pricing model found for this item. Please assign a pricing model to the item or manually add a price."
+        "noPricingModelFound": "No pricing model found for this item. Please assign a pricing model to the item or manually add a price.",
+        "status": "Status",
+        "statusConfirmed": "Confirmée",
+        "statusCheckedIn": "Check-in",
+        "statusCheckedOut": "Check-out",
+        "statusCompleted": "Complétée",
+        "statusCanceled": "Annulée"
     },
     "ReservationView": {
         "arrivalDate": "Arrival Date",
@@ -469,7 +506,8 @@
         "leavingDate": "Departure Date",
         "phone": "Phone",
         "resource_name": "Resource",
-        "title": "Reservations"
+        "title": "Reservations",
+        "status": "Status"
     },
     "ResourceEditor": {
         "description": "Description",
@@ -604,5 +642,56 @@
     },
     "Warnings": {
         "fieldRequired": "Field required"
+    },
+    "RefundModal": {
+        "amountRefunded": "Amount Refunded",
+        "title": "Process a Refund"
+    },
+    "Invoice": {
+        "loading": "Loading...",
+        "invoice": "INVOICE",
+        "billTo": "Bill To",
+        "description": "Description",
+        "qty": "Qty",
+        "unit": "Unit",
+        "total": "Total",
+        "subtotal": "Subtotal",
+        "tax": "Tax",
+        "payments": "Payments",
+        "refund": "Refund"
+    },
+    "InvoiceView": {
+        "title": "Invoices",
+        "creationDate": "Creation Date",
+        "shortId": "ID",
+        "totalExcludingTax": "Subtotal",
+        "tax": "Tax",
+        "total": "Total",
+        "amountPaid": "Amount Paid",
+        "Customer": "Customer",
+        "email": "Email",
+        "phone": "Phone",
+        "status": "Status",
+        "fromDate": "From Date",
+        "toDate": "To Date"
+    },
+    "PlaceholdersDialog": {
+        "title": "Available Placeholders",
+        "description": "You can use the following placeholders in your templates. They will be automatically replaced with the corresponding values."
+    },
+    "Placeholders": {
+        "company_name": "Company Name",
+        "company_email": "Company Email Address",
+        "company_website": "Company Website",
+        "company_phone": "Company Phone",
+        "new_reservations": "Number of New Reservations",
+        "customer_name": "Customer Name",
+        "reservation_ref": "Reservation Reference Number",
+        "reservation_start_date": "Reservation Start Date",
+        "reservation_end_date": "Reservation End Date",
+        "invoice_number": "Invoice Number",
+        "invoice_url": "Invoice URL",
+        "resource_name": "Resource Name",
+        "resource_note": "Resource Note"
     }
 }

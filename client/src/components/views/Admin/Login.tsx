@@ -2,22 +2,21 @@ import { Lock, Person } from '@mui/icons-material';
 import { Box, Button, Paper, TextField, Typography } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import { AxiosResponse } from 'axios';
-import React, { KeyboardEvent } from 'react';
+import React, { KeyboardEvent, use } from 'react';
 import { ReactCookieProps, withCookies } from 'react-cookie';
 import { Navigate, useNavigate } from 'react-router-dom';
 import request from '../../../helpers/myAxios';
 import { isUserLoggedIn } from '../../../helpers/session';
-
 import { Trans } from 'react-i18next';
-import i18next from '../../../i18n';
-import { Info } from '../../../types/Info';
+import i18next from 'i18next';
+import useAppSettings from '../../hooks/AppSettingsProvider';
 
 interface LoginProps extends ReactCookieProps {
-    onLogin: (user: any, token: string, expiresIn: number) => void,
-    info?: Info | null
+    onLogin: (user: any, token: string, expiresIn: number) => void
 }
 
 const Login = (props: LoginProps) => {
+    const { appSettings } = useAppSettings();
     let usernameInput: any = null;
 
     const [username, setUsername] = React.useState<string>("");
@@ -57,7 +56,7 @@ const Login = (props: LoginProps) => {
             position: 'absolute',
             width: '100%',
             height: '100%',
-            backgroundImage: `url('/api/images/${props.info?.reservationBackgroundImageUid}')`,
+            backgroundImage: `url('/api/images/${appSettings.reservationBackgroundImageUid}')`,
             backgroundPosition: 'center',
             backgroundSize: 'cover',
             backgroundRepeat: 'no-repeat'

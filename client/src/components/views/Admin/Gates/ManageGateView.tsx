@@ -12,8 +12,8 @@ import { useNotify } from '../../../hooks/NotifyProvider';
 import GateEditorModal from './GateEditorModal';
 
 const maxViewWidth = 1200;
-var doit: any;
 
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 interface ManageGateViewProps {
 }
 
@@ -85,7 +85,7 @@ function ManageGateView(props: ManageGateViewProps) {
         });
     }
 
-    let gateWidgets = gates.map(gate => {
+    const gateWidgets = gates.map(gate => {
         return <Grid item sm={6}>
             <Paper sx={{ width: maxViewWidth, p: 2, mb: 2 }}>
                 <div>

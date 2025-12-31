@@ -1,18 +1,16 @@
 import CalendarViewMonthIcon from '@mui/icons-material/CalendarViewMonth';
 import CategoryIcon from '@mui/icons-material/Category';
-import CreditCardIcon from '@mui/icons-material/CreditCard';
-import HomeIcon from '@mui/icons-material/Home';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import LogoutIcon from '@mui/icons-material/Logout';
-import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
-import ManageSearchIcon from '@mui/icons-material/ManageSearch';
 import SellingModelOnIcon from '@mui/icons-material/MonetizationOn';
-import PeopleIcon from '@mui/icons-material/People';
-import SensorDoorIcon from '@mui/icons-material/SensorDoor';
 import NotificationsIcon from '@mui/icons-material/Notifications';
+import PeopleIcon from '@mui/icons-material/People';
+import PolicyIcon from '@mui/icons-material/Policy';
+import Receipt from '@mui/icons-material/Receipt';
 import SettingsIcon from '@mui/icons-material/Settings';
 import TerrainIcon from '@mui/icons-material/Terrain';
+import { IconButton, Stack } from '@mui/material';
 import Box from '@mui/material/Box';
 import Divider from '@mui/material/Divider';
 import Drawer, { DrawerProps } from '@mui/material/Drawer';
@@ -21,14 +19,11 @@ import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
-import PolicyIcon from '@mui/icons-material/Policy';
-
 import i18next from 'i18next';
-import { useLocation, useNavigate } from 'react-router-dom';
 import React from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Info } from '../types/Info';
-import { IconButton } from '@mui/material';
-
+import useAppSettings from './hooks/AppSettingsProvider';
 
 const item = {
     py: '2px',
@@ -51,46 +46,49 @@ interface Props extends DrawerProps {
 }
 
 export default function Navigator(props: Props) {
+
+    const { appSettings } = useAppSettings();
+
     const [open, setOpen] = React.useState(true);
     const navigate = useNavigate();
     const location = useLocation();
-
+    /*{
+                id: 'access',
+                label: i18next.t("Navigator.access"),
+                children: [
+                    /*{ id: 'cards', label: i18next.t("Navigator.cards"), icon: <CreditCardIcon />, path: '/admin/cards' },
+    
+                    /*{ id: 'Portes et barrières', label: i18next.t("Navigator.gate"), icon: <SensorDoorIcon />, path: '/admin/gates' },
+                ],
+            },*/
     const categories = [
         {
             id: 'reservations',
             label: i18next.t("Navigator.reservations"),
             children: [
                 { id: 'calendar', label: i18next.t("Navigator.calendar"), icon: <CalendarViewMonthIcon color='info' />, path: '/admin/reservations', },
-                { id: 'resources', label: i18next.t("Navigator.resources"), icon: <TerrainIcon color='info' />, path: '/admin/resources' },
-                { id: 'SellingModel', label: i18next.t("Navigator.SellingModel"), icon: <SellingModelOnIcon color='info' />, path: '/admin/pricingmodels' },
-                { id: 'Policies', label: i18next.t("Navigator.Policies"), icon: <PolicyIcon color='info' />, path: '/admin/policies' },
-            ],
-        },
-        {
-            id: 'access',
-            label: i18next.t("Navigator.access"),
-            children: [
-                /*{ id: 'cards', label: i18next.t("Navigator.cards"), icon: <CreditCardIcon />, path: '/admin/cards' },*/
-                { id: 'users', label: i18next.t("Navigator.users"), icon: <PeopleIcon color='info' />, path: '/admin/users' }
-                /*{ id: 'Portes et barrières', label: i18next.t("Navigator.gate"), icon: <SensorDoorIcon />, path: '/admin/gates' },*/
             ],
         },
         {
             id: 'admin',
             label: i18next.t("Navigator.admin"),
             children: [
-                { id: 'Configurations', label: i18next.t("Navigator.configurations"), icon: <SettingsIcon color='info' />, path: '/admin/configurations' },
-                { id: 'Notifications', label: i18next.t("Navigator.notifications"), icon: <NotificationsIcon color='info' />, path: '/admin/notifications' },
-                { id: 'resourcetypes', label: i18next.t("Navigator.resourcetypes"), icon: <CategoryIcon color='info' />, path: '/admin/resourcetypes' },
+                { id: 'invoices', label: i18next.t("Navigator.invoices"), icon: <Receipt color='info' />, path: '/admin/invoices' },
+                { id: 'resources', label: i18next.t("Navigator.resources"), icon: <TerrainIcon color='info' />, path: '/admin/resources' },
+                { id: 'SellingModel', label: i18next.t("Navigator.SellingModel"), icon: <SellingModelOnIcon color='info' />, path: '/admin/pricingmodels' },
+                { id: 'Policies', label: i18next.t("Navigator.Policies"), icon: <PolicyIcon color='info' />, path: '/admin/policies' },
             ],
         },
-        /*{
-            id: 'help',
-            label: i18next.t("Navigator.help"),
+        {
+            id: 'settings',
+            label: i18next.t("Navigator.settings"),
             children: [
-                { id: 'À propos', label: i18next.t("Navigator.about"), icon: <InfoIcon />, path: '/admin/about' },
+                { id: 'resourcetypes', label: i18next.t("Navigator.resourcetypes"), icon: <CategoryIcon color='info' />, path: '/admin/resourcetypes' },
+                { id: 'Notifications', label: i18next.t("Navigator.notifications"), icon: <NotificationsIcon color='info' />, path: '/admin/notifications' },
+                { id: 'Configurations', label: i18next.t("Navigator.configurations"), icon: <SettingsIcon color='info' />, path: '/admin/configurations' },
+                { id: 'users', label: i18next.t("Navigator.users"), icon: <PeopleIcon color='info' />, path: '/admin/users' }
             ],
-        },*/
+        },
         {
             id: 'myaccount',
             label: i18next.t("Navigator.myaccount"),
@@ -103,21 +101,23 @@ export default function Navigator(props: Props) {
 
     return (
         <Drawer variant="permanent" open={true} sx={{
-            width: open ? 240 : 80,
+            width: open ? 200 : 80,
             flexShrink: 0,
             whiteSpace: 'nowrap',
             boxSizing: 'border-box',
             p: 0
         }}>
-            <List disablePadding sx={{ p: 0 }}>
+            <List disablePadding sx={{ p: 0 }} dense={true}>
                 <ListItem sx={{ ...item, ...itemCategory, fontSize: 22, color: '#fff', p: 1 }}>
-                    <img style={{ maxHeight: 100, maxWidth: open ? 240 : 35, color: 'white' }} src={'/api/images/' + props.info?.companyLogoImageUid} />
+                    <Box display="flex" justifyContent="center" alignItems="center" width="100%">
+                        <img style={{ maxHeight: 60, maxWidth: open ? 150 : 35, color: 'white' }} src={'/api/images/' + appSettings.companyLogoImageUid} />
+                    </Box>
                 </ListItem>
-                <ListItem sx={{ ...item, ...itemCategory, px: 1, width: open ? 240 : 80 }}>
-                    <IconButton onClick={() => setOpen(!open)}>
+                <ListItem sx={{ p: 0, m: 0, ...item, ...itemCategory, px: 1, width: open ? 200 : 80, backgroundColor: '#2c3d4eff', justifyContent: open ? 'space-between' : 'center' }}
+                    onClick={() => setOpen(!open)}>
+                    <IconButton size='small' sx={{ p: 0, m: 0 }} onClick={() => setOpen(!open)}>
                         {open ? (
                             <ChevronLeftIcon />
-
                         ) : (
                             <ChevronRightIcon />
                         )}
@@ -129,9 +129,10 @@ export default function Navigator(props: Props) {
                             <ListItemText sx={{ color: '#fff' }}>{label}</ListItemText>
                         </ListItem>}
                         {children.map(({ id: childId, label: childLabel, icon, path, onClick }: any) => (
-                            <ListItem disablePadding key={childId} sx={{ m: 0, p: 0 }}>
-                                <ListItemButton sx={{ m: 0, px: 1 }} selected={path ? location.pathname.includes(path ? path : '') : false} onClick={onClick ? onClick : () => { if (path) navigate(path); }}>
-                                    <ListItemIcon sx={{ m: 0, p: 0 }}>{icon}</ListItemIcon>
+                            <ListItem disablePadding key={childId} sx={{ m: 0, p: 0 }} onClick={onClick ? onClick : () => { if (path) navigate(path); }}>
+
+                                <ListItemButton sx={{ m: 0, px: 0 }} selected={path ? location.pathname.includes(path ? path : '') : false} onClick={onClick ? onClick : () => { if (path) navigate(path); }}>
+                                    {<ListItemIcon sx={{ m: 0, px: '12px' }}>{icon}</ListItemIcon>}
                                     {open && <ListItemText sx={{ color: '#fff' }}>{childLabel}</ListItemText>}
                                 </ListItemButton>
                             </ListItem>

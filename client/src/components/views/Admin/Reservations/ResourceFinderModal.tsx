@@ -1,28 +1,20 @@
-import { Box, Button, Dialog, DialogContent, DialogTitle, Grid2 as Grid, IconButton, Typography } from '@mui/material';
-import i18next from 'i18next';
-import { useState } from 'react';
-import request from '../../../../helpers/myAxios';
-
-import { useEffect } from 'react';
-import { Trans } from 'react-i18next';
-import { PricingModel } from '../../../../types/PricingModel';
-import { Resource, ResourceType } from '../../../../types/Resource';
-import { useNotify } from '../../../hooks/NotifyProvider';
-
+import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import CloseIcon from '@mui/icons-material/Close';
-import React from 'react';
-import { formatPrice, resourceToCampfield } from '../../../../helpers/ResourceConverter';
-import { ScheduleAvailability } from '../../../../types/ScheduleAvailability';
-import { getElectricityIcon, getSewersIcon, getWaterIcon } from '../../Public/CampField/CampFieldServiceIcon';
-import { Reservation } from '../../../../types/Reservation';
-
 import EventAvailableIcon from '@mui/icons-material/EventAvailable';
 import EventBusyIcon from '@mui/icons-material/EventBusy';
-import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
-
-
-import { useConfirm } from '../../../modals/ConfirmModal';
+import { Box, Dialog, DialogContent, DialogTitle, Grid2 as Grid, IconButton, Typography } from '@mui/material';
+import i18next from 'i18next';
 import moment from 'moment';
+import { useEffect, useState } from 'react';
+import request from '../../../../helpers/myAxios';
+import { formatPrice, resourceToCampfield } from '../../../../helpers/Tools';
+import { PricingModel } from '../../../../types/PricingModel';
+import { Reservation } from '../../../../types/Reservation';
+import { Resource, ResourceType } from '../../../../types/Resource';
+import { ScheduleAvailability } from '../../../../types/ScheduleAvailability';
+import { useNotify } from '../../../hooks/NotifyProvider';
+import { useConfirm } from '../../../modals/ConfirmModal';
+import { getElectricityIcon, getSewersIcon, getWaterIcon } from '../../Public/CampField/CampFieldServiceIcon';
 
 
 export interface Props {
@@ -116,7 +108,7 @@ const ResourceFinderModal = (props: Props) => {
 
         let available: Availability = 'not_active';
         let pricingModel: PricingModel | null = null;
-        for (let scheduleAvailability of data.scheduleAvailabilities) {
+        for (const scheduleAvailability of data.scheduleAvailabilities) {
             if (scheduleAvailability.resource_id === resource.id) {
                 available = 'free';
                 pricingModel = data.pricingModels.find(item => item.id === scheduleAvailability.pricing_model_id) ?? null;
@@ -125,19 +117,19 @@ const ResourceFinderModal = (props: Props) => {
         }
 
         if (!pricingModel) {
-            let pmFound = data.pricingModels.find(pm => pm.id && resource.pricing_model_ids.includes(pm.id) &&
+            const pmFound = data.pricingModels.find(pm => pm.id && resource.pricing_model_ids.includes(pm.id) &&
                 moment(pm.start_date) <= moment(props.startDate) && moment(pm.end_date) >= moment(props.startDate));
             if (pmFound)
                 pricingModel = pmFound;
         }
 
-        let reservation = data.reservations.find(reservation => reservation.resource_id === resource.id);
+        const reservation = data.reservations.find(reservation => reservation.resource_id === resource.id);
         if (reservation) {
             available = 'reserved';
             bgColor = '#f5b7b1';
         }
 
-        let campField = resourceToCampfield(resource, props.resourceType, pricingModel);
+        const campField = resourceToCampfield(resource, props.resourceType, pricingModel);
         if (campField) {
             return <Box key={campField.id} sx={{ width: "100%", border: 2, p: 0.5, borderRadius: 1, display: 'flex', backgroundColor: bgColor }}>
                 <Typography display={'inline-flex'} variant='subtitle1' sx={{ mt: '2px', minWidth: "100px" }}>{campField.name}</Typography>
@@ -168,9 +160,13 @@ const ResourceFinderModal = (props: Props) => {
 
     });
 
+    let title = i18next.t('ResourceFinderModal.title');
+    if (props.resourceType)
+        title += ' (' + props.resourceType.name + ')';
+
     return (
         <Dialog open={props.open ? true : false} fullWidth maxWidth='md'>
-            <DialogTitle id="form-dialog-title">{i18next.t('ResourceFinderModal.title') + ' (' + props.resourceType?.name + ')'} <IconButton
+            <DialogTitle id="form-dialog-title">{title} <IconButton
                 aria-label="close"
                 onClick={handleAbort}
                 sx={{

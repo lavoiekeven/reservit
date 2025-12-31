@@ -1,25 +1,20 @@
-import React from "react";
+import CloseIcon from "@mui/icons-material/Close";
 import {
-    Dialog,
-    DialogTitle,
-    DialogContent,
-    DialogActions,
-    Typography,
-    IconButton,
-    Grid,
     Button,
     Card,
-    CardMedia,
-    CardContent,
-    Box
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
+    Grid,
+    IconButton,
+    Typography
 } from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
-import { Resource } from "../../../types/Resource";
-import { formatPrice } from "../../../helpers/ResourceConverter";
 import i18next from "i18next";
+import Markdown from "react-markdown";
+import { formatPrice } from "../../../helpers/Tools";
 import { ReservationAvailableResource } from "../../../types/Reservation";
 import SafeImageZoom from "../../SafeImageZoom";
-import Markdown from "react-markdown";
 
 type PublicProductDescriptionDialogProps = {
     onClose: () => void;

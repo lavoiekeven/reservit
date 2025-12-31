@@ -1,13 +1,10 @@
-import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField, ToggleButton, ToggleButtonGroup } from '@mui/material';
+import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, TextField } from '@mui/material';
 import i18next from 'i18next';
-import React, { use, useState } from 'react';
-import request from '../../../../helpers/myAxios';
-
-import { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Trans } from 'react-i18next';
-import { useNotify } from '../../../hooks/NotifyProvider';
 import { Notification } from '../../../../types/Notification';
-
+import { PlaceholdersInfoModal } from './PlaceHolderInfoModal';
+import { Info } from "@mui/icons-material";
 
 export interface NotificationEditorModalProps {
     open?: boolean,
@@ -18,6 +15,7 @@ export interface NotificationEditorModalProps {
 
 
 const NotificationEditorModal = (props: NotificationEditorModalProps) => {
+    const [showPlaceholdersInfo, setShowPlaceholdersInfo] = useState(false);
     const [contentHtml, setContentHtml] = useState<string | null>(props.notification ? props.notification.content_html : null);
     const [preview, setPreview] = useState(true);
 
@@ -88,10 +86,14 @@ const NotificationEditorModal = (props: NotificationEditorModalProps) => {
                     :
                     <Button variant='outlined' onClick={() => setPreview(prev => { return !prev; })}><Trans i18nKey='Buttons.preview' /></Button>
                 }
+                <IconButton onClick={() => setShowPlaceholdersInfo(true)} >
+                    <Info />
+                </IconButton>
                 <div style={{ flexGrow: 1 }} />
                 <Button variant='contained' color='primary' onClick={handleSubmit}>{<Trans i18nKey='Buttons.edit' />}</Button>
                 <Button variant='outlined' color='primary' onClick={handleAbort}><Trans i18nKey='Buttons.cancel' /></Button>
             </DialogActions>
+            <PlaceholdersInfoModal open={showPlaceholdersInfo} onClose={() => setShowPlaceholdersInfo(false)} />
         </Dialog >
     )
 }

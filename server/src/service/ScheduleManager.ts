@@ -35,7 +35,7 @@ export const updateResourceSchedules = async (resource_id: string, client: PoolC
     if (resource && resource.pricing_model_ids.length) {
         let reservations = await db.reservations.find({
             resource_id: resource_id,
-            end_date: { $gte: moment().startOf('day').toDate() },
+            end_date: { $gte: moment().subtract(30, 'day').startOf('day').toDate() },
             status: { $ne: 'canceled' }
         }, { start_date: 1 }, client);
 
@@ -67,8 +67,12 @@ const substractSchedule = (schedules: Schedule[], substractBy: Schedule): Schedu
         else if (scStartDate <= subStartDate && scEndDate >= subEndDate) { //Between
             if (scStartDate < subStartDate)
                 newSchedules.push({ ...schedule, start_date: scStartDate.toDate(), end_date: moment(subStartDate).subtract(1, 's').toDate() });
-            if (scEndDate > subEndDate)
-                newSchedules.push({ ...schedule, start_date: moment(substractBy.end_date).add(1, 's').toDate(), end_date: scEndDate.toDate() });
+            if (scEndDate > subEndDate) {
+                const noIdSchedule: any = { ...schedule, start_date: moment(substractBy.end_date).add(1, 's').toDate(), end_date: scEndDate.toDate() };
+                if (noIdSchedule.id)
+                    delete noIdSchedule.id;
+                newSchedules.push(noIdSchedule);
+            }
         }
         else if (scStartDate >= subStartDate && scStartDate < subEndDate) { //At start
             newSchedules.push({ ...schedule, start_date: subEndDate.add(1, 's').toDate(), end_date: scEndDate.toDate() });

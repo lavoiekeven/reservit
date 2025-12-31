@@ -5,12 +5,13 @@ import moment from 'moment';
 import React, { useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import request from '../../../helpers/myAxios';
-import { Info } from '../../../types/Info';
 import { Reservation } from '../../../types/Reservation';
 import { useNotify } from '../../hooks/NotifyProvider';
+import useAppSettings from '../../hooks/AppSettingsProvider';
 
-export default function PublicReservationCompletedView(props: { info: Info }) {
+export default function PublicReservationCompletedView() {
 
+    const { appSettings } = useAppSettings();
     const [reservation, setReservation] = React.useState<Reservation | null>(null);
 
     const [searchParams] = useSearchParams();
@@ -37,7 +38,7 @@ export default function PublicReservationCompletedView(props: { info: Info }) {
             /*position: 'absolute',*/
             width: '100%',
             height: '100%',
-            backgroundImage: `url('/api/images/${props?.info?.reservationBackgroundImageUid}')`,
+            backgroundImage: `url('/api/images/${appSettings.reservationBackgroundImageUid}')`,
             backgroundPosition: 'center',
             backgroundSize: 'cover',
             backgroundRepeat: 'no-repeat',
@@ -45,8 +46,8 @@ export default function PublicReservationCompletedView(props: { info: Info }) {
         }}>
             <Grid container>
                 <Grid size={{ xs: 2, lg: 2 }} sx={{ maxWidth: { xs: 150, md: 300 } }} justifyContent="center" alignItems="center">
-                    <Link to={props?.info?.companyWebsite}>
-                        <img style={{ marginTop: '20px', marginLeft: '20px', height: '100px' }} src={'/api/images/' + props?.info?.companyLogoImageUid} alt="CampingDomaineLavoie" />
+                    <Link to={appSettings.companyWebsite || '#'}>
+                        <img style={{ marginTop: '20px', marginLeft: '20px', height: '100px' }} src={'/api/images/' + appSettings.companyLogoImageUid} alt="CampingDomaineLavoie" />
                     </Link>
                 </Grid>
                 <Grid display="flex" justifyContent="center" alignItems="center" size={{ xs: 10, lg: 8 }}>
@@ -96,11 +97,11 @@ export default function PublicReservationCompletedView(props: { info: Info }) {
                                     {reservation.resource.note}
                                 </Typography>}
                                 <Typography>
-                                    <strong>{i18next.t(props.info?.reservationType === 'campingField' ? "PublicReservation.arrivalDate" : "PublicReservation.startDate") + ": "}</strong>
+                                    <strong>{i18next.t(appSettings.reservationType === 'campingField' ? "PublicReservation.arrivalDate" : "PublicReservation.startDate") + ": "}</strong>
                                     {reservation?.start_date && moment(reservation?.start_date).format("YYYY-MM-DD")}
                                 </Typography>
                                 <Typography>
-                                    <strong>{i18next.t(props.info?.reservationType === 'campingField' ? "PublicReservation.leavingDate" : "PublicReservation.endDate") + ": "}</strong>
+                                    <strong>{i18next.t(appSettings.reservationType === 'campingField' ? "PublicReservation.leavingDate" : "PublicReservation.endDate") + ": "}</strong>
                                     {reservation?.start_date && moment(reservation?.end_date).add(1, 'days').format("YYYY-MM-DD")}
                                 </Typography>
                                 <Typography>
@@ -122,12 +123,12 @@ export default function PublicReservationCompletedView(props: { info: Info }) {
                                 </Typography>
                                 <Typography>
                                     <Email sx={{ verticalAlign: "middle" }} />{" "}
-                                    <a href={"mailto:" + props.info?.companyEmail} style={{ textDecoration: "none" }}>
-                                        {props.info?.companyEmail}
+                                    <a href={"mailto:" + appSettings.companyEmail} style={{ textDecoration: "none" }}>
+                                        {appSettings.companyEmail}
                                     </a>
                                 </Typography>
                                 <Typography>
-                                    <Phone sx={{ verticalAlign: "middle" }} /> {props.info?.companyPhone}
+                                    <Phone sx={{ verticalAlign: "middle" }} /> {appSettings.companyPhone}
                                 </Typography>
                             </Box>
                         </Paper>

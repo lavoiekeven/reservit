@@ -8,7 +8,7 @@ const router = Router();
 
 import { PoolClient } from 'pg';
 import logger from '../../tools/Logger';
-import { sendHtmlMail } from '../../tools/MailJet';
+import { sendHtmlMail } from '../../tools/Mailer';
 import { Reservation } from '../../types/Reservation';
 
 import Stripe from 'stripe';

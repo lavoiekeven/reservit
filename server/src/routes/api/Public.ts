@@ -8,7 +8,7 @@ import * as ScheduleManager from '../../service/ScheduleManager';
 import { applyPaymentToInvoice, createInvoice } from '../../tools/InvoiceCreator';
 import logger from '../../tools/Logger';
 import { PricingModel } from '../../types/PricingModel';
-import { Payment, Reservation, ReservationAvailableResource, ReservationSession } from '../../types/Reservation';
+import { Invoice, Payment, Reservation, ReservationAvailableResource, ReservationSession, WarningType } from '../../types/Reservation';
 
 const requestIp = require('request-ip');
 
@@ -18,6 +18,8 @@ import { getElectricityAmp } from '../../tools/ResourceHelper';
 import { CampField } from '../../types/CampField';
 import { Resource, ResourceType } from '../../types/Resource';
 import { bigIntToNumber } from '../../tools/Serializer';
+import { PublicInvoice, PublicPayment } from '../../types/PublicInvoice';
+import { sendReservationConfirmedNotification } from '../../service/NotificationManager';
 
 const router = Router();
 
@@ -278,16 +280,22 @@ router.post('/lock:id(*)', async (req: Request, res: Response) => {
         client = await db.getConnection();
         await client.query('BEGIN');
 
+        let warning: WarningType = 'none';
         let pricingModel: PricingModel = await db.pricingModels.findOne({ id: pricingModelId }, client);
 
         if (pricingModel.require_weekend_pair_booking && dayCount < 2) {
             if (moment(startDate).day() == 6) {
                 dayCount = 2;
                 endDate.setDate(endDate.getDate() + 1);
+                warning = 'weekend_pair_booking';
             }
             else if (moment(startDate).day() == 0) {
                 dayCount = 2;
-                startDate.setDate(startDate.getDate() - 1);
+                if (moment() > moment(startDate).subtract(1, 'days').endOf('day'))
+                    endDate.setDate(endDate.getDate() + 1);
+                else
+                    startDate.setDate(startDate.getDate() - 1);
+                warning = 'weekend_pair_booking';
             }
         }
 
@@ -295,11 +303,13 @@ router.post('/lock:id(*)', async (req: Request, res: Response) => {
             if (moment(startDate).day() == 0) {
                 startDate.setDate(startDate.getDate() - 1);
                 dayCount++;
+                warning = 'full_weekend_booking';
             }
 
             if (moment(endDate).day() == 6) {
                 endDate.setDate(endDate.getDate() + 1);
                 dayCount++;
+                warning = 'full_weekend_booking';
             }
         }
 
@@ -323,7 +333,8 @@ router.post('/lock:id(*)', async (req: Request, res: Response) => {
                 language: language || 'fr',
                 search_params: req.body,
                 adult_count: adultCount || 0,
-                child_count: childCount || 0
+                child_count: childCount || 0,
+                warning
             };
 
             let newReservationSession = await db.reservationSessions.insert(reservationSession, client);
@@ -375,14 +386,7 @@ router.post('/approvepolicy', async (req: Request, res: Response) => {
         client = await db.getConnection();
         await client.query('BEGIN');
 
-        let reservationSession: ReservationSession = await db.reservationSessions.update({ approved_policy: policy, customer }, { id: reservationSessionId }, client);
-        var quantity = moment(reservationSession.end_date).diff(moment(reservationSession.start_date), 'days');
-        quantity++;
-        let pricingModel = await db.pricingModels.findOne({ id: reservationSession.pricing_model_id }, client);
-
-        //let line_items = createLineItems(pricingModel, reservationSession.start_date, quantity);
-
-        //let invoice: Invoice = createInvoice(pricingModel, reservationSession.start_date, quantity);
+        await db.reservationSessions.update({ approved_policy: policy, customer }, { id: reservationSessionId }, client);
 
         res.send(reservationSessionId);
 
@@ -447,18 +451,24 @@ router.post('/pay', async (req: Request, res: Response) => {
         client = await db.getConnection();
         await client.query('BEGIN');
 
+        const newReservationId = crypto.randomUUID();
+
         let reservationSession: ReservationSession = await db.reservationSessions.findOne({ id: reservationSessionId }, client);
         let invoice = await db.invoices.findOne({ id: reservationSession.invoice_id }, client);
 
-        let paymentRes: any = await mySquare.createPayment(reservationSession.id, invoice.id, squareToken.token, invoice.amount_remaining);
+        const paymentId = crypto.randomUUID();
+        let paymentRes: any = await mySquare.createPayment(paymentId, invoice.id, squareToken.token, invoice.amount_remaining);
         paymentRes = bigIntToNumber(paymentRes);
         invoice = applyPaymentToInvoice(invoice, paymentRes.payment?.amountMoney?.amount ? paymentRes.payment.amountMoney.amount : 0);
+        invoice.reservation_id = newReservationId;
+        invoice.customer = customer;
 
         let payment: Payment = {
+            id: paymentId,
             invoice_id: invoice.id,
+            reservation_id: newReservationId,
             payment_source: 'square',
             payment_amount: paymentRes.payment?.amountMoney?.amount ? Number(paymentRes.payment.amountMoney.amount) : 0,
-            payment_type: 'payment',
             transaction_id: paymentRes.payment?.id,
             provider_payment_info: paymentRes
         };
@@ -468,14 +478,15 @@ router.post('/pay', async (req: Request, res: Response) => {
         let resource = await db.resources.findOne({ id: reservationSession.resource_id }, client);
 
         let reservation: Reservation = {
+            id: newReservationId,
             ref: reservationSession.ref,
             reservation_session_id: reservationSession.id,
             resource_id: reservationSession.resource_id,
             resource_type_id: resource.resource_type_id,
-            customer: reservationSession.customer,
+            customer: customer,
             card_ids: [],
             note: '',
-            status: 'ordered',
+            status: 'confirmed',
             start_date: reservationSession.start_date,
             end_date: reservationSession.end_date,
             language: reservationSession.language || 'fr',
@@ -491,6 +502,8 @@ router.post('/pay', async (req: Request, res: Response) => {
         await ScheduleManager.addReservationToSchedule(reservation, client);
 
         reservation.invoice = invoice;
+
+        await sendReservationConfirmedNotification(reservation, resource, client, true);
 
         res.send({});
 
@@ -545,6 +558,72 @@ router.get('/checkout-status', async (req: Request, res: Response) => {
     }
     else
         res.status(StatusCodes.BAD_REQUEST).json({ error: "Missing session_id" });
+});
+
+router.get('/invoice', async (req: Request, res: Response) => {
+    const { invoiceId } = req.query;
+    if (invoiceId) {
+
+        let client: null | PoolClient = null;
+        try {
+            client = await db.getConnection();
+            let invoice: Invoice = await db.invoices.findOne({ id: invoiceId }, client);
+            let reservation: Reservation | null = null;
+
+            if (invoice.reservation_id)
+                reservation = await db.reservations.findOne({ id: invoice.reservation_id }, client);
+
+            let payments = await db.payments.find({ invoice_id: invoice.id }, null, client);
+            invoice.payments = payments;
+
+            const publicPayments: PublicPayment[] = payments.map(payment => ({
+                paymentAmount: payment.payment_amount,
+                paymentDate: payment.creation_date!,
+                paymentSource: payment.payment_source,
+                refundAmount: payment.payment_refund_amount || 0,
+                cardId: payment.provider_payment_info.cardDetails?.card?.id || '',
+            }));
+
+            const publicInvoice: PublicInvoice = {
+                invoiceNumber: invoice.short_id!,
+                invoiceUrl: '',
+                company: {
+                    name: configs.fromDb.company.name,
+                    address1: configs.fromDb.company.address1,
+                    address2: configs.fromDb.company.address2,
+                    city: configs.fromDb.company.city,
+                    state: configs.fromDb.company.state,
+                    zipcode: configs.fromDb.company.zipcode,
+                    country: configs.fromDb.company.country,
+                    phone: configs.fromDb.company.phone,
+                    email: configs.fromDb.company.email,
+                    website: configs.fromDb.company.website
+                },
+                customer: invoice.customer!,
+                creationDate: invoice.creation_date!,
+                ReservationStartDate: reservation?.start_date,
+                ReservationEndDate: reservation?.end_date,
+                total_excluding_tax: invoice.total_excluding_tax,
+                total: invoice.total,
+                tax: invoice.tax,
+                amount_paid: invoice.amount_paid,
+                taxes: invoice.taxes,
+                lineItems: invoice.line_items!,
+                payments: publicPayments
+            };
+
+            res.send({ invoice: publicInvoice });
+        } catch (err: any) {
+            logger.error(err);
+            res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+        }
+        finally {
+            if (client)
+                client.release();
+        }
+    }
+    else
+        res.status(StatusCodes.BAD_REQUEST).json({ error: "Missing invoiceId" });
 });
 
 

@@ -3,7 +3,7 @@ import { Notification } from "../../types/Notification";
 import path from 'path';
 import * as fs from 'fs';
 
-const htmlFilePath = path.join(configs.workingDirectory, 'service', 'templates', '/cancellation.html');
+const htmlFilePath = path.join(configs.workingDirectory, 'html_templates', '/cancellation.html');
 let htmlContent = fs.readFileSync(htmlFilePath, 'utf-8');
 
 export const CANCELLATION_TEMPLATE: Notification = {

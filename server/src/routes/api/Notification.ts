@@ -1,12 +1,15 @@
+import { Resource } from './../../types/Resource.d';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { PoolClient } from 'pg';
 import db from '../../db';
 import { authenticateJWT } from '../../tools/JwtTool';
 import logger from '../../tools/Logger';
-import { Notification } from '../../types/Notification';
+import { Notification, NotificationType } from '../../types/Notification';
 
 import Templates from '../../service/templates';
+import { Reservation } from '../../types/Reservation';
+import { sendReservationCancelledNotification, sendReservationConfirmedNotification } from '../../service/NotificationManager';
 
 const router = Router();
 
@@ -42,6 +45,44 @@ router.get('/:id(*)', authenticateJWT, async (req: Request, res: Response) => {
         logger.error(err);
 
         await client.query('ROLLBACK');
+        return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
+    } finally {
+        if (client)
+            client.release();
+    }
+});
+
+router.post('/send', authenticateJWT, async (req: Request, res: Response) => {
+    let type: NotificationType = req.body.type;
+    let reservationId = req.body.reservationId;
+    let forcedEmail = req.body.forcedEmail;
+
+    let client: null | PoolClient = null;
+    try {
+        client = await db.getConnection();
+        let reservation: Reservation | null = null;
+        let resource: Resource | null = null;
+
+        if (reservationId) {
+            reservation = await db.reservations.findOne({ id: reservationId }, client);
+            if (reservation?.resource_id)
+                resource = await db.resources.findOne({ id: reservation.resource_id }, client);
+        }
+
+        let success = false;
+        if (reservation && resource) {
+            if (type === "confirmation")
+                success = await sendReservationConfirmedNotification(reservation!, resource!, client, false);
+            else if (type === "cancellation")
+                success = await sendReservationCancelledNotification(reservation!, resource!, client, false);
+
+        }
+
+        res.json({ success: success });
+    }
+    catch (err: any) {
+        logger.error(err);
+
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
     } finally {
         if (client)

@@ -61,7 +61,7 @@ export const replacePlaceholders = (sourceText: string, data: {
     newText = newText.replaceAll('[reservation_start_date]', startDate ?? emptyLine);
     newText = newText.replaceAll('[reservation_end_date]', endDate ?? emptyLine);
 
-    newText = newText.replaceAll('[invoice_number]', data.reservation?.invoice?.number ?? emptyLine);
+    newText = newText.replaceAll('[invoice_number]', data.reservation?.invoice?.short_id?.toString() ?? emptyLine);
     newText = newText.replaceAll('[invoice_url]', data.reservation?.invoice?.hosted_invoice_url ?? emptyLine);
 
     newText = newText.replaceAll('[resource_name]', data.resource?.name ?? emptyLine);

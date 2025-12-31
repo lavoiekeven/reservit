@@ -2,7 +2,7 @@ import { Delete } from "@mui/icons-material";
 import EditIcon from '@mui/icons-material/Edit';
 import { Box, Divider, IconButton, Link, List, ListItem, Stack, Typography } from "@mui/material";
 import i18next from "i18next";
-import { numberToPriceString } from "../helpers/ResourceConverter";
+import { numberToPriceString } from "../helpers/Tools";
 import { Invoice, LineItem } from "../types/Reservation";
 
 export interface InvoiceDetailsProps {
@@ -93,11 +93,11 @@ const InvoiceDetails = (props: InvoiceDetailsProps) => {
                     </Stack>
                 </ListItem>}
 
-            {!props.previewMode && invoice.hosted_invoice_url && (
+            {props.canEdit && invoice.id && (
                 <>
                     <Divider />
                     <ListItem>
-                        <Link href={invoice.hosted_invoice_url} target="_blank"> Facture : {invoice.number}</Link>
+                        <Link href={window.location.origin + "/invoice?invoiceId=" + invoice.id} target="_blank"> Facture : {invoice.short_id}</Link>
                     </ListItem>
                 </>
             )}

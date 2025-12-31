@@ -37,7 +37,8 @@ router.use('/images', express.static(configs.imageDirectory));
 router.use('/configuration', Configuration);
 router.use('/notification', Notification);
 router.use('/square', Square);
-router.use('/invoice', require('./invoice').default);
+router.use('/invoice', require('./Invoice').default);
+router.use('/payment', require('./Payment').default);
 
 
 export default router;

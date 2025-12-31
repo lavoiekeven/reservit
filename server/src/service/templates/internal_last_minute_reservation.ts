@@ -3,7 +3,7 @@ import { Notification } from "../../types/Notification";
 import path from 'path';
 import * as fs from 'fs';
 
-const htmlFilePath = path.join(configs.workingDirectory, 'service', 'templates', '/internal_last_minute_reservation.html');
+const htmlFilePath = path.join(configs.workingDirectory, 'html_templates', '/internal_last_minute_reservation.html');
 let htmlContent = fs.readFileSync(htmlFilePath, 'utf-8');
 
 export const INTERNAL_LAST_MINUTE_RESERVATION_TEMPLATE: Notification = {

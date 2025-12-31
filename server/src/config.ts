@@ -50,6 +50,7 @@ const configs: Configurations = {
     fromDb: {
         reservation:
         {
+            baseUrl: 'http://localhost:5173',
             reservationType: 'campingField' /*| 'baseReservation'*/,
             backgroundImageUid: '',
             infoMessage: ''
@@ -60,7 +61,13 @@ const configs: Configurations = {
             email: 'compagnie@mail.com',
             website: 'https://website.com',
             phone: '1(123)456-7891',
-            logoImageUid: ''
+            logoImageUid: '',
+            address1: '',
+            address2: '',
+            city: '',
+            state: '',
+            zipcode: '',
+            country: '',
         },
         campsite:
         {

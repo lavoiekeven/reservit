@@ -1,19 +1,15 @@
 import { Box, Button, Grid, Paper, TextField, useTheme } from '@mui/material';
-
-import i18next from 'i18next';
-import { useEffect, useState } from 'react';
-import { Trans } from 'react-i18next';
-import request from '../../../../helpers/myAxios';
-import Header from '../../../Header';
-import { useNotify } from '../../../hooks/NotifyProvider';
-import ResourceTypeEditorModal from './ResourceTypeEditorModal';
-
-import React, { useCallback } from 'react';
-import { ResourceType } from '../../../../types/Resource';
-import { useConfirm } from '../../../modals/ConfirmModal';
-
 import { AllCommunityModule, ColDef, ModuleRegistry, RowDoubleClickedEvent, SelectionChangedEvent } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react'; // React Data Grid Component
+import i18next from 'i18next';
+import { useCallback, useEffect, useState } from 'react';
+import { Trans } from 'react-i18next';
+import request from '../../../../helpers/myAxios';
+import { ResourceType } from '../../../../types/Resource';
+import Header from '../../../Header';
+import { useNotify } from '../../../hooks/NotifyProvider';
+import { useConfirm } from '../../../modals/ConfirmModal';
+import ResourceTypeEditorModal from './ResourceTypeEditorModal';
 ModuleRegistry.registerModules([AllCommunityModule]);
 
 
@@ -34,7 +30,7 @@ function ManageResourceTypeView() {
 
     const handleSearch = () => {
 
-        let params = { ...filter };
+        const params = { ...filter };
 
         for (const key of Object.keys(params)) {
             if (!params[key])

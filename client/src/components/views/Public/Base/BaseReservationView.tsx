@@ -1,34 +1,28 @@
-import i18next from 'i18next';
-import React, { FocusEvent, useEffect, useState } from 'react';
-
-import { Box, Button, Fab, TextField, Typography } from '@mui/material';
+import InfoIcon from '@mui/icons-material/Info';
+import SearchIcon from '@mui/icons-material/Search';
+import ShoppingCartCheckoutIcon from '@mui/icons-material/ShoppingCartCheckout';
+import WarningIcon from '@mui/icons-material/Warning';
+import { Box, Button, Fab, Link as MuiLink, TextField, Typography } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import { DatePicker } from '@mui/x-date-pickers';
+import i18next from 'i18next';
 import moment from 'moment';
-import request from '../../../../helpers/myAxios';
-import { useNotify } from '../../../hooks/NotifyProvider';
-
-import { Link as MuiLink } from '@mui/material';
-
-import SearchIcon from '@mui/icons-material/Search';
-
+import React, { FocusEvent, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import request from '../../../../helpers/myAxios';
+import { formatPrice } from '../../../../helpers/Tools';
 import { ReservationAvailableResource, ReservationSession } from '../../../../types/Reservation';
+import { ResourceType } from '../../../../types/Resource';
+import useAppSettings from '../../../hooks/AppSettingsProvider';
+import { useNotify } from '../../../hooks/NotifyProvider';
+import { useScreenSize } from '../../../hooks/useScreenSize';
+import PublicProductDescriptionDialog from '../PublicProductDescriptionDialog';
 import PublicReservationModal from '../PublicReservationModal';
 
-import { useTranslation } from 'react-i18next';
-import { formatPrice } from '../../../../helpers/ResourceConverter';
+export default function PublicReservation() {
 
-import InfoIcon from '@mui/icons-material/Info';
-import WarningIcon from '@mui/icons-material/Warning';
-import { Info } from '../../../../types/Info';
-import { ResourceType } from '../../../../types/Resource';
-import PublicProductDescriptionDialog from '../PublicProductDescriptionDialog';
-
-import ShoppingCartCheckoutIcon from '@mui/icons-material/ShoppingCartCheckout';
-import { useScreenSize } from '../../../hooks/useScreenSize';
-
-export default function PublicReservation(props: { info: Info }) {
+    const { appSettings } = useAppSettings();
 
     const screenSize = useScreenSize();
     /*const confirm = useConfirm();*/
@@ -110,7 +104,7 @@ export default function PublicReservation(props: { info: Info }) {
     }
 
     const availableCampFields = results.map(item =>
-        <Box key={item.id} sx={{ width: "100%", border: 1, p: 1, borderRadius: 1, mt: 1, display: 'flex', backgroundColor: '#FFFFFFBB' }}>
+        <Box key={item.id} sx={{ width: "100%", border: 1, p: 1, borderRadius: 1, mt: 1, display: 'flex', backgroundColor: '#FFFFFFDD', borderColor: '#CCCCCC' }}>
             {item.image_uids && item.image_uids.length > 0 && <Box
                 component="img"
                 src={`/api/images/${item.image_uids[0]}`}
@@ -153,7 +147,7 @@ export default function PublicReservation(props: { info: Info }) {
             /*position: 'absolute',*/
             width: '100%',
             height: '100%',
-            backgroundImage: `url('/api/images/${props.info.reservationBackgroundImageUid}')`,
+            backgroundImage: `url('/api/images/${appSettings.reservationBackgroundImageUid}')`,
             backgroundPosition: 'center',
             backgroundSize: 'cover',
             backgroundRepeat: 'no-repeat',
@@ -161,13 +155,21 @@ export default function PublicReservation(props: { info: Info }) {
         }}>
             <Grid container>
                 <Grid size={{ xs: 2, lg: 2 }} sx={{ maxWidth: { xs: 150, md: 300 } }} justifyContent="center" alignItems="center">
-                    <Link to={props.info.companyWebsite}>
-                        <img style={{ maxHeight: '100px', marginTop: '20px', marginLeft: '20px' }} src={'/api/images/' + props.info.companyLogoImageUid} />
+                    <Link to={appSettings.companyWebsite || '#'}>
+                        <img style={{ maxHeight: '100px', marginTop: '20px', marginLeft: '20px' }} src={'/api/images/' + appSettings.companyLogoImageUid} />
                     </Link>
                 </Grid>
                 <Grid display="flex" justifyContent="center" alignItems="center" size={{ xs: 10, lg: 8 }}>
-                    <Typography alignContent={'center'} variant='h4' sx={{ display: { xs: 'inline-flex', md: 'none' }, mt: 0 }}>{i18next.t('PublicReservation.title')}</Typography>
-                    <Typography alignContent={'center'} variant='h1' sx={{ display: { xs: 'none', md: 'inline-flex' }, mt: 0 }}>{i18next.t('PublicReservation.title')}</Typography>
+                    <Typography alignContent={'center'} variant='h4' sx={{
+                        display: { xs: 'inline-flex', md: 'none' }, mt: 0, WebkitTextStroke: "1px #CCCCCC", fontWeight: "bold"
+                    }}>
+                        {i18next.t('PublicReservation.title')}
+                    </Typography>
+                    <Typography alignContent={'center'} variant='h1' sx={{
+                        display: { xs: 'none', md: 'inline-flex' }, mt: 0, WebkitTextStroke: "1px #CCCCCC", fontWeight: "bold"
+                    }}>
+                        {i18next.t('PublicReservation.title')}
+                    </Typography>
                 </Grid>
             </Grid>
 
@@ -181,15 +183,15 @@ export default function PublicReservation(props: { info: Info }) {
                 height: '80vh',
                 overflowY: 'auto',
             }}>
-                <Grid container spacing={1} sx={{ border: 1, p: 2, borderRadius: 1, backgroundColor: '#FFFFFFBB' }}>
+                <Grid container spacing={1} sx={{ border: 1, p: 2, borderRadius: 1, backgroundColor: '#FFFFFFBB', borderColor: '#CCCCCC' }}>
                     <Grid size={{ xs: 12, md: 4 }}>
                         <Box>
                             <TextField id="services" select label={i18next.t('PublicReservation.resourceType')} value={resourceType ? resourceType.id : 'all'} variant="outlined"
                                 slotProps={{ select: { native: true, }, }} size='small' fullWidth onChange={(e: any) => setResourceType(e.target.value)}>
                                 {
                                     [<option key={'all'} value={'all'}>{i18next.t('PublicReservation.allTypes')}</option>,
-                                    props.info.availableResourceTypes && props.info.availableResourceTypes.length > 0 &&
-                                    props.info.availableResourceTypes.map((type) => (
+                                    appSettings.availableResourceTypes && appSettings.availableResourceTypes.length > 0 &&
+                                    appSettings.availableResourceTypes.map((type) => (
                                         <option key={type.id} value={type.id}>{i18next.t(type.name)}</option>))]
                                 }
                             </TextField>
@@ -214,20 +216,20 @@ export default function PublicReservation(props: { info: Info }) {
                 </Grid>
 
                 {getMinimumDayCount() === 2 &&
-                    <Box sx={{ width: "100%", border: 2, px: 1, py: "0.5px", borderRadius: 1, mt: 1, display: 'flex', backgroundColor: '#fab345BB' }}>
+                    <Box sx={{ width: "100%", border: 2, px: 1, py: "0.5px", borderRadius: 1, mt: 1, display: 'flex', backgroundColor: '#fab345DD', borderColor: '#e67e2299' }}>
                         <WarningIcon sx={{ mr: 1 }} />
                         <Typography display={'inline-flex'} variant='subtitle1' sx={{ mt: '2px', minWidth: "200px" }}>{i18next.t('PublicReservation.msgMinimum2Days')}</Typography>
                     </Box>
                 }
-                {props.info.reservationInfoMessage &&
-                    <Box sx={{ width: "100%", border: 2, px: 1, py: "0.5px", borderRadius: 1, mt: 1, display: 'flex', backgroundColor: '#aed6f1BB' }}>
+                {appSettings.reservationInfoMessage &&
+                    <Box sx={{ width: "100%", border: 2, px: 1, py: "0.5px", borderRadius: 1, mt: 1, display: 'flex', backgroundColor: '#aed6f1DD', borderColor: '#3498db' }}>
                         <InfoIcon sx={{ mr: 1 }} />
-                        <Typography display={'inline-flex'} variant='subtitle1' sx={{ mt: '2px', minWidth: "200px" }}>{props.info.reservationInfoMessage}</Typography>
+                        <Typography display={'inline-flex'} variant='subtitle1' sx={{ mt: '2px', minWidth: "200px" }}>{appSettings.reservationInfoMessage}</Typography>
                     </Box>}
 
                 {availableCampFields}
             </Box >
-            <PublicReservationModal open={reservationSession != null ? true : false} reservationSession={reservationSession} onAbort={() => { setReservationSession(null); }} info={props.info} />
+            <PublicReservationModal open={reservationSession != null ? true : false} reservationSession={reservationSession} onAbort={() => { setReservationSession(null); }} />
             <PublicProductDescriptionDialog resource={viewResource} onClose={() => setViewResource(null)} onReserve={(item) => handleLock(item)} />
 
             <Fab variant="extended" size="small" color='info' sx={{
