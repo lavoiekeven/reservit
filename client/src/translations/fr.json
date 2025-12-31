@@ -55,6 +55,9 @@
         "title": "Changer de mot de passe"
     },
     "ConfigurationView": {
+        "browserTitle": "Titre de l'onglet du navigateur",
+        "browserIcon": "Icône de l'onglet du navigateur",
+        "uploadBrowserIcon": "Téléverser",
         "title": "Configurations",
         "style": "Apparence",
         "reservation": "Réservation",

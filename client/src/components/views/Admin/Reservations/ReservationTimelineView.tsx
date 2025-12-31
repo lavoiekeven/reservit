@@ -188,9 +188,12 @@ function ReservationTimelineView(props: ReservationTimelineViewProps) {
             filter.resource_type_id = props.selectedResourceType.id;
 
         request().get('/api/resource', { params: filter }).then((res) => {
-            setCalendarResources(res.data.map((resource: Resource) => {
+
+            let resources = res.data.map((resource: Resource) => {
                 return { id: resource.id, text: resource.name };
-            }));
+            });
+            resources = resources.sort((a: any, b: any) => a.text.localeCompare(b.text));
+            setCalendarResources(resources);
         }).catch((_err) => {
             setCalendarResources([]);
         });

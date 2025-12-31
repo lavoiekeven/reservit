@@ -18,6 +18,7 @@ const SquareCheckoutForm = (props: SquareCheckoutForm) => {
 
     useEffect(() => {
         request().get('/api/square/public').then((res) => {
+            console.log(res.data);
             setSquareInfo(res.data);
         }).catch((err) => {
             throw err;
@@ -26,12 +27,14 @@ const SquareCheckoutForm = (props: SquareCheckoutForm) => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
+    if (!squareInfo?.applicationId || !squareInfo?.locationId)
+        return null;
+
     return (
         <PaymentForm
             applicationId={squareInfo?.applicationId}
             cardTokenizeResponseReceived={async (squareToken, squareVerifiedBuyer) => {
                 props.onPayment({ squareToken, squareVerifiedBuyer });
-
             }}
             locationId={squareInfo?.locationId}>
             <CreditCard buttonProps={{
@@ -85,7 +88,7 @@ const PayModal = (props: Props) => {
     }
 
     return (
-        <Dialog open={props.open} maxWidth='sm' fullWidth>#
+        <Dialog open={props.open} maxWidth='sm' fullWidth>
             <DialogTitle id="form-dialog-title">{<Trans i18nKey='PayModal.title' />}</DialogTitle>
             <DialogContent>
                 <Grid container spacing={1} alignItems="center" sx={{ p: 1 }}>

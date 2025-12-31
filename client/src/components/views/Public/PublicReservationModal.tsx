@@ -1,11 +1,11 @@
 import CloseIcon from '@mui/icons-material/Close';
 import InfoIcon from '@mui/icons-material/Info';
 import { Alert, Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, Divider, FormControlLabel, Grid2, IconButton, List, ListItem, Stack, TextField, Tooltip, Typography } from '@mui/material';
-import {
+/*import {
     EmbeddedCheckout,
     EmbeddedCheckoutProvider
-} from '@stripe/react-stripe-js';
-import { loadStripe } from '@stripe/stripe-js';
+} from '@stripe/react-stripe-js';*/
+//import { loadStripe } from '@stripe/stripe-js';
 import i18next from 'i18next';
 import moment from 'moment';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -42,6 +42,9 @@ const SquareCheckoutForm = (props: CheckoutFormProps) => {
 
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
+    if (!squareInfo?.applicationId || !squareInfo?.locationId)
+        return null;
 
     return <Grid2 size={{ xs: 12 }} sx={{ p: 1, m: 0, }}>
         <Box sx={{ border: 1, p: 1, m: 0, borderRadius: 1, borderColor: 'grey.400', mb: 2 }}>
@@ -80,7 +83,7 @@ const SquareCheckoutForm = (props: CheckoutFormProps) => {
     </Grid2>
 }
 
-const StripeCheckoutForm = (props: CheckoutFormProps) => {
+{/*const StripeCheckoutForm = (props: CheckoutFormProps) => {
 
     const [stripePromise, setStripePromise] = useState<any>(null);
 
@@ -117,7 +120,7 @@ const StripeCheckoutForm = (props: CheckoutFormProps) => {
             </EmbeddedCheckoutProvider>
         </div>
     )
-}
+}*/}
 
 interface CustomerFormProps {
     emailInput?: React.RefObject<HTMLInputElement | null>,
@@ -329,8 +332,23 @@ const PublicReservationModal = (props: PublicReservationModalProps) => {
         return regex.test(email);
     };
 
+    function formatToE164(phone: string): string {
+        // Retire tout sauf les chiffres
+        let digits = phone.replace(/\D/g, '');
+
+        // Si le numéro commence par 1 (code pays US/CA), on garde
+        // Sinon on ajoute le 1 par défaut
+        if (digits.length === 10)
+            digits = '1' + digits;
+        else if (digits.length === 11 && digits.startsWith('1')) { /*OK*/ }
+        else
+            return phone;
+
+        return `+${digits}`;
+    }
+
     const validatePhone = (phone: string) => {
-        const regex = /^(1-)?\d{3}-\d{3}-\d{4}$|^1?\d{10, 11}$/;
+        const regex = /^(?:\+?1\s*[-.]?\s*)?(?:\(?\d{3}\)?|\d{3})[-.\s]?\d{3}[-.\s]?\d{4}$/;
         //const regex = /^(\+?1)?[-. ]?\(?([0-9]{3})\)?[-. ]?([0-9]{3})[-. ]?([0-9]{4})$/;
         return regex.test(phone);
     };
@@ -356,7 +374,7 @@ const PublicReservationModal = (props: PublicReservationModalProps) => {
                     email: emailInput.current!.value,
                     first_name: firstNameInput.current!.value,
                     last_name: lastNameInput.current!.value,
-                    phone: phoneInput.current!.value
+                    phone: formatToE164(phoneInput.current!.value)
                 }
                 setCustomer(customer);
                 if (props.reservationSession?.policy?.markdown_content) {
@@ -430,9 +448,9 @@ const PublicReservationModal = (props: PublicReservationModalProps) => {
 
                     {activeScreen === 'pay' &&
                         <Grid2 size={12}>
-                            {appSettings.paymentPlatform === 'stripe' &&
+                            {/*appSettings.paymentPlatform === 'stripe' &&
                                 <StripeCheckoutForm reservationSession={props.reservationSession} customer={customer} />
-                            }
+                            */}
 
                             {appSettings.paymentPlatform === 'square' &&
                                 <SquareCheckoutForm reservationSession={props.reservationSession} customer={customer} />

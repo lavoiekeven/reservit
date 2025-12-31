@@ -21,6 +21,8 @@ export interface Configurations {
     fromDb: {
         reservation:
         {
+            iconUid: string,
+            title: string,
             baseUrl: string,
             reservationType: 'campingField' /*| 'baseReservation'*/,
             backgroundImageUid: string,

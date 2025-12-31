@@ -1,4 +1,41 @@
 import { Configurations } from "./types/Configurations";
+import path from 'path';
+import * as fs from 'fs';
+import { fileTypeFromFile } from 'file-type';
+import { config } from "process";
+
+export const updateTitleAndIcon = async () => {
+    const htmlFilePath = path.join(configs.workingDirectory, 'public', 'index.html');
+
+    // Read the current file content
+    let content = fs.readFileSync(htmlFilePath, 'utf-8');
+
+    if (configs.fromDb.reservation.title?.length)
+        content = content.replace(/<title>[\s\S]*?<\/title>/i, `<title>${configs.fromDb.reservation.title}</title>`);
+
+
+    // Update the icon
+    if (configs.fromDb.reservation.iconUid?.length) {
+
+        const iconPath = path.join(__dirname, 'public', 'images', configs.fromDb.reservation.iconUid);
+        const type = await fileTypeFromFile(iconPath);
+        let extention = type?.ext || 'png';
+        if (extention === 'xml')
+            extention = 'svg';
+        let mimeType = type?.mime || 'image/png';
+        if (mimeType === 'application/xml')
+            mimeType = 'image/svg+xml';
+
+        fs.copyFileSync(iconPath, path.join(configs.workingDirectory, 'public', `favicon.${extention}`));
+
+        content = content.replace(
+            /<link rel="icon"[^>]*>/,
+            `<link rel="icon" type="${mimeType}" href="/favicon.${extention}" />`
+        );
+    }
+
+    fs.writeFileSync(htmlFilePath, content, 'utf-8');
+};
 
 export const updateDbConfigs = (newDbConfig: any) => {
 
@@ -27,6 +64,8 @@ export const updateDbConfigs = (newDbConfig: any) => {
         delete newDbConfig.stripe;
 
     configs.fromDb = newDbConfig;
+
+    updateTitleAndIcon();
 }
 
 const configs: Configurations = {
@@ -44,12 +83,14 @@ const configs: Configurations = {
         password: process.env.SU_PASSWORD || 'C@mping2315'
     },
     db: {
-        url: process.env.DB_URL || 'postgresql://postgres:example@127.0.0.1:5432/postgres',
+        url: process.env.DB_URL || /*'postgresql://postgres:Reserv2026ation!@51.222.205.7:5432/postgres', //*/'postgresql://postgres:example@127.0.0.1:5432/postgres',
         schemaName: process.env.DB_SCHEMA || 'reserv',
     },
     fromDb: {
         reservation:
         {
+            iconUid: '',
+            title: 'Réservation en ligne',
             baseUrl: 'http://localhost:5173',
             reservationType: 'campingField' /*| 'baseReservation'*/,
             backgroundImageUid: '',

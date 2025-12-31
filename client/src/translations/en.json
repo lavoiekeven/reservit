@@ -55,6 +55,9 @@
         "title": "Change password"
     },
     "ConfigurationView": {
+        "browserTitle": "Browser Tab Title",
+        "browserIcon": "Browser Tab Icon",
+        "uploadBrowserIcon": "Upload Browser Icon",
         "title": "Configurations",
         "style": "Appearance",
         "reservation": "Reservation",

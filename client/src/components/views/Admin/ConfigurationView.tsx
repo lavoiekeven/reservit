@@ -131,6 +131,8 @@ const ConfigurationView = () => {
     const [backgroundImagePreview, setBackgroundImagePreview] = useState<string | null>(null);
     const [campsiteMapImage, setCampsiteMapImage] = useState<File | null>(null);
     const [campsiteMapImagePreview, setCampsiteMapImagePreview] = useState<string | null>(null);
+    const [browserIcon, setBrowserIcon] = useState<File | null>(null);
+    const [browserIconPreview, setBrowserIconPreview] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
     const [hasChanges, setHasChanges] = useState(false);
 
@@ -195,6 +197,14 @@ const ConfigurationView = () => {
             }
             reader.readAsDataURL(file);
         }
+        else if (key === 'browserIcon') {
+            setBrowserIcon(file);
+            const reader = new FileReader();
+            reader.onload = () => {
+                setBrowserIconPreview(reader.result as string);
+            }
+            reader.readAsDataURL(file);
+        }
     };
 
     const handleSave = async () => {
@@ -252,6 +262,21 @@ const ConfigurationView = () => {
                 })
         }
 
+        if (browserIcon) {
+            const formData = new FormData();
+            formData.append('file', browserIcon);
+            await request().post('/api/image', formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                }
+            })
+                .then((res) => {
+                    configurations.reservation.iconUid = res.data;
+                }).catch((err) => {
+                    notify.error(err);
+                })
+        }
+
         request().post('/api/configuration', configurations)
             .then((_res) => {
             }).catch((err) => {
@@ -295,6 +320,17 @@ const ConfigurationView = () => {
                 campsite: {
                     ...prev.campsite,
                     mapImageUid: '',
+                }
+            }));
+        }
+        else if (key === 'browserIcon') {
+            setBrowserIcon(null);
+            setBrowserIconPreview(null);
+            setConfig((prev: any) => ({
+                ...prev,
+                reservation: {
+                    ...prev.reservation,
+                    iconUid: '',
                 }
             }));
         }
@@ -372,9 +408,15 @@ const ConfigurationView = () => {
                         <Card>
                             <CardHeader title={i18next.t("ConfigurationView.reservation")} sx={{ backgroundColor: 'primary.light' }} />
                             <CardContent>
+                                <TextField fullWidth label={i18next.t("ConfigurationView.browserTitle")} value={config.reservation.title}
+                                    onChange={(e) => handleChange('reservation', 'title', e.target.value)} margin="dense" />
+                                {UploadImageComponent(browserIconPreview, config.reservation.iconUid || '',
+                                    i18next.t("ConfigurationView.browserIcon"), i18next.t("ConfigurationView.uploadBrowserIcon"),
+                                    (e) => handleImageChange(e, 'browserIcon'), () => handleImageDelete('browserIcon'))}
+
                                 <TextField fullWidth label={i18next.t("ConfigurationView.baseUrl")} value={config.reservation.baseUrl}
                                     onChange={(e) => handleChange('reservation', 'baseUrl', e.target.value)} margin="dense" />
-                                <TextField fullWidth select label={i18next.t("ConfigurationView.reservationType")} value={config.reservation.reservationType}
+                                <TextField sx={{ mt: 1 }} fullWidth select label={i18next.t("ConfigurationView.reservationType")} value={config.reservation.reservationType}
                                     onChange={(e) => handleChange('reservation', 'reservationType', e.target.value)}>
                                     {reservationTypes.map((type) => (
                                         <MenuItem key={type} value={type}>
