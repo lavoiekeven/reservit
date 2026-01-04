@@ -1,56 +1,24 @@
-import { Notification } from './../../types/Notification.d';
 import { Request, Response, Router } from 'express';
-
+import { PoolClient } from 'pg';
+import configs from '../../config';
 import db from '../../db';
-import * as ScheduleManager from '../../service/ScheduleManager';
-
+import * as StripeManager from '../../service/StripeManager';
+import logger from '../../tools/Logger';
+import { confirmReservationPayment } from '../../service/PaymentManager';
+import Stripe from 'stripe';
 const router = Router();
 
-import { PoolClient } from 'pg';
-import logger from '../../tools/Logger';
-import { sendHtmlMail } from '../../tools/Mailer';
-import { Reservation } from '../../types/Reservation';
+const paymentIntentSucceeded = async (paymentIntent: Stripe.PaymentIntent, client: PoolClient) => {
 
-import Stripe from 'stripe';
-import configs from '../../config';
-import { replacePlaceholders } from '../../tools/DocumentEditor';
-import moment from 'moment';
+    await confirmReservationPayment({
+        paymentSource: 'stripe',
+        reservationSessionId: paymentIntent.metadata.reservation_session_id,
+        paymentResult: paymentIntent
+    }, client);
 
-/*const paymentIntentSucceeded = async (paymentIntent: Stripe.PaymentIntent, client: PoolClient) => {
-    let reservationSessionId = paymentIntent.metadata.reservation_session_id;
-    logger.info("Receive Stripe feedback for reservation_session_id : " + reservationSessionId);
-
-    let payment_total = paymentIntent.amount;
-    let payment_deposit = paymentIntent.amount_received;
-    let payment_taxes = 0;
-
-    let reservationSession = await db.reservationSessions.findOne({ id: reservationSessionId }, client);
-    let resource = await db.resources.findOne({ id: reservationSession.resource_id }, client);
-
-    let reservation: Reservation = {
-        ref: reservationSession.ref,
-        reservation_session_id: reservationSession.id,
-        resource_id: reservationSession.resource_id,
-        resource_type_id: resource.resource_type_id,
-        customer: reservationSession.customer,
-        card_ids: [],
-        note: '',
-        status: 'ordered',
-        start_date: reservationSession.start_date,
-        end_date: reservationSession.end_date,
-        language: reservationSession.language || 'fr',
-    }
-
-    if (reservationSession.approved_policy)
-        reservation.approved_policy = reservationSession.approved_policy;
-
-    if (paymentIntent.metadata.line_items)
-        reservation.line_items = JSON.parse(paymentIntent.metadata.line_items);
-
-    ScheduleManager.addReservationToSchedule(reservation, client);
 }
 
-const invoiceCreated = async (invoice: Stripe.Invoice, client: PoolClient) => {
+/*const invoiceCreated = async (invoice: Stripe.Invoice, client: PoolClient) => {
 
     let reservation = await db.reservations.findOne({ reservation_session_id: invoice.metadata.reservation_session_id }, client);
     if (reservation) {
@@ -131,14 +99,14 @@ router.post('/webhook', async (req, res) => {
         await client.query('BEGIN');
 
         // Handle the event
-        /* if (event.type == 'payment_intent.succeeded') {
-             const paymentIntent: Stripe.PaymentIntent = event.data.object;
-             await paymentIntentSucceeded(paymentIntent, client);
-         }
-         else if (event.type == 'invoice.created') {
-             const invoice: Stripe.Invoice = event.data.object;
-             await invoiceCreated(invoice, client);
-         }*/
+        if (event.type == 'payment_intent.succeeded') {
+            const paymentIntent: Stripe.PaymentIntent = event.data.object;
+            await paymentIntentSucceeded(paymentIntent, client);
+        }
+        /*else if (event.type == 'invoice.created') {
+            const invoice: Stripe.Invoice = event.data.object;
+            await invoiceCreated(invoice, client);
+        }*/
 
         await client.query('COMMIT');
 
@@ -154,6 +122,38 @@ router.post('/webhook', async (req, res) => {
 
     // Return a response to acknowledge receipt of the event
     res.json({ received: true });
+});
+
+
+router.post('/create-payment-intent', async (req, res) => {
+    const { reservationSessionId, customer } = req.body;
+
+    logger.info("Receive Stripe feedback.");
+
+    let client: null | PoolClient = null;
+    try {
+        client = await db.getConnection();
+
+        let reservationSession = await db.reservationSessions.findOne({ id: reservationSessionId }, client);
+        if (customer && !reservationSession.customer) {
+            reservationSession.customer = customer;
+            await db.reservationSessions.update(reservationSession, { id: reservationSession.id }, client);
+        }
+        let invoice = await db.invoices.findOne({ id: reservationSession.invoice_id }, client);
+        let amount = invoice.amount_remaining;
+
+        let paymentIntent = await StripeManager.createPaymentIntent(amount, reservationSessionId);
+
+        res.json({ clientSecret: paymentIntent.client_secret });
+
+    } catch (err: any) {
+        logger.error(err);
+        res.json({ error: true });
+    }
+    finally {
+        if (client)
+            client.release();
+    }
 });
 
 export default router;

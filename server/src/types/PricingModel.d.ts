@@ -2,6 +2,7 @@ import { Schedule } from "./ScheduleAvailability";
 
 export interface Taxe {
     name: string,
+    licenceNumber?: string,
     fixed_price?: number | null,
     ratio_price?: number | null
 }

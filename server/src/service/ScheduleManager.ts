@@ -208,9 +208,7 @@ export const addReservationToSchedule = async (reservation: Reservation, client:
                 await addEventToScheduleAvailabilities(afterSchedules, reservation, client);
         }
 
-        const newReservation = await db.reservations.insert(reservation, client);
-
-        return newReservation;
+        return await db.reservations.insert(reservation, client);
     } catch (err) {
         logger.error(err);
     }

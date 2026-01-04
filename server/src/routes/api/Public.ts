@@ -4,22 +4,18 @@ import moment from 'moment';
 import { PoolClient } from 'pg';
 import configs from '../../config';
 import db from '../../db';
-import * as ScheduleManager from '../../service/ScheduleManager';
-import { applyPaymentToInvoice, createInvoice } from '../../tools/InvoiceCreator';
-import logger from '../../tools/Logger';
-import { PricingModel } from '../../types/PricingModel';
-import { Invoice, Payment, Reservation, ReservationAvailableResource, ReservationSession, WarningType } from '../../types/Reservation';
-
-const requestIp = require('request-ip');
-
+import { confirmReservationPayment } from '../../service/PaymentManager';
 import * as mySquare from '../../service/SquareManager';
 import * as myStripe from '../../service/StripeManager';
+import { createInvoice } from '../../tools/InvoiceCreator';
+import logger from '../../tools/Logger';
 import { getElectricityAmp } from '../../tools/ResourceHelper';
 import { CampField } from '../../types/CampField';
-import { Resource, ResourceType } from '../../types/Resource';
-import { bigIntToNumber } from '../../tools/Serializer';
+import { PricingModel } from '../../types/PricingModel';
 import { PublicInvoice, PublicPayment } from '../../types/PublicInvoice';
-import { sendReservationConfirmedNotification } from '../../service/NotificationManager';
+import { Invoice, Reservation, ReservationAvailableResource, ReservationSession, WarningType } from '../../types/Reservation';
+import { Resource, ResourceType } from '../../types/Resource';
+const requestIp = require('request-ip');
 
 const router = Router();
 
@@ -50,7 +46,9 @@ router.get('/info', async (req: Request, res: Response) => {
         companyWebsite: configs.fromDb.company.website,
         companyPhone: configs.fromDb.company.phone,
         companyLogoImageUid: configs.fromDb.company.logoImageUid,
-        paymentPlatform: configs.fromDb.payment.platform
+        paymentPlatform: configs.fromDb.payment.platform,
+        currency: configs.fromDb.payment.currency,
+        taxes: configs.fromDb.payment.taxes
     });
 });
 
@@ -451,61 +449,23 @@ router.post('/pay', async (req: Request, res: Response) => {
         client = await db.getConnection();
         await client.query('BEGIN');
 
-        const newReservationId = crypto.randomUUID();
-
         let reservationSession: ReservationSession = await db.reservationSessions.findOne({ id: reservationSessionId }, client);
         let invoice = await db.invoices.findOne({ id: reservationSession.invoice_id }, client);
 
         const paymentId = crypto.randomUUID();
         let paymentRes: any = await mySquare.createPayment(paymentId, invoice.id, squareToken.token, invoice.amount_remaining);
-        paymentRes = bigIntToNumber(paymentRes);
-        invoice = applyPaymentToInvoice(invoice, paymentRes.payment?.amountMoney?.amount ? paymentRes.payment.amountMoney.amount : 0);
-        invoice.reservation_id = newReservationId;
-        invoice.customer = customer;
 
-        let payment: Payment = {
-            id: paymentId,
-            invoice_id: invoice.id,
-            reservation_id: newReservationId,
-            payment_source: 'square',
-            payment_amount: paymentRes.payment?.amountMoney?.amount ? Number(paymentRes.payment.amountMoney.amount) : 0,
-            transaction_id: paymentRes.payment?.id,
-            provider_payment_info: paymentRes
-        };
-        await db.payments.insert(payment, client);
-        await db.invoices.update(invoice, { id: invoice.id }, client);
+        let newReservationId = await confirmReservationPayment({
+            paymentSource: 'square',
+            paymentId,
+            reservationSessionId,
+            reservationSession,
+            paymentResult: paymentRes,
+            invoice,
+            customer
+        }, client);
 
-        let resource = await db.resources.findOne({ id: reservationSession.resource_id }, client);
-
-        let reservation: Reservation = {
-            id: newReservationId,
-            ref: reservationSession.ref,
-            reservation_session_id: reservationSession.id,
-            resource_id: reservationSession.resource_id,
-            resource_type_id: resource.resource_type_id,
-            customer: customer,
-            card_ids: [],
-            note: '',
-            status: 'confirmed',
-            start_date: reservationSession.start_date,
-            end_date: reservationSession.end_date,
-            language: reservationSession.language || 'fr',
-            invoice_id: invoice.id,
-            adult_count: reservationSession.adult_count,
-            child_count: reservationSession.child_count,
-            search_params: reservationSession.search_params
-        }
-
-        if (reservationSession.approved_policy)
-            reservation.approved_policy = reservationSession.approved_policy;
-
-        await ScheduleManager.addReservationToSchedule(reservation, client);
-
-        reservation.invoice = invoice;
-
-        await sendReservationConfirmedNotification(reservation, resource, client, true);
-
-        res.send({});
+        res.send({ newReservationId });
 
         await client.query('COMMIT');
     } catch (err: any) {
@@ -534,21 +494,24 @@ router.get('/checkout-status', async (req: Request, res: Response) => {
                 let reservation: Reservation = await db.reservations.findOne({ reservation_session_id: reservationSession.id }, client);
                 //if (reservation && session.payment_status == 'paid' || session.payment_status == 'no_payment_required') {
 
-                reservation.resource = await db.resources.findOne({ id: reservation.resource_id }, client);
+                if (reservation) {
+                    reservation.resource = await db.resources.findOne({ id: reservation.resource_id }, client);
 
-                if (reservation.resource.resource_type_id == campingFieldType?.id)
-                    reservation.resource = await resourceToCampField(reservation.resource, reservationSession.pricing_model_id, client);
+                    if (reservation.resource.resource_type_id == campingFieldType?.id)
+                        reservation.resource = await resourceToCampField(reservation.resource, reservationSession.pricing_model_id, client);
+                    else
+                        reservation.resource = await resourceToReservationAvailableResource(reservation.resource, reservationSession.pricing_model_id, client);
+
+                    res.send({ reservation });
+                }
                 else
-                    reservation.resource = await resourceToReservationAvailableResource(reservation.resource, reservationSession.pricing_model_id, client);
-
-                res.send({ reservation });
-                return;
-                //}
+                    res.send({ reservationSession });
             }
-            res.send({ reservationSession });
+            else
+                res.status(StatusCodes.NOT_FOUND).json({ error: 'Reservation session not found' });
+
         } catch (err: any) {
             logger.error(err);
-
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: err.message });
         }
         finally {

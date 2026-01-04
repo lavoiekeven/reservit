@@ -121,7 +121,8 @@
         },
         "smtp2goFields": {
             "apiKey": "API Key"
-        }
+        },
+        "currency": "Currency"
     },
     "Customer": {
         "address1": "Mailing address",
@@ -451,7 +452,8 @@
         "unitPrice": "Price/night",
         "water": "Water",
         "weekendPrice": "Weekend Price",
-        "showCancelled": "Show Cancelled Reservations"
+        "showCancelled": "Show Cancelled Reservations",
+        "printConfirmation": "Print Confirmation"
     },
     "ReservationEditorModal": {
         "attendees": "Attendees",
@@ -589,7 +591,8 @@
         "includedAdultCount": "Number of adults included",
         "includedChild": "Children",
         "additionalChildPrice": "Additional child price",
-        "includedChildCount": "Number of children included"
+        "includedChildCount": "Number of children included",
+        "weekendBookingPolicy": "Weekend Booking Policy"
     },
     "SellingModelView": {
         "activeDates": "Activation Date",
@@ -696,5 +699,16 @@
         "invoice_url": "Invoice URL",
         "resource_name": "Resource Name",
         "resource_note": "Resource Note"
+    },
+    "ReservationStatus": {
+        "undefined": "Undefined",
+        "confirmedPaid": "Sched. Paid",
+        "confirmedPartiallyPaid": "Sched. Part Paid",
+        "confirmedUnpaid": "Sched. Unpaid",
+        "checkedIn": "Checked In",
+        "checkedOut": "Checked Out",
+        "completed": "Completed",
+        "canceled": "Canceled",
+        "legend": "Status :"
     }
 }

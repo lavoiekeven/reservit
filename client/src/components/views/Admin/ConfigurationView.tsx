@@ -8,6 +8,7 @@ import Header from "../../Header";
 import { Trans } from "react-i18next";
 import DeleteIcon from '@mui/icons-material/Delete';
 import Configurations from "../../../types/Configurations";
+import { TaxeTagEditor } from "../../TaxeTagEditor";
 
 const reservationTypes = ['baseReservation', 'campingField'] as const;
 type ReservationType = typeof reservationTypes[number];
@@ -153,7 +154,7 @@ const ConfigurationView = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 
-    const handleChange = (section: string, key: string, value: string) => {
+    const handleChange = (section: string, key: string, value: string | object) => {
         setHasChanges(true);
         setConfig((prev: any) => ({
             ...prev,
@@ -454,6 +455,15 @@ const ConfigurationView = () => {
                         <Card>
                             <CardHeader title={i18next.t("ConfigurationView.payment")} sx={{ backgroundColor: 'primary.light' }} />
                             <CardContent>
+
+                                <TextField fullWidth select label={i18next.t("ConfigurationView.currency")} value={config.payment.currency}
+                                    onChange={(e) => handleChange('payment', 'currency', e.target.value)} sx={{ py: 1 }}>
+                                    <MenuItem key={'CAD'} value={'CAD'}>CAD</MenuItem>
+                                    <MenuItem key={'USD'} value={'USD'}>USD</MenuItem>
+                                </TextField>
+
+                                <TaxeTagEditor value={config.payment.taxes} onChange={(taxes) => handleChange('payment', 'taxes', taxes)} />
+
                                 <TextField fullWidth select label={i18next.t("ConfigurationView.provider")} value={config.payment.platform}
                                     onChange={(e) => handleChange('payment', 'platform', e.target.value)}>
                                     <MenuItem key={'stripe'} value={'stripe'}>{i18next.t(`ConfigurationView.stripe`)}</MenuItem>

@@ -1,5 +1,5 @@
 import { Email, Phone } from "@mui/icons-material";
-import { Box, Button, Container, Grid2 as Grid, Paper, Typography } from '@mui/material';
+import { Box, Button, CircularProgress, Container, Grid2 as Grid, Paper, Typography } from '@mui/material';
 import i18next from 'i18next';
 import moment from 'moment';
 import React, { useEffect } from 'react';
@@ -19,17 +19,27 @@ export default function PublicReservationCompletedView() {
 
     const reservation_session_id = searchParams.get("reservation_session_id");
 
-    useEffect(() => {
+    const checkStatus = () => {
         request().get('/api/public/checkout-status', { params: { reservation_session_id: reservation_session_id } }).then((res) => {
-            if (res.data.length === 0)
-                notify.info(i18next.t('PublicReservation.msgReservationNotFound'));
+            if (res.data.reservation?.id) {
+                if (res.data.length === 0)
+                    notify.info(i18next.t('PublicReservation.msgReservationNotFound'));
 
-            setReservation(res.data.reservation);
+                setReservation(res.data.reservation);
+            }
+            else {
+                setTimeout(() => {
+                    checkStatus();
+                }, 2000);
+            }
 
         }).catch((err) => {
             setReservation(null);
-            notify.info(i18next.t('PublicReservation.msgReservationNotFound'));
         });
+    }
+
+    useEffect(() => {
+        checkStatus();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [reservation_session_id, searchParams])
 
@@ -115,7 +125,7 @@ export default function PublicReservationCompletedView() {
                                 sx={{ mt: 3 }}
                                 onClick={() => window.print()}
                             >
-                                Imprimer la confirmation
+                                {i18next.t('PublicReservation.printConfirmation')}
                             </Button>
                             <Box sx={{ mt: 3, textAlign: "center", color: "text.secondary" }}>
                                 <Typography>
@@ -139,6 +149,7 @@ export default function PublicReservationCompletedView() {
                             <Typography variant="h6" color="error" gutterBottom>
                                 {i18next.t('PublicReservation.msgReservationNotYetProcessed')}
                             </Typography>
+                            <CircularProgress />
                         </Paper>
                     </Container>
                 }

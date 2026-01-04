@@ -109,8 +109,8 @@ export default function PublicReservation() {
 
     const getMinimumSleepCount = (date: Date) => {
 
-        if (moment(date).day() === 5 || moment(date).day() === 6)
-            return 2;
+        /*if (moment(date).day() === 5 || moment(date).day() === 6)
+            return 2;*/
         return 1;
     };
 
@@ -195,7 +195,7 @@ export default function PublicReservation() {
     );
 
     const handleSleepCountBlur = (e: FocusEvent<HTMLInputElement>) => {
-        if (!sleepCount)
+        if (sleepCount < getMinimumSleepCount(arrivalDate))
             setSleepCount(getMinimumSleepCount(arrivalDate));
     };
 

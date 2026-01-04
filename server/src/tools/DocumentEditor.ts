@@ -60,7 +60,7 @@ export const replacePlaceholders = (sourceText: string, data: {
 
     newText = newText.replaceAll('[invoice_number]', data.reservation?.invoice?.short_id?.toString() ?? '');
 
-    let invoiceUrl = configs.fromDb.reservation.baseUrl.replace(/\/+$/, '') + '/invoices?invoiceId=' + (data.reservation?.invoice?.id ?? '');
+    let invoiceUrl = configs.fromDb.reservation.baseUrl.replace(/\/+$/, '') + '/invoice?invoiceId=' + (data.reservation?.invoice?.id ?? '');
     newText = newText.replaceAll('[invoice_url]', invoiceUrl);
 
     newText = newText.replaceAll('[resource_name]', data.resource?.name ?? '');

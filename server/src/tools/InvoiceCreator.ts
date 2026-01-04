@@ -112,7 +112,7 @@ export const createInvoice = (params: {
     let tax_amount = new Decimal(0);
     let taxes: { taxe: Taxe, amount: number }[] = [];
 
-    for (let taxe of configs.fromDb.taxes) {
+    for (let taxe of configs.fromDb.payment.taxes) {
         let tax = new Decimal(0);
         if (taxe.ratio_price)
             tax = taxable_amount.mul(taxe.ratio_price);
@@ -155,7 +155,7 @@ export const updateInvoice = (invoice: Invoice): Invoice => {
     let tax_amount = new Decimal(0);
     let taxes: { taxe: Taxe, amount: number }[] = [];
 
-    for (let taxe of configs.fromDb.taxes) {
+    for (let taxe of configs.fromDb.payment.taxes) {
         let tax = new Decimal(0);
         if (taxe.ratio_price)
             tax = taxable_amount.mul(taxe.ratio_price);
@@ -184,7 +184,10 @@ export const applyPaymentToInvoice = (invoice: Invoice, paidAmount: number): Inv
     const newInvoice = { ...invoice };
     newInvoice.amount_paid = new Decimal(invoice.amount_paid).add(new Decimal(paidAmount)).trunc().toNumber();
     newInvoice.amount_remaining = new Decimal(newInvoice.total).sub(new Decimal(newInvoice.amount_paid)).trunc().toNumber();
-    if (newInvoice.amount_remaining <= 0)
+
+    if (newInvoice.amount_paid === 0)
+        newInvoice.status = "unpaid";
+    else if (newInvoice.amount_remaining <= 0)
         newInvoice.status = "paid";
     else
         newInvoice.status = "partially_paid";
@@ -196,7 +199,9 @@ export const applyRefundToInvoice = (invoice: Invoice, refundAmount: number): In
     newInvoice.amount_paid = new Decimal(invoice.amount_paid).sub(new Decimal(refundAmount)).trunc().toNumber();
     newInvoice.amount_remaining = new Decimal(newInvoice.total).sub(new Decimal(newInvoice.amount_paid)).trunc().toNumber();
 
-    if (newInvoice.amount_remaining <= 0)
+    if (newInvoice.amount_paid === 0)
+        newInvoice.status = "unpaid";
+    else if (newInvoice.amount_remaining <= 0)
         newInvoice.status = "paid";
     else
         newInvoice.status = "partially_paid";

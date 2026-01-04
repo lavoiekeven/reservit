@@ -49,7 +49,9 @@ export interface Configurations {
         },
         payment:
         {
-            platform: 'square' | 'square',
+            currency: 'CAD' | 'USD',
+            taxes: Taxe[],
+            platform: 'square' | 'stripe',
             stripe:
             {
                 privateKey: string,
@@ -79,8 +81,7 @@ export interface Configurations {
             {
                 apiKey: string,
             }
-        },
-        taxes: Taxe[]
+        }
     }
 };
 export default configs;

@@ -121,7 +121,8 @@
         },
         "smtp2goFields": {
             "apiKey": "Clé API"
-        }
+        },
+        "currency": "Devise"
     },
     "Customer": {
         "address1": "Adresse postale",
@@ -451,7 +452,8 @@
         "unitPrice": "Prix / jour",
         "water": "Eau",
         "weekendPrice": "Prix / fin de semaine",
-        "showCancelled": "Afficher les annulations"
+        "showCancelled": "Afficher les annulations",
+        "printConfirmation": "Imprimer la confirmation"
     },
     "ReservationEditorModal": {
         "attendees": "Participants",
@@ -589,7 +591,8 @@
         "includedAdultCount": "Nombre adultes inclus",
         "includedChild": "Enfants",
         "additionalChildPrice": "Prix enfants supplémentaires",
-        "includedChildCount": "Nombre enfants inclus"
+        "includedChildCount": "Nombre enfants inclus",
+        "weekendBookingPolicy": "Politique de réservation de fin de semaine"
     },
     "SellingModelView": {
         "activeDates": "Date d'activation",
@@ -694,7 +697,18 @@
         "reservation_end_date": "Date de fin de la réservation",
         "invoice_number": "Numéro de facture",
         "invoice_url": "Lien vers la facture",
-        "resource_name": "Nom de la ressource",
-        "resource_note": "Note associée à la ressource"
+        "resource_name": "Nom de l'article",
+        "resource_note": "Note associée à l'article"
+    },
+    "ReservationStatus": {
+        "undefined": "N.D",
+        "confirmedPaid": "Plan. Payée",
+        "confirmedPartiallyPaid": "Plan. Part. Payée",
+        "confirmedUnpaid": "Plan. Non Payée",
+        "checkedIn": "Checked-in",
+        "checkedOut": "Checked-out",
+        "completed": "Terminé",
+        "canceled": "Annulé",
+        "legend": "Statut:"
     }
 }

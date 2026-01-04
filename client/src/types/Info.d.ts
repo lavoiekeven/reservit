@@ -1,3 +1,4 @@
+import { Taxe } from "./PricingModel"
 import { ResourceType } from "./Resource"
 
 export interface Info {
@@ -13,4 +14,6 @@ export interface Info {
     companyPhone: string
     companyLogoImageUid: string,
     paymentPlatform: 'stripe' | 'square',
+    currency: 'CAD' | 'USD',
+    taxes: Taxe[]
 }

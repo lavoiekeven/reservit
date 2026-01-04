@@ -136,7 +136,7 @@ export default function PublicReservation() {
     );
 
     const handleSleepCountBlur = (e: FocusEvent<HTMLInputElement>) => {
-        if (!dayCount)
+        if (dayCount < getMinimumDayCount())
             setDayCount(getMinimumDayCount());
     };
 

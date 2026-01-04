@@ -12,7 +12,7 @@ const checkConfigs = async () => {
     try {
         if (configs.fromDb.payment.square.accessToken != loadedAccessToken) {
             client = new SquareClient({
-                environment: SquareEnvironment.Sandbox,
+                environment: configs.fromDb.payment.square.applicationId.startsWith('sandbox') ? SquareEnvironment.Sandbox : SquareEnvironment.Production,
                 token: configs.fromDb.payment.square.accessToken,
                 logging: { logger }
             });
@@ -22,7 +22,11 @@ const checkConfigs = async () => {
         logger.error("Square initialization failed: ", error);
     }
 }
-checkConfigs();
+
+export const init = () => {
+
+    checkConfigs();
+}
 
 export const createPayment = async (paymentId: string, invoiceId: string, cardToken: string, amount: number) => {
     checkConfigs();
@@ -32,7 +36,7 @@ export const createPayment = async (paymentId: string, invoiceId: string, cardTo
         idempotencyKey: paymentId,
         amountMoney: {
             amount: BigInt(Math.round(amount)),
-            currency: "CAD",
+            currency: configs.fromDb.payment.currency,
         },
         autocomplete: true,
         referenceId: invoiceId,
@@ -49,7 +53,7 @@ export const refundPayment = async (paymentId: string, amount: number) => {
         idempotencyKey: paymentId,
         amountMoney: {
             amount: BigInt(Math.round(amount)),
-            currency: "CAD",
+            currency: configs.fromDb.payment.currency,
         },
     });
 }

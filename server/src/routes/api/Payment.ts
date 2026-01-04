@@ -3,7 +3,8 @@ import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { PoolClient } from 'pg';
 import db from '../../db';
-import * as mySquare from '../../service/SquareManager';
+import * as squareManager from '../../service/SquareManager';
+import * as stripeManager from '../../service/StripeManager';
 import { applyPaymentToInvoice, applyRefundToInvoice } from '../../tools/InvoiceCreator';
 import { authenticateJWT } from '../../tools/JwtTool';
 import logger from '../../tools/Logger';
@@ -30,7 +31,7 @@ router.post('/pay', authenticateJWT, async (req: Request, res: Response) => {
             const paymentId = crypto.randomUUID();
 
             if (source === 'square') {
-                paymentResult = await mySquare.createPayment(paymentId, invoice.id, squareToken.token, amount);
+                paymentResult = await squareManager.createPayment(paymentId, invoice.id, squareToken.token, amount);
                 paymentResult = bigIntToNumber(paymentResult);
                 transactionId = paymentResult.payment?.id;
                 paymentDone = paymentResult.payment != null;
@@ -83,14 +84,16 @@ router.post('/refund', authenticateJWT, async (req: Request, res: Response) => {
         let refundDone = false;
 
         if (payment.payment_source === 'square') {
-            const refundResult = await mySquare.refundPayment(payment.transaction_id, amount);
+            const refundResult = await squareManager.refundPayment(payment.transaction_id, amount);
             refundDone = refundResult.refund != null;
+        }
+        else if (payment.payment_source === 'stripe') {
+            const refundResult = await stripeManager.refundPayment(payment.transaction_id, amount);
+            refundDone = refundResult.amount > 0;
         }
         else if (payment.payment_source === 'cash') {
             refundDone = true;
         }
-
-
 
         if (refundDone) {
 

@@ -1,11 +1,11 @@
 import RefreshIcon from '@mui/icons-material/Refresh';
-import { Box, Button, useMediaQuery, useTheme } from '@mui/material';
+import { Box, Button, Stack, Typography, useMediaQuery, useTheme } from '@mui/material';
 import { loadCldr } from '@syncfusion/ej2-base';
 import frGregorian from '@syncfusion/ej2-cldr-data/main/fr-CH/ca-gregorian.json';
 import frNumberData from '@syncfusion/ej2-cldr-data/main/fr-CH/numbers.json';
 import frtimeZoneData from '@syncfusion/ej2-cldr-data/main/fr-CH/timeZoneNames.json';
 import frNumberingSystem from '@syncfusion/ej2-cldr-data/supplemental/numberingSystems.json';
-import { Agenda, DragAndDrop, EventClickArgs, EventRenderedArgs, Inject, Resize, ResourceDirective, ResourcesDirective, ScheduleComponent, TimelineMonth, TimelineViews, ViewDirective, ViewsDirective } from '@syncfusion/ej2-react-schedule';
+import { Agenda, DragAndDrop, EventClickArgs, EventRenderedArgs, Inject, NavigatingEventArgs, Resize, ResourceDirective, ResourcesDirective, ScheduleComponent, TimelineMonth, TimelineViews, ViewDirective, ViewsDirective } from '@syncfusion/ej2-react-schedule';
 import dayjs from 'dayjs';
 import { useEffect, useRef, useState } from 'react';
 import { Trans } from 'react-i18next';
@@ -17,9 +17,39 @@ import { useLoading } from '../../../hooks/LoadingProvider';
 import { useNotify } from '../../../hooks/NotifyProvider';
 import './style.css';
 import './SyncFusionSchedulerStyle.css';
+import i18next from 'i18next';
 loadCldr(frNumberData, frtimeZoneData, frGregorian, frNumberingSystem);
 
+/*const eventColor = {
+    default: '#95DDF8',
+    confirmed: {
+        paid: '#00a321ff',
+        partially_paid: '#ff9900ff',
+        unpaid: '#d40707ff'
+    },
+    checked_in: '#1162ccff',
+    checked_out: '#490b8fff',
+    completed: '#696969ff',
+    canceled: '#2e0101ff'
+}*/
+
+const eventColor = {
+    default: '#CFEFFF',          // bleu clair
+
+    confirmed: {
+        paid: '#7EDFA3',         // vert clair
+        partially_paid: '#FFD38A', // orange clair
+        unpaid: '#F5A3A3'        // rouge clair
+    },
+
+    checked_in: '#9BC6FF',        // bleu moyen clair
+    checked_out: '#C3A6F2',       // violet clair
+    completed: '#D3D3D3',         // gris clair
+    canceled: '#ff5252ff'           // rouge/gris clair
+};
+
 interface TimelineGroupingProps {
+    selectedDate?: Date,
     scheduleObj: any,
     calendarEvents: any[],
     calendarResources: any[],
@@ -27,6 +57,7 @@ interface TimelineGroupingProps {
     eventDoubleClick?: (args: EventClickArgs) => void,
     cellClick?: (args: EventClickArgs) => void,
     cellDoubleClick?: (args: EventClickArgs) => void,
+    onSelectedDateChange?: (date: Date) => void
 }
 
 const TimelineGrouping = (props: TimelineGroupingProps) => {
@@ -35,12 +66,20 @@ const TimelineGrouping = (props: TimelineGroupingProps) => {
     const onEventRendered = (args: EventRenderedArgs) => {
         const categoryColor = args.data.bgColor;
         args.element.style.backgroundColor = categoryColor;
+        args.element.style.color = '#000000';
     }
+
+    const onNavigating = (args: NavigatingEventArgs) => {
+        if (args.action === "date" && args.currentDate) {
+            props.onSelectedDateChange?.(args.currentDate);
+        }
+    };
 
     const workDays = [0, 1, 2, 3, 4, 5];
     return (<Box sx={{ flexGrow: 1, minWidth: 601 }}>
         <ScheduleComponent ref={props.scheduleObj} enableAdaptiveUI={false} cssClass='timeline-resource-grouping' width='auto' height='100%'
-            selectedDate={new Date()} locale='fr-CH'
+            navigating={onNavigating}
+            selectedDate={props.selectedDate} locale='fr-CH'
             currentView='TimelineMonth' dateFormat="yyyy-MM-dd" workDays={workDays}
             eventSettings={{ dataSource: props.calendarEvents, enableMaxHeight: true, spannedEventPlacement: 'TimeSlot' }}
             eventClick={props.eventClick ?? ((args) => { args.cancel = true; })}
@@ -84,6 +123,7 @@ function ReservationTimelineView(props: ReservationTimelineViewProps) {
     const notify = useNotify();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
+    const [selectedDate, setSelectedDate] = useState<Date>(new Date());
     const [calendarEvents, setCalendarEvents] = useState<Reservation[]>([]);
     const [calendarResources, setCalendarResources] = useState<{ id: string, text: string }[]>([]);
 
@@ -116,33 +156,33 @@ function ReservationTimelineView(props: ReservationTimelineViewProps) {
                             name = reservation.customer.first_name + ' ' + reservation.customer.last_name;
                     }
 
-                    let bgColor = '#95DDF8';
+                    let bgColor = eventColor.default;
 
                     switch (reservation.status) {
                         case 'confirmed':
                             switch (reservation?.invoice?.status) {
                                 case 'paid':
-                                    bgColor = '#00a321ff'
+                                    bgColor = eventColor.confirmed.paid;
                                     break;
                                 case 'unpaid':
-                                    bgColor = '#cc5500ff'
+                                    bgColor = eventColor.confirmed.unpaid;
                                     break;
                                 default:
-                                    bgColor = '#d40707ff'
+                                    bgColor = eventColor.confirmed.partially_paid;
                                     break;
                             }
                             break;
                         case 'checked_in':
-                            bgColor = '#1162ccff'
+                            bgColor = eventColor.checked_in;
                             break;
                         case 'checked_out':
-                            bgColor = '#490b8fff'
+                            bgColor = eventColor.checked_out;
                             break;
                         case 'completed':
-                            bgColor = '#696969ff'
+                            bgColor = eventColor.completed;
                             break;
                         case 'canceled':
-                            bgColor = '#2e0101ff'
+                            bgColor = eventColor.canceled;
                             break;
                     }
 
@@ -218,10 +258,47 @@ function ReservationTimelineView(props: ReservationTimelineViewProps) {
     return (
         <Box sx={{ display: 'flex', height: '100%', width: '100%', flexFlow: 'column' }}>
             <Box sx={{ display: 'flex', pt: 1, pb: 1 }}>
+                <Stack direction="row" spacing={2} alignItems="center" sx={{
+                    border: '1px solid', borderRadius: 2, borderColor: 'grey.400', p: 1,
+                    display: {
+                        xs: "none",
+                        lg: "block",
+                    },
+                }}>
+                    <Typography variant="button">
+                        {i18next.t('ReservationStatus.legend')}
+                    </Typography>
+                    <Typography variant="caption" sx={{ backgroundColor: eventColor.default, padding: '4px 8px', borderRadius: '4px' }}>
+                        {i18next.t('ReservationStatus.undefined')}
+                    </Typography>
+                    <Typography variant="caption" sx={{ backgroundColor: eventColor.confirmed.unpaid, padding: '4px 8px', borderRadius: '4px' }}>
+                        {i18next.t('ReservationStatus.confirmedUnpaid')}
+                    </Typography>
+                    <Typography variant="caption" sx={{ backgroundColor: eventColor.confirmed.partially_paid, padding: '4px 8px', borderRadius: '4px' }}>
+                        {i18next.t('ReservationStatus.confirmedPartiallyPaid')}
+                    </Typography>
+                    <Typography variant="caption" sx={{ backgroundColor: eventColor.confirmed.paid, padding: '4px 8px', borderRadius: '4px' }}>
+                        {i18next.t('ReservationStatus.confirmedPaid')}
+                    </Typography>
+                    <Typography variant="caption" sx={{ backgroundColor: eventColor.checked_in, padding: '4px 8px', borderRadius: '4px' }}>
+                        {i18next.t('ReservationStatus.checkedIn')}
+                    </Typography>
+                    <Typography variant="caption" sx={{ backgroundColor: eventColor.checked_out, padding: '4px 8px', borderRadius: '4px' }}>
+                        {i18next.t('ReservationStatus.checkedOut')}
+                    </Typography>
+                    <Typography variant="caption" sx={{ backgroundColor: eventColor.completed, padding: '4px 8px', borderRadius: '4px' }}>
+                        {i18next.t('ReservationStatus.completed')}
+                    </Typography>
+                    <Typography variant="caption" sx={{ backgroundColor: eventColor.canceled, padding: '4px 8px', borderRadius: '4px' }}>
+                        {i18next.t('ReservationStatus.canceled')}
+                    </Typography>
+                </Stack>
                 <Box sx={{ flexGrow: 1 }}></Box>
                 <Button variant='contained' sx={{ ml: 1 }} onClick={handleSearch}><RefreshIcon /></Button>
             </Box>
             <TimelineGrouping
+                selectedDate={selectedDate}
+                onSelectedDateChange={setSelectedDate}
                 scheduleObj={scheduleObj}
                 calendarEvents={calendarEvents}
                 calendarResources={calendarResources}

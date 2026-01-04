@@ -13,9 +13,8 @@ import Header from '../../../Header';
 import { numberToPriceString } from '../../../../helpers/Tools';
 import InvoiceDetails from '../../../InvoiceDetails';
 import PaymentDetails from '../../../PaymentDetails';
+import useAppSettings from '../../../hooks/AppSettingsProvider';
 
-/*interface InvoiceViewProps {
-}*/
 
 const InvoiceView = (/*props: InvoiceViewProps*/) => {
     const [fromDate, setFromDate] = React.useState<Date>(moment().subtract(1, 'months').startOf('d').toDate());
@@ -28,8 +27,10 @@ const InvoiceView = (/*props: InvoiceViewProps*/) => {
     const gridRef = useRef<AgGridReact>(null);
     const contentRef = useRef<any>(null);
 
+    const { appSettings } = useAppSettings();
+
     const handleSearch = () => {
-        const params: any = {};
+        const params: any = { fromDate: moment(fromDate).format('YYYY-MM-DD'), toDate: moment(toDate).format('YYYY-MM-DD') };
 
         request().get('/api/invoice', { params }).then((res) => {
             setInvoices(res.data);
@@ -44,24 +45,32 @@ const InvoiceView = (/*props: InvoiceViewProps*/) => {
     }, [fromDate, toDate]);
 
     useEffect(() => {
+        const defs: ColDef<Invoice, any>[] = [];
 
-        setColDefs([
-            { headerName: i18next.t('InvoiceView.creationDate'), valueGetter: p => moment(p.data?.creation_date).format('YYYY-MM-DD HH:mm:ss'), width: 210 },
-            { headerName: i18next.t('InvoiceView.shortId'), valueGetter: p => p.data?.short_id, width: 50 },
-            { headerName: i18next.t('InvoiceView.totalExcludingTax'), valueGetter: p => numberToPriceString(p.data?.total_excluding_tax), width: 100 },
-            { headerName: i18next.t('InvoiceView.tax'), valueGetter: p => numberToPriceString(p.data?.tax), width: 100 },
-            { headerName: i18next.t('InvoiceView.total'), valueGetter: p => numberToPriceString(p.data?.total), width: 100 },
-            { headerName: i18next.t('InvoiceView.amountPaid'), valueGetter: p => numberToPriceString(p.data?.amount_paid), width: 125 },
-            { headerName: i18next.t('InvoiceView.Customer'), valueGetter: p => p.data?.customer?.first_name + ' ' + p.data?.customer?.last_name, width: 210 },
-            { headerName: i18next.t('InvoiceView.status'), valueGetter: p => p.data?.status, width: 210 },
-            { headerName: i18next.t('InvoiceView.email'), valueGetter: p => p.data?.customer?.email, width: 210 },
-            { headerName: i18next.t('InvoiceView.phone'), valueGetter: p => p.data?.customer?.phone, width: 210 },
+        defs.push({ headerName: i18next.t('InvoiceView.creationDate'), valueGetter: p => moment(p.data?.creation_date).format('YYYY-MM-DD HH:mm:ss'), width: 210 });
+        defs.push({ headerName: i18next.t('InvoiceView.shortId'), valueGetter: p => p.data?.short_id, width: 50 });
+        defs.push({ headerName: i18next.t('InvoiceView.totalExcludingTax'), valueGetter: p => numberToPriceString(p.data?.total_excluding_tax), width: 100 });
+        for (const tax of appSettings?.taxes ?? []) {
+            defs.push({
+                headerName: tax.name, valueGetter: p => {
+                    return numberToPriceString(p.data?.taxes?.find(t => t.taxe.name === tax.name)?.amount ?? 0);
+                }
+                , width: 100
+            }
+            );
+        }
+        defs.push({ headerName: i18next.t('InvoiceView.total'), valueGetter: p => numberToPriceString(p.data?.total), width: 100 });
+        defs.push({ headerName: i18next.t('InvoiceView.amountPaid'), valueGetter: p => numberToPriceString(p.data?.amount_paid), width: 125 });
+        defs.push({ headerName: i18next.t('InvoiceView.Customer'), valueGetter: p => p.data?.customer?.first_name + ' ' + p.data?.customer?.last_name, width: 210 });
+        defs.push({ headerName: i18next.t('InvoiceView.status'), valueGetter: p => p.data?.status, width: 210 });
+        defs.push({ headerName: i18next.t('InvoiceView.email'), valueGetter: p => p.data?.customer?.email, width: 210 });
+        defs.push({ headerName: i18next.t('InvoiceView.phone'), valueGetter: p => p.data?.customer?.phone, width: 210 });
 
-        ]);
+        setColDefs(defs);
 
         handleSearch();
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
+    }, [appSettings]);
 
     const handleDoubleClicked = useCallback((event: RowDoubleClickedEvent<Invoice>) => {
         if (event.data)

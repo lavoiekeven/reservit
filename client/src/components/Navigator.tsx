@@ -25,21 +25,6 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Info } from '../types/Info';
 import useAppSettings from './hooks/AppSettingsProvider';
 
-const item = {
-    py: '2px',
-    px: 3,
-    color: 'rgba(255, 255, 255, 0.7)',
-    '&:hover, &:focus': {
-        bgcolor: 'rgba(255, 255, 255, 0.08)',
-    },
-};
-
-const itemCategory = {
-    boxShadow: '0 -1px 0 rgb(255,255,255,0.1) inset',
-    py: 1.5,
-    px: 3,
-};
-
 interface Props extends DrawerProps {
     onLogout: () => void,
     info?: Info | null
@@ -108,20 +93,22 @@ export default function Navigator(props: Props) {
             p: 0
         }}>
             <List disablePadding sx={{ p: 0 }} dense={true}>
-                <ListItem sx={{ ...item, ...itemCategory, fontSize: 22, color: '#fff', p: 1 }}>
+                <ListItem sx={{ fontSize: 22, color: '#fff', p: 1 }}>
                     <Box display="flex" justifyContent="center" alignItems="center" width="100%">
                         <img style={{ maxHeight: 60, maxWidth: open ? 150 : 35, color: 'white' }} src={'/api/images/' + appSettings.companyLogoImageUid} />
                     </Box>
                 </ListItem>
-                <ListItem sx={{ p: 0, m: 0, ...item, ...itemCategory, px: 1, width: open ? 200 : 80, backgroundColor: '#2c3d4eff', justifyContent: open ? 'space-between' : 'center' }}
+                <ListItem sx={{
+                    m: 0, px: 1, width: open ? 200 : 80, backgroundColor: '#2c3d4eff', '&:hover, &:focus': {
+                        bgcolor: '#4b668181',
+                    },
+                }}
                     onClick={() => setOpen(!open)}>
-                    <IconButton size='small' sx={{ p: 0, m: 0 }} onClick={() => setOpen(!open)}>
-                        {open ? (
-                            <ChevronLeftIcon />
-                        ) : (
-                            <ChevronRightIcon />
-                        )}
-                    </IconButton>
+                    {open ? (
+                        <ChevronLeftIcon htmlColor='#fffa' />
+                    ) : (
+                        <ChevronRightIcon htmlColor='#fffa' />
+                    )}
                 </ListItem>
                 {categories.map(({ id, label, children }) => (
                     <Box key={id} sx={{ bgcolor: '#1D2833', p: 0 }}>

@@ -1,3 +1,4 @@
+import { Payment } from './types/Reservation.d';
 import { Configurations } from "./types/Configurations";
 import path from 'path';
 import * as fs from 'fs';
@@ -39,7 +40,9 @@ export const updateTitleAndIcon = async () => {
 
 export const updateDbConfigs = (newDbConfig: any) => {
 
-    newDbConfig = { ...configs.fromDb, ...newDbConfig };
+    newDbConfig = { ...defaultConfigs.fromDb, ...newDbConfig };
+    newDbConfig.payment = { ...defaultConfigs.fromDb.payment, ...newDbConfig.payment };
+    newDbConfig.emailSms = { ...defaultConfigs.fromDb.emailSms, ...newDbConfig.emailSms };
 
     if (newDbConfig.emailTemplates)
         delete newDbConfig.emailTemplates;
@@ -68,7 +71,7 @@ export const updateDbConfigs = (newDbConfig: any) => {
     updateTitleAndIcon();
 }
 
-const configs: Configurations = {
+const defaultConfigs: Configurations = {
     workingDirectory: __dirname,
     imageDirectory: process.env.IMAGE_DIRECTORY || __dirname + '/public/images',
     jwt: {
@@ -117,6 +120,8 @@ const configs: Configurations = {
         },
         payment:
         {
+            currency: 'CAD',
+            taxes: [{ name: 'TPS', ratio_price: 0.05 }, { name: 'TVQ', ratio_price: 0.09975 }],
             platform: 'square' /*| 'square'*/,
             stripe:
             {
@@ -147,8 +152,9 @@ const configs: Configurations = {
             {
                 apiKey: 'key',
             }
-        },
-        taxes: [{ name: 'TPS', ratio_price: 0.05 }, { name: 'TVQ', ratio_price: 0.09975 }]
+        }
     }
 };
+
+const configs: Configurations = defaultConfigs;
 export default configs;

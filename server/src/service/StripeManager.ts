@@ -5,8 +5,6 @@ import moment from 'moment';
 import configs from '../config';
 import logger from '../tools/Logger';
 
-
-
 let stripe: Stripe | null = null;
 let loadedPrivateKey = '';
 let loadedWebhookUrl = '';
@@ -15,17 +13,22 @@ export let endpoint: Stripe.WebhookEndpoint | null = null;
 const checkConfigs = async () => {
     try {
 
+        let webhookUrl = configs.fromDb.payment.stripe?.webhookUrl;
+        const regex = /\/api\/stripe\/webhook\/?$/;
+        if (!regex.test(webhookUrl))
+            webhookUrl = webhookUrl?.endsWith('/') ? webhookUrl + 'api/stripe/webhook' : webhookUrl + '/api/stripe/webhook';
+
         if (configs.fromDb.payment.stripe?.privateKey != loadedPrivateKey) {
             stripe = new Stripe(configs.fromDb.payment.stripe?.privateKey);
             loadedPrivateKey = configs.fromDb.payment.stripe?.privateKey;
         }
 
-        if (configs.fromDb.payment.stripe?.webhookUrl != loadedWebhookUrl) {
+        if (webhookUrl != loadedWebhookUrl) {
             let webhookFound = false;
             const webhookEndpoints = await stripe.webhookEndpoints.list({});
             for (let webhook of webhookEndpoints.data) {
                 webhookFound
-                if (webhook.url === configs.fromDb.payment.stripe?.webhookUrl)
+                if (webhook.url === webhookUrl)
                     endpoint = webhook;
                 else if (webhook.url.includes('ngrok'))
                     await stripe.webhookEndpoints.del(webhook.id);
@@ -33,7 +36,7 @@ const checkConfigs = async () => {
 
             if (!endpoint) {
                 endpoint = await stripe.webhookEndpoints.create({
-                    url: configs.fromDb.payment.stripe?.webhookUrl,
+                    url: webhookUrl,
                     enabled_events: [
                         'payment_intent.payment_failed',
                         'payment_intent.succeeded',
@@ -43,14 +46,18 @@ const checkConfigs = async () => {
                     ],
                 });
 
-                loadedWebhookUrl = configs.fromDb.payment.stripe?.webhookUrl;
+                loadedWebhookUrl = webhookUrl;
             }
         }
     } catch (error) {
         logger.error("Stripe initialization failed: ", error);
     }
 }
-checkConfigs();
+
+export const init = () => {
+    if (configs.fromDb.payment.platform === 'stripe')
+        checkConfigs();
+}
 
 export const createSession = async (formData: Customer, returnUrl: string, pricingModel: PricingModel, startDate: Date, quantity: number,
     reservationSession: ReservationSession) => {
@@ -95,6 +102,17 @@ export const createSession = async (formData: Customer, returnUrl: string, prici
     return [session, line_items];
 }
 
+export const createPaymentIntent = async (amount: number, reservationSessionId: string) => {
+    checkConfigs();
+    return await stripe.paymentIntents.create({
+        amount,
+        currency: configs.fromDb.payment.currency,
+        metadata: {
+            reservation_session_id: reservationSessionId,
+        },
+    });
+}
+
 export const retrieveCampFieldSession = async (sessionId: string) => {
     checkConfigs();
 
@@ -110,3 +128,14 @@ export const retriveInvoice = async (customerId: string) => {
 }
 
 export default stripe;
+
+export const refundPayment = async (transaction_id: string, amount: any) => {
+    checkConfigs();
+
+    const refund = await stripe.refunds.create({
+        payment_intent: transaction_id,
+        amount: amount, // en cents, optionnel pour remboursement total
+    });
+
+    return refund;
+}

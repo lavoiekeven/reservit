@@ -286,6 +286,7 @@ const SellingModelEditorModal = (props: Props) => {
 
                         <Grid item xs={12}>
                             <Box sx={{ borderRadius: 1, border: '1px solid #ccc', p: 1 }}>
+                                <Typography variant='subtitle2' sx={{ pb: 1 }}><Trans i18nKey='SellingModelEditor.weekendBookingPolicy' /></Typography>
                                 <FormControlLabel control={<Radio checked={(!formData.require_weekend_pair_booking && !formData.require_full_weekend_booking)}
                                     onChange={(e) => handleCheckChange('no_require_weekend', e)} size='small' />}
                                     label={i18next.t('SellingModelEditor.weekendAsNormalDay')} />

@@ -2,11 +2,13 @@ import { PaymentHistory } from './Reservation.d';
 import { Policy, PricingModel } from "./PricingModel";
 import { Resource } from "./Resource";
 import { Schedule } from "./ScheduleAvailability";
+import Stripe from 'stripe';
 
 export type InvoiceStatus = "draft" | "unpaid" | "paid" | "partially_paid" | "partially_refunded" | "refunded";
 export type ReservationStatus = 'confirmed' | 'checked_in' | 'checked_out' | 'completed' | 'canceled';
 export type PaymentSource = 'square' | 'stripe' | 'cash' | 'credit_card' | 'debit_card' | 'paypal' | 'interac' | 'cheque' | 'transfer' | 'other';
 export type WarningType = 'none' | 'weekend_pair_booking' | 'full_weekend_booking';
+export type PaymentProviderInfo = Square.PaymentResponse | Stripe.PaymentIntent;
 
 export interface Customer { // Remplacer par Contact
     id?: string,
@@ -73,7 +75,7 @@ export interface Payment {
     transaction_id?: string,
     creation_date?: Date,
     refund_date?: Date,
-    provider_payment_info?: Square.Payment
+    provider_payment_info?: PaymentProviderInfo
 }
 
 export interface Reservation extends Schedule {

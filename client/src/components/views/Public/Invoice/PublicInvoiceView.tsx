@@ -105,6 +105,16 @@ export const InvoicePrintable: React.FC = () => {
         total
     } = state.invoice;
 
+    let taxesLabel = "";
+    for (const t of appSettings.taxes) {
+        if (taxesLabel !== "")
+            taxesLabel += ", ";
+        taxesLabel += t.name;
+        if (t.licenceNumber && t.licenceNumber !== "") {
+            taxesLabel += `: ${t.licenceNumber}`;
+        }
+    }
+
     return (
         <Box sx={styles.page}>
             {/* HEADER */}
@@ -170,7 +180,7 @@ export const InvoicePrintable: React.FC = () => {
                                 {numberToPriceString(item.unit_amount_excluding_tax)}
                             </TableCell>
                             <TableCell align="right">
-                                {numberToPriceString(item.quantity * item.amount_excluding_tax)}
+                                {numberToPriceString(item.amount_excluding_tax)}
                             </TableCell>
                         </TableRow>
                     ))}
@@ -189,10 +199,16 @@ export const InvoicePrintable: React.FC = () => {
                 <Divider sx={{ my: 1 }} />
                 <Row label={t("Invoice.total")} value={numberToPriceString(total)} bold />
             </Box>
+            <Box>
+                {taxesLabel && <Typography variant="caption" mt={2}>
+                    ( {taxesLabel} )
+                </Typography>
+                }
+            </Box>
 
             {/* PAYMENTS */}
             {payments.length > 0 && (
-                <Box mt={4}>
+                <Box mt={2}>
                     <Typography fontWeight={600} mb={1}>
                         {t("Invoice.payments")}
                     </Typography>
