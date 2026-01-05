@@ -21,6 +21,8 @@ export const AppSettingsProvider = (props: { children: React.ReactNode, appSetti
     companyPhone: '',
     companyLogoImageUid: '',
     paymentPlatform: 'square',
+    taxes: [],
+    currency: 'CAD',
   });
 
   useEffect(() => {
