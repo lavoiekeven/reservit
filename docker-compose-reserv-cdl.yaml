@@ -1,0 +1,37 @@
+services:
+  reserv-postgres:
+    image: postgres:16
+    container_name: reserv-postgres
+    restart: always
+    environment:
+      POSTGRES_PASSWORD: "Reserv2026ation!"
+      POSTGRES_DB: postgres
+    networks:
+      - reservation-network
+
+  reserv-cdl:
+    image: registry.campingdomainelavoie.com/reservit:4.1.16
+    container_name: reserv-cdl
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      TZ: America/Montreal
+      NODE_ENV: production
+      PORT: "3000"
+      SU_USERNAME: cdl
+      SU_PASSWORD: "C@mping2315"
+      DB_URL: "postgresql://postgres:Reserv2026ation!@reserv-postgres:5432/postgres"
+      DB_SCHEMA: reserv
+    volumes:
+      - C:/reserv-cdl/logs:/reservit/logs
+      - C:/reserv-cdl/images:/reservit/public/images
+    depends_on:
+      reserv-postgres:
+        condition: service_started
+    networks:
+      - reservation-network
+
+networks:
+  reservation-network:
+    external: true
